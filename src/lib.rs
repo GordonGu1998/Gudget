@@ -46,6 +46,7 @@ mod page_row;
 pub mod button;
 pub mod card;
 pub mod dialog;
+mod equal_row;
 pub mod form;
 pub mod help;
 mod key_layer;

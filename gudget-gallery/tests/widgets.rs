@@ -13,6 +13,7 @@ use gudget::entry::{
 };
 use gudget::menu::{Menu, MenuItem, get_menu_bar};
 use gudget::page::{Frame, get_frame, get_page_row};
+use gudget::pill::get_segmented_pill;
 use gudget::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP};
 use gudget::theme::{ThemeOption, get_window_color};
 use gudget::{fonts, style};
@@ -462,6 +463,49 @@ fn a_window_needs_only_a_page() {
     assert!((get_middle(false, false) - 150.0).abs() < 1.0);
     assert!((get_middle(true, false) - 175.0).abs() < 1.0);
     assert!((get_middle(false, true) - 125.0).abs() < 1.0);
+}
+
+#[test]
+fn a_switch_fits_its_longest_label() {
+    // Measure the Labels on Their Own and Then the Segments That Hold Them=========================
+    let get_segments = |labels: [&str; 2]| {
+        let natural = labels.map(|label| {
+            let view = text(label.to_owned()).size(16).font(fonts::REGULAR);
+            let mut window = open(Size::new(900.0, 100.0), view.into());
+            let found = window.find(label).expect("the label");
+            found.bounds().width
+        });
+        let items = labels.map(|label| (label == labels[1], label.to_owned()));
+        let view = get_segmented_pill(&items, false, Message::ViewSelected);
+        let mut window = open(Size::new(900.0, 100.0), view);
+        // Add the Margin of 10 on Each Side of a Label to Get Its Segment==========================
+        let segments = labels.map(|label| {
+            let label = window.find(label).expect("the segment").bounds();
+            label.expand([0.0, 10.0])
+        });
+        (natural[0].max(natural[1]), segments)
+    };
+
+    // Keep the Narrowest Width for Short Labels====================================================
+    let (_, short) = get_segments(["2D", "3D"]);
+    assert!(
+        short
+            .iter()
+            .all(|segment| (segment.width - 44.0).abs() < 0.1)
+    );
+
+    // Give Every Segment the Room of the Longest Label=============================================
+    for labels in [
+        ["Gear", "Wave"],
+        ["On", "Every Second Step"],
+        ["Largest Principal Stress", "Sum"],
+    ] {
+        let (longest, [first, second]) = get_segments(labels);
+        assert!((first.width - second.width).abs() < 0.1, "{labels:?}");
+        let margin = (first.width - longest) / 2.0;
+        assert!((10.0..11.0).contains(&margin), "{labels:?} has {margin}");
+        assert!((second.x - first.x - first.width).abs() < 0.1, "{labels:?}");
+    }
 }
 
 #[test]

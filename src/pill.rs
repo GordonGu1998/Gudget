@@ -2,7 +2,7 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
-use iced::widget::text::{LineHeight, Shaping};
+use iced::widget::text::{LineHeight, Shaping, Wrapping};
 use iced::widget::tooltip::Position;
 use iced::widget::{button, container, pick_list, row, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Pixels, border};
@@ -16,16 +16,22 @@ use crate::fonts;
 // Import the Style of a Dropdown from the Style Module=============================================
 use crate::style::get_dropdown_style;
 
+// Import the Row of Equal Segments=================================================================
+use crate::equal_row::EqualRow;
+
 // Import the Tooltip from the Help Module==========================================================
 use crate::help::get_tip_at;
 
 //==================================================================================================
 // Constants
 //==================================================================================================
-// Define the Size of the Text and the Width and Padding of a Segment of the Pill===================
+// Define the Size of the Text and the Narrowest Width and Padding of a Segment=====================
 const PILL_TEXT_SIZE: f32 = 16.0;
 pub const PILL_SEGMENT_WIDTH: f32 = 44.0;
 const PILL_PADDING: f32 = 5.0;
+
+// Define the Margin on Each Side of the Longest Label of a Pill====================================
+const PILL_SIDE_PADDING: f32 = 10.0;
 
 // Define the Radius of the Rounded Ends of the Pill================================================
 const PILL_RADIUS: f32 = 14.0;
@@ -35,8 +41,8 @@ const NOTE_LINE_HEIGHT: f32 = 1.15;
 
 //==================================================================================================
 // Function Name: get_segmented_pill
-//   Description: Generate a row of pill segments with the active one in the primary color.
-//     Edit Date: Oct 11th, 2026.
+//   Description: Generate a row of equal segments that fit the longest label of the pill.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_segmented_pill<'a, Message, T>(
     items: &[(T, String)],
@@ -60,12 +66,13 @@ where
         button(
             text(label.clone())
                 .size(PILL_TEXT_SIZE)
+                .wrapping(Wrapping::None)
                 .width(Length::Fill)
                 .align_x(Alignment::Center),
         )
         .on_press(on_selected(*id))
-        .width(Length::Fixed(PILL_SEGMENT_WIDTH))
-        .padding(PILL_PADDING)
+        .width(Length::Fill)
+        .padding([PILL_PADDING, PILL_SIDE_PADDING])
         .style(move |theme, status| {
             let base = if is_active {
                 button::primary(theme, status)
@@ -82,7 +89,7 @@ where
         })
         .into()
     });
-    row(segments).into()
+    EqualRow::new(segments.collect(), PILL_SEGMENT_WIDTH).into()
 }
 
 //==================================================================================================

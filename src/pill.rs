@@ -5,7 +5,7 @@
 use iced::widget::text::{LineHeight, Shaping, Wrapping};
 use iced::widget::tooltip::Position;
 use iced::widget::{button, container, pick_list, row, text};
-use iced::{Alignment, Background, Border, Color, Element, Length, Pixels, border};
+use iced::{Alignment, Background, Color, Element, Length, Pixels, border};
 
 // Import Icons from the Lucide Icons Library=======================================================
 use lucide_icons::Icon;
@@ -13,8 +13,10 @@ use lucide_icons::Icon;
 // Import the Icon Font=============================================================================
 use crate::fonts;
 
-// Import the Style of a Dropdown from the Style Module=============================================
-use crate::style::get_dropdown_style;
+// Import the Styles of the Controls from the Style Module==========================================
+use crate::style::{
+    TRACK_PADDING, get_dropdown_style, get_float_button_style, get_segment_style, get_track_style,
+};
 
 // Import the Row of Equal Segments=================================================================
 use crate::equal_row::EqualRow;
@@ -33,7 +35,7 @@ const PILL_PADDING: f32 = 5.0;
 // Define the Margin on Each Side of the Longest Label of a Pill====================================
 const PILL_SIDE_PADDING: f32 = 10.0;
 
-// Define the Radius of the Rounded Ends of the Pill================================================
+// Define the Radius of the Rounded Ends of a Chip==================================================
 const PILL_RADIUS: f32 = 14.0;
 
 // Define the Height of a Line in a Chip with Several Notes in Text Sizes===========================
@@ -53,15 +55,7 @@ where
     Message: Clone + 'a,
     T: Copy + PartialEq + 'a,
 {
-    let last = items.len().saturating_sub(1);
-    let segments = items.iter().enumerate().map(|(index, (id, label))| {
-        // Round the Outer Corners of the First and the Last Segment Only===========================
-        let radius = border::Radius {
-            top_left: if index == 0 { PILL_RADIUS } else { 0.0 },
-            bottom_left: if index == 0 { PILL_RADIUS } else { 0.0 },
-            top_right: if index == last { PILL_RADIUS } else { 0.0 },
-            bottom_right: if index == last { PILL_RADIUS } else { 0.0 },
-        };
+    let segments = items.iter().map(|(id, label)| {
         let is_active = *id == active;
         button(
             text(label.clone())
@@ -72,24 +66,14 @@ where
         )
         .on_press(on_selected(*id))
         .width(Length::Fill)
-        .padding([PILL_PADDING, PILL_SIDE_PADDING])
-        .style(move |theme, status| {
-            let base = if is_active {
-                button::primary(theme, status)
-            } else {
-                button::secondary(theme, status)
-            };
-            button::Style {
-                border: Border {
-                    radius,
-                    ..base.border
-                },
-                ..base
-            }
-        })
+        .padding([PILL_PADDING - TRACK_PADDING, PILL_SIDE_PADDING])
+        .style(get_segment_style(is_active))
         .into()
     });
-    EqualRow::new(segments.collect(), PILL_SEGMENT_WIDTH).into()
+    container(EqualRow::new(segments.collect(), PILL_SEGMENT_WIDTH))
+        .padding(TRACK_PADDING)
+        .style(get_track_style)
+        .into()
 }
 
 //==================================================================================================
@@ -126,7 +110,7 @@ where
 //==================================================================================================
 // Function Name: get_pill_toggle
 //   Description: Generate a pill toggle with a tooltip for a choice floating over a plot.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_pill_toggle<'a, Message: Clone + 'a>(
     label: &'a str,
@@ -137,27 +121,14 @@ pub fn get_pill_toggle<'a, Message: Clone + 'a>(
     let button = button(text(label).size(PILL_TEXT_SIZE).align_x(Alignment::Center))
         .on_press(on_press)
         .padding([PILL_PADDING, PILL_PADDING * 2.0 + 3.0])
-        .style(move |theme, status| {
-            let base = if is_on {
-                button::primary(theme, status)
-            } else {
-                button::secondary(theme, status)
-            };
-            button::Style {
-                border: Border {
-                    radius: border::Radius::from(PILL_RADIUS),
-                    ..base.border
-                },
-                ..base
-            }
-        });
+        .style(get_float_button_style(is_on));
     get_tip_at(button.into(), tip, Position::Bottom)
 }
 
 //==================================================================================================
 // Function Name: get_pill_icon_button
 //   Description: Generate an icon button in the look of the pill floating over a plot.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_pill_icon_button<'a, Message: Clone + 'a>(
     icon: Icon,
@@ -174,16 +145,7 @@ pub fn get_pill_icon_button<'a, Message: Clone + 'a>(
     .on_press(on_press)
     .width(Length::Fixed(PILL_SEGMENT_WIDTH))
     .padding(PILL_PADDING)
-    .style(|theme, status| {
-        let base = button::secondary(theme, status);
-        button::Style {
-            border: Border {
-                radius: border::Radius::from(PILL_RADIUS),
-                ..base.border
-            },
-            ..base
-        }
-    });
+    .style(get_float_button_style(false));
     get_tip_at(button.into(), tip, Position::Top)
 }
 

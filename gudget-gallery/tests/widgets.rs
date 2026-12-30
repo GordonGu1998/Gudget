@@ -2,6 +2,7 @@
 // Import
 //==================================================================================================
 // Import the Example and the Widgets under Test====================================================
+use gudget::bar::get_side_bar;
 use gudget::button::get_primary_button;
 use gudget::dialog::{
     Answer, Answers, DIALOG_MIN_WIDTH, Progress, Stage, StageState, Status, get_dialog_layers,
@@ -16,8 +17,8 @@ use gudget::page::{Frame, get_frame, get_page_row};
 use gudget::pill::get_segmented_pill;
 use gudget::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP};
 use gudget::theme::{ThemeOption, get_window_color};
-use gudget::{fonts, style};
-use gudget_gallery::{Domain, Gallery, Message, Page, Part};
+use gudget::{Icon, fonts, style};
+use gudget_gallery::program::{Domain, Message, Page, Part, Program};
 
 // Import Components from the Iced Library==========================================================
 use iced::advanced::widget::{Id, Operation, operation::Scrollable};
@@ -59,13 +60,13 @@ fn open<'a>(size: Size, view: Element<'a, Message>) -> Simulator<'a, Message> {
 //   Description: Click a text of the example and hand the messages back to it.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
-fn click(gallery: &mut Gallery, label: &str) {
-    let mut window = open(Size::new(1512.0, 821.0), gallery.view());
+fn click(program: &mut Program, label: &str) {
+    let mut window = open(Size::new(1512.0, 821.0), program.view());
     window.click(label).expect(label);
     let messages: Vec<Message> = window.into_messages().collect();
     assert_eq!(messages.len(), 1, "{label} sends one message");
     for message in messages {
-        gallery.update(message);
+        program.update(message);
     }
 }
 
@@ -115,58 +116,58 @@ impl Operation for ScrollReader {
 //==================================================================================================
 #[test]
 fn every_bar_opens_its_page() {
-    let mut gallery = Gallery::default();
-    click(&mut gallery, "Loads");
-    assert_eq!(gallery.page, Page::Loads);
-    click(&mut gallery, "Solver");
-    assert_eq!(gallery.domain, Domain::Solver);
-    click(&mut gallery, "Settings");
-    assert_eq!(gallery.part, Part::Settings);
-    click(&mut gallery, "Dark");
-    assert_eq!(gallery.theme, ThemeOption::Dark);
+    let mut program = Program::default();
+    click(&mut program, "Loads");
+    assert_eq!(program.page, Page::Loads);
+    click(&mut program, "Run");
+    assert_eq!(program.domain, Domain::Run);
+    click(&mut program, "Settings");
+    assert_eq!(program.part, Part::Settings);
+    click(&mut program, "Dark");
+    assert_eq!(program.theme, ThemeOption::Dark);
 }
 
 #[test]
 fn table_adds_and_switches_answer() {
-    let mut gallery = Gallery {
+    let mut program = Program {
         page: Page::Loads,
-        ..Gallery::default()
+        ..Program::default()
     };
-    click(&mut gallery, "Add");
-    assert_eq!(gallery.loads.len(), 3);
-    click(&mut gallery, "2");
-    assert_eq!(gallery.selected, Some(1));
-    click(&mut gallery, "3D");
-    assert!(gallery.is_3d);
+    click(&mut program, "Add");
+    assert_eq!(program.loads.len(), 3);
+    click(&mut program, "2");
+    assert_eq!(program.selected, Some(1));
+    click(&mut program, "Axes");
+    assert!(!program.has_axes);
 }
 
 #[test]
 fn dialog_covers_the_window() {
-    let mut gallery = Gallery {
-        domain: Domain::Controls,
-        ..Gallery::default()
+    let mut program = Program {
+        domain: Domain::Run,
+        ..Program::default()
     };
-    click(&mut gallery, "Dialog…");
-    assert!(gallery.is_asking);
+    click(&mut program, "Run…");
+    assert!(program.is_asking);
 
     // Click a Bar behind the Veil==================================================================
-    let mut window = open(Size::new(1512.0, 821.0), gallery.view());
+    let mut window = open(Size::new(1512.0, 821.0), program.view());
     window.click("Settings").expect("the bar");
     assert_eq!(window.into_messages().count(), 0);
 
     // Go on to the Operation Pause It and Cancel It================================================
-    click(&mut gallery, "Continue");
-    assert!(!gallery.is_asking);
-    click(&mut gallery, "Pause");
-    assert_eq!(gallery.work, Some(true));
-    click(&mut gallery, "Resume");
-    assert_eq!(gallery.work, Some(false));
-    click(&mut gallery, "Cancel");
-    assert_eq!(gallery.work, None);
+    click(&mut program, "Continue");
+    assert!(!program.is_asking);
+    click(&mut program, "Pause");
+    assert_eq!(program.work, Some(true));
+    click(&mut program, "Resume");
+    assert_eq!(program.work, Some(false));
+    click(&mut program, "Cancel");
+    assert_eq!(program.work, None);
 
     // Reach the Bar Again==========================================================================
-    click(&mut gallery, "Settings");
-    assert_eq!(gallery.part, Part::Settings);
+    click(&mut program, "Settings");
+    assert_eq!(program.part, Part::Settings);
 }
 
 #[test]
@@ -220,26 +221,26 @@ fn dialog_answers_to_its_keys() {
 
     // Leave an Operation to the Mouse==============================================================
     for key in [Named::Enter, Named::Escape] {
-        let gallery = Gallery {
+        let program = Program {
             work: Some(false),
-            ..Gallery::default()
+            ..Program::default()
         };
-        assert!(press(gallery.view(), tap(key)).is_empty());
+        assert!(press(program.view(), tap(key)).is_empty());
     }
 }
 
 #[test]
 fn dialog_keeps_the_page_behind() {
     let size = Size::new(1512.0, 500.0);
-    let mut gallery = Gallery::default();
-    let _ = open(size, gallery.view());
+    let mut program = Program::default();
+    let _ = open(size, program.view());
     let mut renderer = iced_test::futures::futures::executor::block_on(
         <iced::Renderer as Headless>::new(fonts::REGULAR, 16.into(), None),
     )
     .expect("the renderer");
     let mut cache = Cache::new();
-    let mut run = |gallery: &Gallery, cursor: Point, events: Vec<Event>| {
-        let view = gallery.view();
+    let mut run = |program: &Program, cursor: Point, events: Vec<Event>| {
+        let view = program.view();
         let mut window =
             UserInterface::build(view, size, std::mem::take(&mut cache), &mut renderer);
         let mut messages = Vec::new();
@@ -257,29 +258,29 @@ fn dialog_keeps_the_page_behind() {
     let form = Point::new(400.0, 300.0);
     let delta = mouse::ScrollDelta::Pixels { x: 0.0, y: -20.0 };
     let wheel = Event::Mouse(mouse::Event::WheelScrolled { delta });
-    let scrolled = run(&gallery, form, vec![wheel]).2;
+    let scrolled = run(&program, form, vec![wheel]).2;
     assert!(scrolled > 0.0, "the form scrolls");
-    let label = open(size, gallery.view())
+    let label = open(size, program.view())
         .find("Outer Radius:")
         .expect("the row")
         .bounds();
     let radius = Point::new(label.x + label.width + 60.0, label.center_y() - scrolled);
 
     // Type into the Box============================================================================
-    let _ = run(&gallery, radius, get_click().collect());
-    let (messages, _, _) = run(&gallery, radius, get_letter().collect());
+    let _ = run(&program, radius, get_click().collect());
+    let (messages, _, _) = run(&program, radius, get_letter().collect());
     assert!(matches!(messages[..], [Message::RadiusChanged(_)]));
 
     // Keep the Letters from the Box and Leave Them to the Shortcuts of the Program=================
-    gallery.is_asking = true;
-    let (messages, statuses, position) = run(&gallery, radius, get_letter().collect());
+    program.is_asking = true;
+    let (messages, statuses, position) = run(&program, radius, get_letter().collect());
     assert!(messages.is_empty(), "{messages:?}");
     assert_eq!(statuses[0], event::Status::Ignored);
     assert_eq!(position, scrolled);
 
     // Go on Typing at the Same Place after the Dialog==============================================
-    gallery.is_asking = false;
-    let (messages, _, position) = run(&gallery, radius, get_letter().collect());
+    program.is_asking = false;
+    let (messages, _, position) = run(&program, radius, get_letter().collect());
     assert!(matches!(messages[..], [Message::RadiusChanged(_)]));
     assert_eq!(position, scrolled);
 }
@@ -370,8 +371,8 @@ fn progress_keeps_its_size() {
 #[test]
 fn menu_sends_the_choice_and_closes() {
     // Choose an Item and Find the Menu Closed======================================================
-    let gallery = Gallery::default();
-    let mut window = open(Size::new(1512.0, 821.0), gallery.view());
+    let program = Program::default();
+    let mut window = open(Size::new(1512.0, 821.0), program.view());
     assert!(window.find("Dark Theme").is_err(), "the menu starts closed");
     window.click("View").expect("the title");
     window.click("Dark Theme").expect("the item");
@@ -386,7 +387,7 @@ fn menu_sends_the_choice_and_closes() {
     ));
 
     // Keep the Menu Open on a Dimmed Item and Send Nothing=========================================
-    let mut window = open(Size::new(1512.0, 821.0), gallery.view());
+    let mut window = open(Size::new(1512.0, 821.0), program.view());
     window.click("File").expect("the title");
     window.click("Export Results…").expect("the item");
     assert!(window.find("Export Results…").is_ok());
@@ -395,8 +396,8 @@ fn menu_sends_the_choice_and_closes() {
 
 #[test]
 fn menu_closes_like_a_native_one() {
-    let gallery = Gallery::default();
-    let mut window = open(Size::new(1512.0, 821.0), gallery.view());
+    let program = Program::default();
+    let mut window = open(Size::new(1512.0, 821.0), program.view());
     let is_open = |window: &mut Simulator<'_, Message>| window.find("New").is_ok();
 
     // Close with the Title with Escape with a Shortcut and with Another Window=====================
@@ -425,12 +426,13 @@ fn menu_closes_like_a_native_one() {
     assert!(window.find("Light Theme").is_ok());
 
     // Close with a Press on a Tab Which Opens Its Page=============================================
-    window.click("Solver").expect("the tab");
+    window.click("Run").expect("the tab");
     assert!(window.find("Light Theme").is_err());
-    let messages: Vec<Message> = window.into_messages().collect();
+    let mut messages: Vec<Message> = window.into_messages().collect();
+    messages.retain(|message| !matches!(message, Message::ViewportChanged(_)));
     assert!(matches!(
         messages[..],
-        [Message::DomainSelected(Domain::Solver)]
+        [Message::DomainSelected(Domain::Run)]
     ));
 }
 
@@ -459,8 +461,8 @@ fn menu_covers_the_page_and_stays_in_the_window() {
     assert_eq!(window.into_messages().count(), 0);
 
     // Open the Last Title of a Narrow Window=======================================================
-    let gallery = Gallery::default();
-    let mut window = open(Size::new(280.0, 400.0), gallery.view());
+    let program = Program::default();
+    let mut window = open(Size::new(280.0, 400.0), program.view());
     window.click("View").expect("the title");
     let item = window.find("Light Theme").expect("the item").bounds();
     assert!(item.x >= 0.0 && item.x + item.width <= 280.0);
@@ -473,6 +475,29 @@ fn button_answers_only_with_a_message() {
         let mut window = open(Size::new(200.0, 100.0), view);
         window.click("Run").expect("the button");
         assert_eq!(window.into_messages().count(), count);
+    }
+}
+
+#[test]
+fn side_bar_holds_its_labels_in_a_narrow_window() {
+    for width in [320.0, 626.0, 1512.0] {
+        let items = [(0, Icon::Box, "Home"), (1, Icon::Cog, "Long Settings")];
+        let side_bar = get_side_bar(&items, 0, |_| Message::Pressed);
+        let frame = Frame {
+            menu_bar: None,
+            top_bar: None,
+            side_bar: Some(side_bar),
+            page: text("Page").into(),
+            nav_bar: None,
+        };
+        let mut window = open(Size::new(width, 300.0), get_frame(frame));
+        let label = window.find("Long Settings").expect("the label").bounds();
+        let page = window.find("Page").expect("the page").bounds();
+
+        // Leave the Padding of the Button and of the Bar on Both Sides=============================
+        assert!(label.height < 20.0, "one line at {width}");
+        assert!(label.x >= 13.0 && page.x - label.x - label.width >= 13.0);
+        assert!(page.x >= width / 14.0 - 1.0);
     }
 }
 
@@ -508,7 +533,7 @@ fn a_switch_fits_its_longest_label() {
             found.bounds().width
         });
         let items = labels.map(|label| (label == labels[1], label.to_owned()));
-        let view = get_segmented_pill(&items, false, Message::ViewSelected);
+        let view = get_segmented_pill(&items, false, |_| Message::Pressed);
         let mut window = open(Size::new(900.0, 100.0), view);
         // Add the Margin of 10 on Each Side of a Label to Get Its Segment==========================
         let segments = labels.map(|label| {

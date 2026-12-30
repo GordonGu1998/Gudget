@@ -3,7 +3,8 @@
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
 use iced::widget::{
-    Column, Space, button, checkbox, container, pick_list, row, rule, slider, text, text_input,
+    Column, ComboBox, Space, TextEditor, button, checkbox, combo_box, container, pick_list, row,
+    rule, slider, text, text_editor, text_input,
 };
 use iced::{Alignment, Element, Length};
 
@@ -16,7 +17,7 @@ use crate::fonts;
 // Import the Styles of the Controls from the Style Module==========================================
 use crate::style::{
     CONTROL_BORDER_WIDTH, get_dropdown_style, get_stepper_frame_style, get_stepper_style,
-    get_text_box_style,
+    get_text_area_style, get_text_box_style,
 };
 
 //==================================================================================================
@@ -49,6 +50,12 @@ const FORM_STEPPER_WIDTH: f32 = FORM_TEXT_SIZE * 1.6;
 // Define the Width of a Slider Wide Enough for a Text Box and a Dropdown above or below It=========
 pub const FORM_SLIDER_WIDTH: f32 = FORM_INPUT_WIDTH * 2.0;
 
+// Define the Width of a Slider beside a Text Box===================================================
+const FORM_SHORT_SLIDER_WIDTH: f32 = FORM_INPUT_WIDTH * 1.25;
+
+// Define the Number of Steps of a Slider Whose Step Cannot Be Used=================================
+const FORM_SLIDER_STEPS: f64 = 100.0;
+
 // Define the Gap between a Control and the Information Icon after It===============================
 const FORM_INFO_GAP: f32 = FORM_GAP * 0.5;
 
@@ -71,6 +78,15 @@ pub struct UnitChoice<'a, U, F> {
     pub options: &'a [U],
     pub selected: Option<U>,
     pub on_selected: F,
+}
+
+// Declare the Ends the Step and the Value of a Slider with Decimals================================
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SliderScale {
+    pub lowest: f64,
+    pub highest: f64,
+    pub step: f64,
+    pub value: f64,
 }
 
 // Declare a Form Row the Label Cell and the Control Cell with Its Optional Information Icon========
@@ -321,6 +337,44 @@ where
 }
 
 //==================================================================================================
+// Function Name: get_decimal_slider_group
+//   Description: Generate a slider with decimals beside a text box for an exact value.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_decimal_slider_group<'a, Message>(
+    field: FieldText<'a>,
+    scale: SliderScale,
+    on_moved: fn(f64) -> Message,
+    on_input: fn(String) -> Message,
+    on_submit: Message,
+) -> FormRow<'a, Message>
+where
+    Message: Clone + 'a,
+{
+    let FieldText { label, hint, value } = field;
+
+    // Replace the Ends the Step and the Value the Slider Cannot Use================================
+    let get_finite = |value: f64, other: f64| if value.is_finite() { value } else { other };
+    let lowest = get_finite(scale.lowest, 0.0);
+    let highest = get_finite(scale.highest, lowest).max(lowest);
+    let step = if scale.step.is_finite() && scale.step > 0.0 {
+        scale.step
+    } else {
+        ((highest - lowest) / FORM_SLIDER_STEPS).max(f64::MIN_POSITIVE)
+    };
+    let place = get_finite(scale.value, lowest).clamp(lowest, highest);
+
+    // Define the Slider and the Text Box===========================================================
+    let slider = slider(lowest..=highest, place, on_moved)
+        .step(step)
+        .width(Length::Fixed(FORM_SHORT_SLIDER_WIDTH));
+    let input_text = get_text_box(hint, value)
+        .on_input(on_input)
+        .on_submit(on_submit);
+    FormRow::new(label, get_control_row([slider.into(), input_text.into()]))
+}
+
+//==================================================================================================
 // Function Name: get_unit_dropdown
 //   Description: Generate the one dropdown of every form with the width of its longest option.
 //     Edit Date: Dec 3rd, 2026.
@@ -339,6 +393,48 @@ where
         .padding(FORM_TEXT_PADDING)
         .style(get_dropdown_style)
         .into()
+}
+
+//==================================================================================================
+// Function Name: get_search_dropdown
+//   Description: Generate a dropdown which shows only the options with the text typed into it.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_search_dropdown<'a, Message, T>(
+    options: &'a combo_box::State<T>,
+    hint: &str,
+    selected: Option<&T>,
+    on_selected: impl Fn(T) -> Message + 'static,
+) -> ComboBox<'a, T, Message>
+where
+    Message: Clone + 'a,
+    T: std::fmt::Display + Clone + 'static,
+{
+    combo_box(options, hint, selected, on_selected)
+        .padding(FORM_TEXT_PADDING)
+        .size(FORM_TEXT_SIZE)
+        .width(Length::Fixed(FORM_SLIDER_WIDTH))
+        .input_style(get_text_box_style)
+}
+
+//==================================================================================================
+// Function Name: get_text_area
+//   Description: Generate a box for a text of several lines with a given height.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_text_area<'a, Message: Clone + 'a>(
+    content: &'a text_editor::Content,
+    hint: &'a str,
+    height: f32,
+    on_action: impl Fn(text_editor::Action) -> Message + 'a,
+) -> TextEditor<'a, iced::advanced::text::highlighter::PlainText, Message> {
+    text_editor(content)
+        .placeholder(hint)
+        .on_action(on_action)
+        .padding(FORM_TEXT_PADDING * 2.0)
+        .size(FORM_TEXT_SIZE)
+        .height(Length::Fixed(height))
+        .style(get_text_area_style)
 }
 
 //==================================================================================================

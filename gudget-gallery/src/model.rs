@@ -29,25 +29,26 @@ use gudget_model::viewport::ViewportEvent;
 //==================================================================================================
 // Constants
 //==================================================================================================
-// Define the Number of Teeth and the Points of One Tooth as Its Share of the Pitch and Its Radius==
-const NUM_TEETH: usize = 18;
-const TOOTH: [(f64, f64); 8] = [
-    (0.0, 0.040),
-    (0.1, 0.040),
-    (0.2, 0.040),
-    (0.34, 0.048),
-    (0.5, 0.048),
-    (0.66, 0.048),
-    (0.8, 0.040),
-    (0.9, 0.040),
+// Define the Points of One Tooth as Its Share of the Pitch and Whether They Lie on the Tip=========
+const TOOTH: [(f64, bool); 8] = [
+    (0.0, false),
+    (0.1, false),
+    (0.2, false),
+    (0.34, true),
+    (0.5, true),
+    (0.66, true),
+    (0.8, false),
+    (0.9, false),
 ];
 
 // Define the Points of a Tooth Where the Outline Has a Corner======================================
 const TOOTH_CORNERS: [usize; 4] = [2, 3, 5, 6];
 
-// Define the Radius of the Bore and Half of the Width of the Gear in Meters========================
-const BORE_RADIUS: f64 = 0.018;
-const HALF_WIDTH: f64 = 0.008;
+// Define the Radius of the Bore as a Share of the Outer Radius=====================================
+const BORE_SHARE: f64 = 0.375;
+
+// Define the Smallest Distance between the Bore and the Teeth as a Share of the Bore===============
+const RIM_SHARE: f64 = 0.1;
 
 // Define the Numbers of the Faces of the Gear Where the Teeth Come Last============================
 pub const BORE_FACE: u32 = 0;
@@ -56,7 +57,7 @@ pub const BOTTOM_FACE: u32 = 2;
 pub const TOOTH_FACE: u32 = 3;
 
 // Define the Colors of a Picked Face the Face under the Mouse and the Arrow========================
-const PICKED_COLOR: [u8; 3] = [255, 150, 40];
+pub const PICKED_COLOR: [u8; 3] = [255, 150, 40];
 const HOVER_COLOR: [u8; 3] = [90, 190, 210];
 const ARROW_COLOR: [u8; 3] = [220, 70, 80];
 
@@ -100,6 +101,29 @@ pub enum ModelMessage {
 //==================================================================================================
 // State
 //==================================================================================================
+// Declare the Measures of a Gear in Meters with the Depth of Its Teeth as a Share of the Radius====
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GearShape {
+    pub num_tooth: u32,
+    pub radius: f64,
+    pub depth: f64,
+    pub width: f64,
+}
+
+impl Default for GearShape {
+    //==============================================================================================
+    // Default Structure
+    //==============================================================================================
+    fn default() -> Self {
+        Self {
+            num_tooth: 18,
+            radius: 0.048,
+            depth: 1.0 / 6.0,
+            width: 0.016,
+        }
+    }
+}
+
 // Declare the Page of the 3D Models================================================================
 pub struct ModelPage {
     // Define the Model Shown and the Color Map of the Wave=========================================
@@ -136,7 +160,7 @@ impl Default for ModelPage {
             kind: ModelKind::Gear,
             color_map: ColorMap::Viridis,
             backend: RenderBackend::Cpu,
-            gear: Arc::new(get_gear()),
+            gear: Arc::new(get_gear(GearShape::default())),
             wave: None,
             arrow: Arc::new(get_arrow()),
             picked: Vec::new(),
@@ -187,14 +211,7 @@ impl ModelPage {
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     pub fn sync(&mut self, theme: &Theme) {
-        let background = ChartStyle::new(theme, "", RESOLUTION).background_color;
-        let display = ModelDisplay {
-            backend: self.backend,
-            background: [background.0, background.1, background.2],
-            line_thickness: LINE_THICKNESS,
-            resolution: RESOLUTION,
-            scale_factor: 1.0,
-        };
+        let display = get_display(theme, self.backend);
         match self.kind {
             ModelKind::Gear => {
                 let picked = self.picked.iter().map(|&face| (face, PICKED_COLOR));
@@ -296,6 +313,22 @@ impl ModelPage {
 // Functions
 //==================================================================================================
 //==================================================================================================
+// Function Name: get_display
+//   Description: Get how a model is drawn on the background of the plots.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_display(theme: &Theme, backend: RenderBackend) -> ModelDisplay {
+    let background = ChartStyle::new(theme, "", RESOLUTION).background_color;
+    ModelDisplay {
+        backend,
+        background: [background.0, background.1, background.2],
+        line_thickness: LINE_THICKNESS,
+        resolution: RESOLUTION,
+        scale_factor: 1.0,
+    }
+}
+
+//==================================================================================================
 // Function Name: push_corner
 //   Description: Add a corner point with its unit normal to a mesh.
 //     Edit Date: Dec 30th, 2026.
@@ -324,30 +357,36 @@ fn push_quad(mesh: &mut Mesh3D, corners: [([f64; 3], [f64; 3]); 4], face: u32) -
 //   Description: Make a gear whose bore two sides and teeth are faces of their own.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
-pub fn get_gear() -> Mesh3D {
+pub fn get_gear(shape: GearShape) -> Mesh3D {
     let mut mesh = get_empty_mesh();
-    let count = NUM_TEETH * TOOTH.len();
+    let num_tooth = shape.num_tooth.max(1) as usize;
+    let count = num_tooth * TOOTH.len();
+    let bore = shape.radius * BORE_SHARE;
+    let half_width = shape.width / 2.0;
+
+    // Keep the Lowest Place between Two Teeth outside the Bore=====================================
+    let root = (shape.radius * (1.0 - shape.depth)).max(bore * (1.0 + RIM_SHARE));
     let at = |index: usize| {
-        let (tooth, slot) = (index / TOOTH.len() % NUM_TEETH, index % TOOTH.len());
-        let (share, radius) = TOOTH[slot];
-        let (sin, cos) = (TAU * (tooth as f64 + share) / NUM_TEETH as f64).sin_cos();
-        ([cos, sin], radius)
+        let (tooth, slot) = (index / TOOTH.len() % num_tooth, index % TOOTH.len());
+        let (share, is_tip) = TOOTH[slot];
+        let (sin, cos) = (TAU * (tooth as f64 + share) / num_tooth as f64).sin_cos();
+        ([cos, sin], if is_tip { shape.radius } else { root })
     };
     let place = |direction: [f64; 2], radius: f64, z: f64| {
         [radius * direction[0], radius * direction[1], z]
     };
     for index in 0..count {
         let ((first, r_first), (second, r_second)) = (at(index), at(index + 1));
-        let ends = [HALF_WIDTH, -HALF_WIDTH];
+        let ends = [half_width, -half_width];
 
         // Join the Bore and the Outline on Both Sides==============================================
         for (z, face) in ends.into_iter().zip([TOP_FACE, BOTTOM_FACE]) {
             let normal = [0.0, 0.0, z.signum()];
             let corners = [
-                place(first, BORE_RADIUS, z),
+                place(first, bore, z),
                 place(first, r_first, z),
                 place(second, r_second, z),
-                place(second, BORE_RADIUS, z),
+                place(second, bore, z),
             ];
             let [a, b, c, d] = push_quad(&mut mesh, corners.map(|p| (p, normal)), face);
             mesh.edges.extend([[b, c], [a, d]]);
@@ -359,14 +398,14 @@ pub fn get_gear() -> Mesh3D {
         let (dx, dy) = (q[0] - p[0], q[1] - p[1]);
         let normal = [dy / dx.hypot(dy), -dx / dx.hypot(dy), 0.0];
         let corners = [
-            place(first, r_first, HALF_WIDTH),
-            place(first, r_first, -HALF_WIDTH),
-            place(second, r_second, -HALF_WIDTH),
-            place(second, r_second, HALF_WIDTH),
+            place(first, r_first, half_width),
+            place(first, r_first, -half_width),
+            place(second, r_second, -half_width),
+            place(second, r_second, half_width),
         ];
         let face = TOOTH_FACE + (index / TOOTH.len()) as u32;
         let [a, b, ..] = push_quad(&mut mesh, corners.map(|p| (p, normal)), face);
-        if TOOTH_CORNERS.contains(&(index % TOOTH.len())) {
+        if root < shape.radius && TOOTH_CORNERS.contains(&(index % TOOTH.len())) {
             mesh.edges.push([a, b]);
             mesh.edge_ids.push(face);
         }
@@ -374,7 +413,7 @@ pub fn get_gear() -> Mesh3D {
         // Close the Bore with a Smooth Piece Whose Normals Point to the Axis=======================
         let inward = |direction: [f64; 2]| [-direction[0], -direction[1], 0.0];
         let corners = [(first, 0), (first, 1), (second, 1), (second, 0)]
-            .map(|(direction, end)| (place(direction, BORE_RADIUS, ends[end]), inward(direction)));
+            .map(|(direction, end)| (place(direction, bore, ends[end]), inward(direction)));
         push_quad(&mut mesh, corners, BORE_FACE);
     }
     set_bounds(&mut mesh);
@@ -387,7 +426,7 @@ pub fn get_gear() -> Mesh3D {
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn get_arrow() -> Solids {
-    let (low, base, tip) = (HALF_WIDTH, 0.030, 0.042);
+    let (low, base, tip) = (0.008, 0.030, 0.042);
     let (shaft, head) = (0.0015, 0.004);
     let steps = 24;
     let at = |index: usize, radius: f64, z: f64| {

@@ -19,7 +19,7 @@ use crate::form::{FORM_GAP, FORM_TEXT_SIZE};
 use crate::help::get_tip;
 
 // Import the Styles of the Buttons=================================================================
-use crate::style::{get_quiet_button_style, get_toggle_button_style};
+use crate::style::{get_primary_button_style, get_quiet_button_style, get_toggle_button_style};
 
 //==================================================================================================
 // Constants
@@ -47,14 +47,14 @@ pub enum ResetKind {
 //==================================================================================================
 // Function Name: get_primary_button
 //   Description: Generate the solid button of the main action dimmed without a message.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_primary_button<'a, Message: Clone + 'a>(
     label: &'a str,
     on_press: Option<Message>,
 ) -> Button<'a, Message> {
     button(text(label).size(FORM_TEXT_SIZE).center())
-        .style(button::primary)
+        .style(get_primary_button_style)
         .on_press_maybe(on_press)
 }
 

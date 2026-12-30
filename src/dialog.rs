@@ -5,15 +5,11 @@
 use std::time::Duration;
 
 // Import Components from the Iced Library==========================================================
-use iced::advanced::text::paragraph::Plain;
-use iced::advanced::text::{
-    Alignment as TextAlignment, LineHeight, Renderer as TextRenderer, Shaping, Text, Wrapping,
-};
-use iced::widget::{Column, Space, button, column, container, progress_bar, row, stack, text};
-use iced::{Alignment, Element, Font, Length, Pixels, Renderer, Size, Theme, alignment};
+use iced::widget::{Column, Space, button, column, container, row, stack, text};
+use iced::{Alignment, Element, Length, Theme};
 
 // Import the Icons and Their Font==================================================================
-use crate::fonts;
+use crate::fonts::{self, get_text_width};
 use lucide_icons::Icon;
 
 // Import the Card over the Dimmed Window===========================================================
@@ -22,8 +18,13 @@ use crate::card::{CARD_PADDING, get_card, get_modal_card};
 // Import the Layer Which Decides What the Keys Do==================================================
 use crate::key_layer::KeyLayer;
 
+// Import the Progress Bar==========================================================================
+use crate::progress::get_progress_bar;
+
 // Import the Styles of the Buttons and the Texts===================================================
-use crate::style::{get_accent_icon_style, get_quiet_button_style, get_quiet_text_style};
+use crate::style::{
+    get_accent_icon_style, get_primary_button_style, get_quiet_button_style, get_quiet_text_style,
+};
 
 //==================================================================================================
 // Constants
@@ -52,11 +53,6 @@ const ICON_WIDTH: f32 = 24.0;
 
 // Define the Height of a Line of the Status========================================================
 const STATUS_HEIGHT: f32 = 1.3 * DIALOG_TEXT_SIZE;
-
-// Define the Thickness of the Progress Bar with the Gap and the Width of the Percentage============
-const BAR_THICKNESS: f32 = 10.0;
-const BAR_GAP: f32 = 12.0;
-const PERCENT_WIDTH: f32 = 3.0 * DIALOG_TEXT_SIZE;
 
 // Define the Smallest Gap between a Text on the Left and One on the Right==========================
 const MIN_GAP: f32 = DIALOG_TEXT_SIZE;
@@ -180,7 +176,7 @@ pub fn get_message_dialog<'a, Message: Clone + 'a>(
     // Define the Text above the Buttons============================================================
     let detail = text(detail)
         .size(DIALOG_TEXT_SIZE)
-        .wrapping(Wrapping::WordOrGlyph);
+        .wrapping(text::Wrapping::WordOrGlyph);
 
     // Widen the Dialog When Its Buttons Need More Space============================================
     let width = DIALOG_MIN_WIDTH.max(get_answer_width(&answers));
@@ -201,22 +197,7 @@ pub fn get_progress_dialog<'a, Message: Clone + 'a>(
     let stages = Column::with_children(progress.stages.into_iter().map(get_stage_row));
 
     // Define the Bar with Its Percentage===========================================================
-    let fraction = if progress.fraction.is_finite() {
-        progress.fraction.clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    let bar = row![
-        progress_bar(0.0..=1.0, fraction as f32)
-            .girth(BAR_THICKNESS)
-            .length(Length::Fill),
-        text(format!("{:.0} %", 100.0 * fraction))
-            .size(DIALOG_TEXT_SIZE)
-            .width(PERCENT_WIDTH)
-            .align_x(Alignment::End),
-    ]
-    .spacing(BAR_GAP)
-    .align_y(Alignment::Center);
+    let bar = get_progress_bar(progress.fraction);
 
     // Define the Status beside the Time in Minutes and Seconds=====================================
     let seconds = progress.elapsed.as_secs();
@@ -246,39 +227,19 @@ pub fn get_progress_width(stages: &[Stage<'_>], lines: &[String]) -> f32 {
     // Measure Each Stage in Bold as It Looks While It Is Active====================================
     let stages = stages.iter().map(|stage| {
         ICON_WIDTH
-            + get_text_width(stage.label, fonts::BOLD)
+            + get_text_width(stage.label, DIALOG_TEXT_SIZE, fonts::BOLD)
             + MIN_GAP
-            + get_text_width(&stage.detail, fonts::REGULAR)
+            + get_text_width(&stage.detail, DIALOG_TEXT_SIZE, fonts::REGULAR)
     });
 
     // Measure Each Line beside the Time============================================================
-    let time = MIN_GAP + get_text_width(WIDEST_TIME, fonts::REGULAR);
+    let time = MIN_GAP + get_text_width(WIDEST_TIME, DIALOG_TEXT_SIZE, fonts::REGULAR);
     let lines = lines
         .iter()
-        .map(|line| get_text_width(line, fonts::REGULAR) + time);
+        .map(|line| get_text_width(line, DIALOG_TEXT_SIZE, fonts::REGULAR) + time);
 
     // Return the Widest of Them in Whole Pixels====================================================
     stages.chain(lines).fold(DIALOG_MIN_WIDTH, f32::max).ceil()
-}
-
-//==================================================================================================
-// Function Name: get_text_width
-//   Description: Measure the width of one line of a dialog.
-//     Edit Date: Dec 30th, 2026.
-//==================================================================================================
-fn get_text_width(content: &str, font: Font) -> f32 {
-    Plain::<<Renderer as TextRenderer>::Paragraph>::new(Text {
-        content: content.to_owned(),
-        bounds: Size::INFINITE,
-        size: Pixels(DIALOG_TEXT_SIZE),
-        line_height: LineHeight::default(),
-        font,
-        align_x: TextAlignment::Default,
-        align_y: alignment::Vertical::Top,
-        shaping: Shaping::default(),
-        wrapping: Wrapping::None,
-    })
-    .min_width()
 }
 
 //==================================================================================================
@@ -301,7 +262,7 @@ fn get_dialog<'a, Message: 'a>(
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn get_button_width(label: &str) -> f32 {
-    let width = get_text_width(label, fonts::REGULAR) + 2.0 * BUTTON_SIDE_PADDING;
+    let width = get_text_width(label, DIALOG_TEXT_SIZE, fonts::REGULAR) + 2.0 * BUTTON_SIDE_PADDING;
     width.ceil().max(BUTTON_MIN_WIDTH)
 }
 
@@ -351,7 +312,7 @@ fn get_answer_button<'a, Message: Clone + 'a>(
         .padding(BUTTON_PADDING)
         .width(get_button_width(answer.label))
         .style(if is_main {
-            button::primary
+            get_primary_button_style
         } else {
             get_quiet_button_style
         })

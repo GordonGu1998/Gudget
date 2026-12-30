@@ -9,7 +9,7 @@ use iced::advanced::{Clipboard, Shell, Widget, overlay};
 use iced::{Element, Event, Length, Rectangle, Size, Vector, mouse};
 
 // Import the Shared Sizes==========================================================================
-use crate::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP, PAGE_PADDING};
+use crate::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP, PAGE_PADDING, PAGE_PORTION, SIDEBAR_PORTION};
 
 //==================================================================================================
 // Constants
@@ -19,12 +19,28 @@ const FORM_WIDTH_PORTION: u16 = 14;
 const PAGE_GAP_PORTION: u16 = 1;
 
 //==================================================================================================
+// Options
+//==================================================================================================
+// Declare How the Two Parts Share the Width of the Page============================================
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Split {
+    // Define a Form beside a Plot with Equal Gaps==================================================
+    Form,
+
+    // Define a Sidebar beside a Page without Gaps==================================================
+    SideBar,
+}
+
+//==================================================================================================
 // State
 //==================================================================================================
 // Declare the Structure PageRow====================================================================
 pub struct PageRow<'a, Message, Theme, Renderer> {
-    // Define the Form on the Left and the Plot on the Right========================================
+    // Define the Part on the Left and the Part on the Right========================================
     children: [Element<'a, Message, Theme, Renderer>; 2],
+
+    // Define How the Two Parts Share the Width=====================================================
+    split: Split,
 }
 
 //==================================================================================================
@@ -35,13 +51,99 @@ impl<'a, Message, Theme, Renderer> PageRow<'a, Message, Theme, Renderer> {
     // New Structure
     //==============================================================================================
     pub fn new(
-        form: impl Into<Element<'a, Message, Theme, Renderer>>,
-        plot: impl Into<Element<'a, Message, Theme, Renderer>>,
+        split: Split,
+        left: impl Into<Element<'a, Message, Theme, Renderer>>,
+        right: impl Into<Element<'a, Message, Theme, Renderer>>,
     ) -> Self {
-        // Define the Form and the Plot=============================================================
         Self {
-            children: [form.into(), plot.into()],
+            children: [left.into(), right.into()],
+            split,
         }
+    }
+}
+
+impl<Message, Theme, Renderer> PageRow<'_, Message, Theme, Renderer>
+where
+    Renderer: renderer::Renderer,
+{
+    //==============================================================================================
+    // Function Name: place_form
+    //   Description: Give the plot what the narrowest form leaves and share the rest with the gaps.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn place_form(&mut self, tree: &mut Tree, renderer: &Renderer, max: Size) -> Vec<layout::Node> {
+        let height = (max.height - 2.0 * PAGE_PADDING).max(0.0);
+        let [form, plot] = &mut self.children;
+
+        // Lay the Plot Out First Leaving Room for the Narrowest Form and Gaps======================
+        let plot_width = (max.width - FORM_MIN_WIDTH - 3.0 * PAGE_MIN_GAP).max(0.0);
+        let plot_limits = layout::Limits::new(Size::ZERO, Size::new(plot_width, height));
+        let plot_node = plot
+            .as_widget_mut()
+            .layout(&mut tree.children[1], renderer, &plot_limits);
+
+        // Narrow the Gaps before the Form Falls below Its Narrowest Width==========================
+        let rest = (max.width - plot_node.size().width).max(0.0);
+        let share = rest * f32::from(FORM_WIDTH_PORTION)
+            / f32::from(FORM_WIDTH_PORTION + 3 * PAGE_GAP_PORTION);
+        let narrowest = FORM_MIN_WIDTH.min(rest - 3.0 * PAGE_MIN_GAP).max(0.0);
+        let form_width = share.max(narrowest);
+        let gap = (rest - form_width) / 3.0;
+        let form_limits = layout::Limits::new(Size::ZERO, Size::new(form_width, height));
+        let form_node = form
+            .as_widget_mut()
+            .layout(&mut tree.children[0], renderer, &form_limits);
+
+        // Center the Form and the Plot in the Height of the Page===================================
+        let top = |part: &layout::Node| PAGE_PADDING + (height - part.size().height) / 2.0;
+        let form_top = top(&form_node);
+        let plot_top = top(&plot_node);
+        vec![
+            form_node.move_to((gap, form_top)),
+            plot_node.move_to((2.0 * gap + form_width, plot_top)),
+        ]
+    }
+
+    //==============================================================================================
+    // Function Name: place_side_bar
+    //   Description: Give the sidebar its share of the width but never less than its labels need.
+    //     Edit Date: Dec 30th, 2026.
+    //==============================================================================================
+    fn place_side_bar(
+        &mut self,
+        tree: &mut Tree,
+        renderer: &Renderer,
+        max: Size,
+    ) -> Vec<layout::Node> {
+        // Measure the Longest Label on One Line====================================================
+        let [side_bar, page] = &mut self.children;
+        let natural = layout::Limits::with_compression(
+            Size::ZERO,
+            Size::new(f32::INFINITY, max.height),
+            Size::new(true, false),
+        );
+        let needed = side_bar
+            .as_widget_mut()
+            .layout(&mut tree.children[0], renderer, &natural)
+            .size()
+            .width
+            .ceil();
+
+        // Lay the Page Out in the Width the Sidebar Leaves=========================================
+        let share =
+            max.width * f32::from(SIDEBAR_PORTION) / f32::from(SIDEBAR_PORTION + PAGE_PORTION);
+        let width = share.max(needed).min(max.width);
+        let get_limits = |width: f32| layout::Limits::new(Size::ZERO, Size::new(width, max.height));
+        let side_node =
+            side_bar
+                .as_widget_mut()
+                .layout(&mut tree.children[0], renderer, &get_limits(width));
+        let page_node = page.as_widget_mut().layout(
+            &mut tree.children[1],
+            renderer,
+            &get_limits(max.width - width),
+        );
+        vec![side_node, page_node.move_to((width, 0.0))]
     }
 }
 
@@ -82,8 +184,8 @@ where
 
     //==============================================================================================
     // Function Name: layout
-    //   Description: Give the plot what the narrowest form leaves and share the rest with the gaps.
-    //     Edit Date: Dec 29th, 2026.
+    //   Description: Place the two parts side by side in the whole page.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn layout(
         &mut self,
@@ -92,39 +194,11 @@ where
         limits: &layout::Limits,
     ) -> layout::Node {
         let max = limits.max();
-        let height = (max.height - 2.0 * PAGE_PADDING).max(0.0);
-        let [form, plot] = &mut self.children;
-
-        // Lay the Plot Out First Leaving Room for the Narrowest Form and Gaps======================
-        let plot_width = (max.width - FORM_MIN_WIDTH - 3.0 * PAGE_MIN_GAP).max(0.0);
-        let plot_limits = layout::Limits::new(Size::ZERO, Size::new(plot_width, height));
-        let plot_node = plot
-            .as_widget_mut()
-            .layout(&mut tree.children[1], renderer, &plot_limits);
-
-        // Narrow the Gaps before the Form Falls below Its Narrowest Width==========================
-        let rest = (max.width - plot_node.size().width).max(0.0);
-        let share = rest * f32::from(FORM_WIDTH_PORTION)
-            / f32::from(FORM_WIDTH_PORTION + 3 * PAGE_GAP_PORTION);
-        let narrowest = FORM_MIN_WIDTH.min(rest - 3.0 * PAGE_MIN_GAP).max(0.0);
-        let form_width = share.max(narrowest);
-        let gap = (rest - form_width) / 3.0;
-        let form_limits = layout::Limits::new(Size::ZERO, Size::new(form_width, height));
-        let form_node = form
-            .as_widget_mut()
-            .layout(&mut tree.children[0], renderer, &form_limits);
-
-        // Center the Form and the Plot in the Height of the Page===================================
-        let top = |part: &layout::Node| PAGE_PADDING + (height - part.size().height) / 2.0;
-        let form_top = top(&form_node);
-        let plot_top = top(&plot_node);
-        layout::Node::with_children(
-            max,
-            vec![
-                form_node.move_to((gap, form_top)),
-                plot_node.move_to((2.0 * gap + form_width, plot_top)),
-            ],
-        )
+        let parts = match self.split {
+            Split::Form => self.place_form(tree, renderer, max),
+            Split::SideBar => self.place_side_bar(tree, renderer, max),
+        };
+        layout::Node::with_children(max, parts)
     }
 
     //==============================================================================================

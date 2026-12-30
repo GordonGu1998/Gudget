@@ -2,8 +2,11 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
-use iced::widget::{button, container, pick_list, scrollable, text, text_input};
-use iced::{Background, Border, Color, Shadow, Theme, Vector, border};
+use iced::widget::{
+    button, container, pick_list, progress_bar, radio, rule, scrollable, text, text_editor,
+    text_input, toggler,
+};
+use iced::{Background, Border, Color, Shadow, Theme, Vector, border, color};
 
 // Import the Accent of Selected Labels from the Theme Module=======================================
 use crate::theme::get_accent_text;
@@ -21,7 +24,7 @@ pub const BAR_INSET: f32 = 4.0;
 pub const BAR_SPACING: f32 = 4.0;
 
 // Define the Corner Radius of the Text Boxes the Dropdowns and the Steppers========================
-const CONTROL_RADIUS: f32 = 6.0;
+pub(crate) const CONTROL_RADIUS: f32 = 8.0;
 
 // Define the Width of the Border of the Text Boxes the Dropdowns and the Steppers==================
 pub const CONTROL_BORDER_WIDTH: f32 = 1.0;
@@ -48,6 +51,51 @@ const MENU_SHADOW: Shadow = Shadow {
     color: Color::from_rgba(0.0, 0.0, 0.0, 0.18),
     offset: Vector::new(0.0, 4.0),
     blur_radius: 14.0,
+};
+
+// Define the Corner Radius the Outline and the Shadow of a Card====================================
+const CARD_RADIUS: f32 = 14.0;
+const CARD_BORDER_OPACITY: f32 = 0.08;
+const CARD_DIVIDER_OPACITY: f32 = 0.10;
+const LIGHT_CARD_SHADOW: Shadow = Shadow {
+    color: Color::from_rgba(0.0, 0.0, 0.0, 0.07),
+    offset: Vector::new(0.0, 2.0),
+    blur_radius: 10.0,
+};
+const DARK_CARD_SHADOW: Shadow = Shadow {
+    color: Color::from_rgba(0.0, 0.0, 0.0, 0.30),
+    ..LIGHT_CARD_SHADOW
+};
+
+// Define the Opacities of a Control That Cannot Be Used and of a Value That Cannot Be Edited=======
+const OFF_FILL_OPACITY: f32 = 0.07;
+const OFF_TEXT_OPACITY: f32 = 0.45;
+const FIXED_FILL_OPACITY: f32 = 0.05;
+const FIXED_BORDER_OPACITY: f32 = 0.06;
+const FIXED_TEXT_OPACITY: f32 = 0.70;
+
+// Define the Track of a Switch with Segments and the Margin around Its Segments====================
+const TRACK_SHARE: f32 = 0.09;
+pub(crate) const TRACK_PADDING: f32 = 2.0;
+const TRACK_RADIUS: f32 = CONTROL_RADIUS + TRACK_PADDING;
+
+// Define the Fill of the Raised Segment in Each Theme and Its Shadow===============================
+const LIGHT_SEGMENT: Color = Color::WHITE;
+const DARK_SEGMENT: Color = color!(0x4A4C54);
+pub(crate) const SEGMENT_SHADOW: Shadow = Shadow {
+    color: Color::from_rgba(0.0, 0.0, 0.0, 0.20),
+    offset: Vector::new(0.0, 1.0),
+    blur_radius: 3.0,
+};
+
+// Define the Radius of the Ends of a Progress Bar==================================================
+const PROGRESS_RADIUS: f32 = 5.0;
+
+// Define the Shadow under a Button Floating over a Plot============================================
+const FLOAT_SHADOW: Shadow = Shadow {
+    color: Color::from_rgba(0.0, 0.0, 0.0, 0.10),
+    offset: Vector::new(0.0, 1.0),
+    blur_radius: 4.0,
 };
 
 // Define the Width of the Border of a Tile=========================================================
@@ -87,6 +135,39 @@ pub fn get_bar_style(theme: &Theme) -> container::Style {
     container::Style {
         background: Some(Background::Color(theme.palette().background)),
         ..container::Style::default()
+    }
+}
+
+//==================================================================================================
+// Function Name: get_card_style
+//   Description: Get the style of a card raised a little above the window.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_card_style(theme: &Theme) -> container::Style {
+    container::Style {
+        border: Border {
+            color: theme.palette().text.scale_alpha(CARD_BORDER_OPACITY),
+            width: CONTROL_BORDER_WIDTH,
+            radius: CARD_RADIUS.into(),
+        },
+        shadow: if theme.extended_palette().is_dark {
+            DARK_CARD_SHADOW
+        } else {
+            LIGHT_CARD_SHADOW
+        },
+        ..get_bar_style(theme)
+    }
+}
+
+//==================================================================================================
+// Function Name: get_divider_style
+//   Description: Get the style of the line between the title and the content of a card.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_divider_style(theme: &Theme) -> rule::Style {
+    rule::Style {
+        color: theme.palette().text.scale_alpha(CARD_DIVIDER_OPACITY),
+        ..rule::default(theme)
     }
 }
 
@@ -175,11 +256,25 @@ fn get_control_border_color(theme: &Theme, is_hovered: bool, is_focused: bool) -
 //==================================================================================================
 // Function Name: get_text_box_style
 //   Description: Get the style of a text box on the card surface with the shared border.
-//     Edit Date: Dec 3rd, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_text_box_style(theme: &Theme, status: text_input::Status) -> text_input::Style {
-    // Keep the Colors of Iced and Give the Border of the Other Controls============================
+    // Fade the Box of a Value That Cannot Be Edited into the Card==================================
     let style = text_input::default(theme, status);
+    if status == text_input::Status::Disabled {
+        let text = theme.palette().text;
+        return text_input::Style {
+            background: Background::Color(text.scale_alpha(FIXED_FILL_OPACITY)),
+            border: Border {
+                color: text.scale_alpha(FIXED_BORDER_OPACITY),
+                ..get_control_border(theme)
+            },
+            value: text.scale_alpha(FIXED_TEXT_OPACITY),
+            ..style
+        };
+    }
+
+    // Keep the Colors of Iced and Give the Border of the Other Controls============================
     let color = get_control_border_color(
         theme,
         matches!(status, text_input::Status::Hovered),
@@ -223,7 +318,7 @@ pub fn get_dropdown_style(theme: &Theme, status: pick_list::Status) -> pick_list
 //==================================================================================================
 // Function Name: get_toggle_button_style
 //   Description: Get the style of a button tinted while on and outlined like a text box while off.
-//     Edit Date: Dec 3rd, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_toggle_button_style(is_on: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |theme, status| {
@@ -233,8 +328,8 @@ pub fn get_toggle_button_style(is_on: bool) -> impl Fn(&Theme, button::Status) -
         // Tint the Button While On and Fill It Lightly on Hover While Off==========================
         let (background, text_color, color) = match (is_on, status) {
             (_, button::Status::Disabled) => (
-                palette.background.weak.color,
-                get_muted_text(theme),
+                Color::TRANSPARENT,
+                theme.palette().text.scale_alpha(OFF_TEXT_OPACITY),
                 border.color,
             ),
             (true, _) => (
@@ -276,6 +371,94 @@ pub fn get_toggle_button_style(is_on: bool) -> impl Fn(&Theme, button::Status) -
 //==================================================================================================
 pub fn get_quiet_button_style(theme: &Theme, status: button::Status) -> button::Style {
     get_toggle_button_style(false)(theme, status)
+}
+
+//==================================================================================================
+// Function Name: get_primary_button_style
+//   Description: Get the style of the main action solid in the accent and gray when disabled.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_primary_button_style(theme: &Theme, status: button::Status) -> button::Style {
+    let base = button::Style {
+        border: border::rounded(CONTROL_RADIUS),
+        ..button::primary(theme, status)
+    };
+    if status != button::Status::Disabled {
+        return base;
+    }
+    let text = theme.palette().text;
+    button::Style {
+        background: Some(Background::Color(text.scale_alpha(OFF_FILL_OPACITY))),
+        text_color: text.scale_alpha(OFF_TEXT_OPACITY),
+        ..base
+    }
+}
+
+//==================================================================================================
+// Function Name: get_track_style
+//   Description: Get the style of the sunken track behind the segments of a switch.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_track_style(theme: &Theme) -> container::Style {
+    // Mix the Surface with the Text to Cover What Is behind the Switch=============================
+    let (surface, text) = (theme.palette().background, theme.palette().text);
+    let mix = |from: f32, to: f32| from + (to - from) * TRACK_SHARE;
+    let track = Color::from_rgb(
+        mix(surface.r, text.r),
+        mix(surface.g, text.g),
+        mix(surface.b, text.b),
+    );
+    container::Style {
+        background: Some(Background::Color(track)),
+        border: border::rounded(TRACK_RADIUS),
+        ..container::Style::default()
+    }
+}
+
+//==================================================================================================
+// Function Name: get_segment_style
+//   Description: Get the style of a segment raised above its track when chosen and flat otherwise.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_segment_style(is_active: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
+    move |theme, status| {
+        let base = button::Style {
+            border: border::rounded(CONTROL_RADIUS),
+            ..button::Style::default()
+        };
+        if is_active {
+            let fill = if theme.extended_palette().is_dark {
+                DARK_SEGMENT
+            } else {
+                LIGHT_SEGMENT
+            };
+            return button::Style {
+                background: Some(Background::Color(fill)),
+                text_color: theme.palette().text,
+                shadow: SEGMENT_SHADOW,
+                ..base
+            };
+        }
+        let is_hovered = matches!(status, button::Status::Hovered | button::Status::Pressed);
+        let fill = theme.palette().text.scale_alpha(FIXED_FILL_OPACITY);
+        button::Style {
+            background: is_hovered.then_some(Background::Color(fill)),
+            text_color: get_muted_text(theme),
+            ..base
+        }
+    }
+}
+
+//==================================================================================================
+// Function Name: get_float_button_style
+//   Description: Get the style of a button floating over a plot with a soft shadow.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_float_button_style(is_on: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
+    move |theme, status| button::Style {
+        shadow: FLOAT_SHADOW,
+        ..get_toggle_button_style(is_on)(theme, status)
+    }
 }
 
 //==================================================================================================
@@ -454,5 +637,146 @@ pub fn get_quiet_text_style(theme: &Theme) -> text::Style {
 pub fn get_accent_icon_style(theme: &Theme) -> text::Style {
     text::Style {
         color: Some(theme.palette().primary),
+    }
+}
+
+//==================================================================================================
+// Function Name: get_progress_style
+//   Description: Get the style of a progress bar with round ends.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_progress_style(theme: &Theme) -> progress_bar::Style {
+    progress_bar::Style {
+        border: border::rounded(PROGRESS_RADIUS),
+        ..progress_bar::primary(theme)
+    }
+}
+
+//==================================================================================================
+// Function Name: get_radio_style
+//   Description: Get the style of a radio button with the border of the other controls.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_radio_style(theme: &Theme, status: radio::Status) -> radio::Style {
+    let accent = theme.extended_palette().primary.base.color;
+    let (is_chosen, is_hovered) = match status {
+        radio::Status::Active { is_selected } => (is_selected, false),
+        radio::Status::Hovered { is_selected } => (is_selected, true),
+    };
+    radio::Style {
+        background: Background::Color(if is_hovered && !is_chosen {
+            get_tint(theme, HOVER_TINT_SHARE)
+        } else {
+            theme.palette().background
+        }),
+        dot_color: accent,
+        border_width: if is_chosen {
+            ACTIVE_TILE_BORDER_WIDTH
+        } else {
+            CONTROL_BORDER_WIDTH
+        },
+        border_color: if is_chosen {
+            accent
+        } else {
+            get_control_border_color(theme, is_hovered, false)
+        },
+        text_color: None,
+    }
+}
+
+//==================================================================================================
+// Function Name: get_switch_style
+//   Description: Get the style of a switch with a white knob on the accent while on.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_switch_style(theme: &Theme, status: toggler::Status) -> toggler::Style {
+    let palette = theme.extended_palette();
+    let get_track = |is_on: bool, is_hovered: bool| match (is_on, is_hovered) {
+        (true, true) => palette.primary.strong.color,
+        (true, false) => palette.primary.base.color,
+        (false, true) => palette.background.strongest.color,
+        (false, false) => palette.background.strong.color,
+    };
+    let (track, opacity) = match status {
+        toggler::Status::Active { is_toggled } => (get_track(is_toggled, false), 1.0),
+        toggler::Status::Hovered { is_toggled } => (get_track(is_toggled, true), 1.0),
+        toggler::Status::Disabled { is_toggled } => {
+            (get_track(is_toggled, false), OFF_TEXT_OPACITY)
+        }
+    };
+    toggler::Style {
+        background: Background::Color(track.scale_alpha(opacity)),
+        foreground: Background::Color(Color::WHITE.scale_alpha(opacity)),
+        text_color: Some(theme.palette().text.scale_alpha(opacity)),
+        ..toggler::default(theme, status)
+    }
+}
+
+//==================================================================================================
+// Function Name: get_text_area_style
+//   Description: Get the style of a box for several lines with the border of a text box.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_text_area_style(theme: &Theme, status: text_editor::Status) -> text_editor::Style {
+    let color = get_control_border_color(
+        theme,
+        matches!(status, text_editor::Status::Hovered),
+        matches!(status, text_editor::Status::Focused { .. }),
+    );
+    text_editor::Style {
+        border: Border {
+            color,
+            ..get_control_border(theme)
+        },
+        ..text_editor::default(theme, status)
+    }
+}
+
+//==================================================================================================
+// Function Name: get_field_button_style
+//   Description: Get the style of a button which opens a card and looks like a dropdown.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_field_button_style(
+    theme: &Theme,
+    status: button::Status,
+    is_open: bool,
+) -> button::Style {
+    let is_hovered = status == button::Status::Hovered;
+    button::Style {
+        background: Some(Background::Color(theme.palette().background)),
+        text_color: theme.palette().text,
+        border: Border {
+            color: get_control_border_color(theme, is_hovered, is_open),
+            ..get_control_border(theme)
+        },
+        ..button::Style::default()
+    }
+}
+
+//==================================================================================================
+// Function Name: get_day_style
+//   Description: Get the style of a day tinted when chosen and outlined when it is today.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_day_style(
+    is_chosen: bool,
+    is_today: bool,
+) -> impl Fn(&Theme, button::Status) -> button::Style {
+    move |theme, status| {
+        let base = get_nav_button_style(is_chosen)(theme, status);
+        button::Style {
+            text_color: if is_chosen {
+                base.text_color
+            } else {
+                theme.palette().text
+            },
+            border: Border {
+                color: theme.palette().primary,
+                width: if is_today { CONTROL_BORDER_WIDTH } else { 0.0 },
+                ..base.border
+            },
+            ..base
+        }
     }
 }

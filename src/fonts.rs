@@ -2,8 +2,12 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
-use iced::Font;
+use iced::advanced::text::paragraph::Plain;
+use iced::advanced::text::{
+    Alignment as TextAlignment, LineHeight, Renderer as TextRenderer, Shaping, Text, Wrapping,
+};
 use iced::font::{Family, Stretch, Style, Weight};
+use iced::{Font, Pixels, Renderer, Size, alignment};
 
 // Import the Icon Font=============================================================================
 use lucide_icons::LUCIDE_FONT_BYTES;
@@ -32,3 +36,23 @@ pub const BOLD: Font = Font {
 
 // Define the Font of the Icons=====================================================================
 pub const ICON: Font = Font::with_name("lucide");
+
+//==================================================================================================
+// Function Name: get_text_width
+//   Description: Measure a line of text in a font of the interface.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub(crate) fn get_text_width(content: &str, size: f32, font: Font) -> f32 {
+    Plain::<<Renderer as TextRenderer>::Paragraph>::new(Text {
+        content: content.to_owned(),
+        bounds: Size::INFINITE,
+        size: Pixels(size),
+        line_height: LineHeight::default(),
+        font,
+        align_x: TextAlignment::Default,
+        align_y: alignment::Vertical::Top,
+        shaping: Shaping::default(),
+        wrapping: Wrapping::None,
+    })
+    .min_width()
+}

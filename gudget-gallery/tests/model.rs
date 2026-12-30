@@ -3,7 +3,7 @@
 //==================================================================================================
 // Import the 3D Model under Test===================================================================
 use gudget::fonts;
-use gudget_gallery::model::{ModelKind, ModelMessage, ModelPage, TOP_FACE, get_gear};
+use gudget_gallery::model::{GearShape, ModelKind, ModelMessage, ModelPage, TOP_FACE, get_gear};
 use gudget_model::camera::{
     Camera, get_axes, get_fitted_camera, get_view_projection, orbit, pan, transform, zoom,
 };
@@ -486,7 +486,10 @@ fn both_renderers_draw_the_same() {
             triangles: small.triangles,
         }),
     };
-    for (object, mesh) in [get_gear(), boxed].into_iter().enumerate() {
+    for (object, mesh) in [get_gear(GearShape::default()), boxed]
+        .into_iter()
+        .enumerate()
+    {
         let mesh = Arc::new(mesh);
         let mut pictures = [RenderBackend::Cpu, RenderBackend::Gpu].map(|backend| {
             let mut view = ModelView::default();
@@ -520,7 +523,11 @@ fn both_renderers_draw_the_same() {
 #[test]
 fn mouse_turns_moves_zooms_and_picks() {
     let mut view = ModelView::default();
-    view.show(0, &Arc::new(get_gear()), get_display(RenderBackend::Cpu));
+    view.show(
+        0,
+        &Arc::new(get_gear(GearShape::default())),
+        get_display(RenderBackend::Cpu),
+    );
     let button = |button, is_down| {
         Event::Mouse(if is_down {
             mouse::Event::ButtonPressed(button)

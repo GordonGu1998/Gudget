@@ -19,8 +19,8 @@ use crate::form::{FORM_GAP, FORM_TEXT_SIZE};
 // Import the Shared Sizes==========================================================================
 use crate::sizes::PLOT_CARD_PADDING;
 
-// Import the Style of the Scrollbars===============================================================
-use crate::style::{SCROLLBAR_WIDTH, get_scrollbar_style};
+// Import the Styles of the Card and the Scrollbars=================================================
+use crate::style::{SCROLLBAR_WIDTH, get_card_style, get_divider_style, get_scrollbar_style};
 
 // Import the Color of the Veil=====================================================================
 use crate::theme::VEIL;
@@ -122,22 +122,21 @@ fn get_header<'a, Message: 'a>(
 //==================================================================================================
 // Function Name: get_card_from_header
 //   Description: Generate the bordered card around a header a divider and the content.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn get_card_from_header<'a, Message: 'a>(
     header: Element<'a, Message>,
     content: Element<'a, Message>,
 ) -> Container<'a, Message> {
     // Define the Header the Divider and the Content in One Column==================================
-    let body = column![header, rule::horizontal(1), content]
+    let divider = rule::horizontal(1).style(get_divider_style);
+    let body = column![header, divider, content]
         .spacing(CARD_TITLE_GAP)
         .width(Fill)
         .align_x(Alignment::Center);
 
     // Return the Bordered Card=====================================================================
-    container(body)
-        .padding(CARD_PADDING)
-        .style(container::bordered_box)
+    container(body).padding(CARD_PADDING).style(get_card_style)
 }
 
 //==================================================================================================
@@ -156,12 +155,12 @@ pub fn get_modal_card<'a, Message: 'a>(card: Container<'a, Message>) -> Element<
 //==================================================================================================
 // Function Name: get_plot_card
 //   Description: Generate a bordered frame around a plot without a title of its own.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_plot_card<'a, Message: 'a>(content: Element<'a, Message>) -> Container<'a, Message> {
     container(content)
         .padding(PLOT_CARD_PADDING)
-        .style(container::bordered_box)
+        .style(get_card_style)
 }
 
 //==================================================================================================
@@ -190,7 +189,7 @@ pub fn get_form_column<'a, Message: 'a>(cards: Vec<Element<'a, Message>>) -> Ele
 //   Description: Get the thin vertical scrollbar of a column of cards set apart from the cards.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
-pub(crate) fn get_thin_scrollbar() -> Direction {
+pub fn get_thin_scrollbar() -> Direction {
     Direction::Vertical(
         Scrollbar::new()
             .width(SCROLLBAR_WIDTH)

@@ -3,7 +3,7 @@
 //==================================================================================================
 // Import the Plots under Test======================================================================
 use gudget_gallery::plots::{PlotKind, get_plot_handle};
-use gudget_gallery::{Gallery, Message, Part};
+use gudget_gallery::program::{Message, Part, Program};
 use gudget_plot::category_heatmap::{get_category_heatmap_handle, get_graded_heatmap_handle};
 use gudget_plot::chart::{
     AxisLabels, CategorySpec, ChartStyle, GradedSpec, HeatmapSpec, MarkerStyle, PlotWindow,
@@ -500,25 +500,25 @@ fn colorbar_draws_every_range() {
 }
 
 #[test]
-fn gallery_draws_a_plot_again_only_when_it_changes() {
-    let mut gallery = Gallery::default();
+fn program_draws_a_plot_again_only_when_it_changes() {
+    let mut program = Program::default();
     assert!(
-        gallery.image.is_none(),
+        program.image.is_none(),
         "a plot is drawn before it is shown"
     );
-    gallery.update(Message::PartSelected(Part::Outputs));
-    let get_id = |gallery: &Gallery| gallery.image.as_ref().expect("the plot").id();
-    let first = get_id(&gallery);
-    gallery.update(Message::Pressed);
-    assert_eq!(first, get_id(&gallery));
+    program.update(Message::PartSelected(Part::Outputs));
+    let get_id = |program: &Program| program.image.as_ref().expect("the plot").id();
+    let first = get_id(&program);
+    program.update(Message::Pressed);
+    assert_eq!(first, get_id(&program));
     for message in [
         Message::ColorMapSelected(ColorMap::Inferno),
         Message::PlotSelected(PlotKind::Line),
         Message::SystemModeChanged(iced::theme::Mode::Light),
     ] {
-        let before = get_id(&gallery);
-        gallery.update(message);
-        assert_ne!(before, get_id(&gallery));
+        let before = get_id(&program);
+        program.update(message);
+        assert_ne!(before, get_id(&program));
     }
     for kind in [PlotKind::Categories, PlotKind::Graded, PlotKind::Scatter] {
         let handle = get_plot_handle(kind, ColorMap::Viridis, &Theme::Light);

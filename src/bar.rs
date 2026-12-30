@@ -2,7 +2,7 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
-use iced::widget::{Row, button, column, container, row, text};
+use iced::widget::{Row, Space, button, column, container, row, text};
 use iced::{Alignment, Element, Length};
 
 // Import the Icons=================================================================================
@@ -10,7 +10,7 @@ use lucide_icons::Icon;
 
 // Import the Font of the Icons and the Shared Sizes================================================
 use crate::fonts;
-use crate::sizes::{NAV_BAR_HEIGHT, SIDEBAR_PORTION, TOP_BAR_HEIGHT};
+use crate::sizes::{NAV_BAR_HEIGHT, TOP_BAR_HEIGHT};
 
 // Import the Styles of the Bars and Their Buttons==================================================
 use crate::style::{BAR_INSET, BAR_SPACING, get_bar_style, get_nav_button_style};
@@ -110,7 +110,7 @@ where
 //==================================================================================================
 // Function Name: get_side_bar
 //   Description: Generate a sidebar listing the pages of a domain one icon over a label each.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_side_bar<'a, Message, T>(
     items: &[(T, Icon, &'a str)],
@@ -145,9 +145,16 @@ where
         },
     );
 
+    // Tell the Frame the Width of the Longest Label Since a Filling Button Has None of Its Own=====
+    let longest = items
+        .iter()
+        .map(|(_, _, label)| fonts::get_text_width(label, SIDE_TEXT_SIZE, fonts::REGULAR))
+        .fold(0.0, f32::max);
+    let strut = Space::new().width(longest.ceil() + 2.0 * SIDE_BUTTON_PADDING);
+
     // Return the Buttons Centered in the Height of the Bar=========================================
-    container(buttons)
-        .width(Length::FillPortion(SIDEBAR_PORTION))
+    container(column![strut, buttons])
+        .width(Length::Fill)
         .height(Length::Fill)
         .align_y(Alignment::Center)
         .padding(SIDE_BAR_PADDING)

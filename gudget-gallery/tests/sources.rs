@@ -109,7 +109,9 @@ fn sources_follow_the_format() {
         "src",
         "gudget-model/src",
         "gudget-plot/src",
+        "gudget-gallery/examples",
         "gudget-gallery/src",
+        "gudget-gallery/src/examples",
         "gudget-gallery/tests",
     ] {
         for (path, source) in read_sources(folder) {
@@ -161,6 +163,7 @@ fn library_names_no_program() {
 fn every_public_function_is_shown_or_tested() {
     let library = read_library();
     let mut users = read_sources("gudget-gallery/src");
+    users.extend(read_sources("gudget-gallery/src/examples"));
     users.extend(read_sources("gudget-gallery/tests"));
     let names = library.iter().flat_map(|(_, source)| {
         source

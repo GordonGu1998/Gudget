@@ -45,13 +45,19 @@ mod page_row;
 // Declare the Widgets==============================================================================
 pub mod button;
 pub mod card;
+pub mod choice;
+pub mod color;
+pub mod date;
 pub mod dialog;
+mod drag_area;
 mod equal_row;
 pub mod form;
 pub mod help;
 mod key_layer;
 pub mod overlay;
 pub mod pill;
+mod popover;
+pub mod progress;
 pub mod table;
 pub mod tile;
 
@@ -63,3 +69,11 @@ pub mod entry;
 //==================================================================================================
 // Hand the Icons on So a Program Needs No Icon Library of Its Own==================================
 pub use lucide_icons::Icon;
+
+//==================================================================================================
+// Check
+//==================================================================================================
+// Compile the Program in the Introduction with the Tests===========================================
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Introduction;

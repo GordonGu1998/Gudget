@@ -9,11 +9,11 @@ use iced::{Alignment, Element};
 // Import the Cards=================================================================================
 use crate::card::{get_card, get_thin_scrollbar};
 
-// Import the Widget Placing a Form beside a Plot===================================================
-use crate::page_row::PageRow;
+// Import the Widget Placing Two Parts Side by Side=================================================
+use crate::page_row::{PageRow, Split};
 
 // Import the Shared Sizes==========================================================================
-use crate::sizes::{CARD_SPACING, PAGE_PADDING, PAGE_PORTION};
+use crate::sizes::{CARD_SPACING, PAGE_PADDING};
 
 // Import the Style of the Scrollbars===============================================================
 use crate::style::get_scrollbar_style;
@@ -52,7 +52,7 @@ pub struct Frame<'a, Message> {
 //==================================================================================================
 // Function Name: get_frame
 //   Description: Join the bars into one frame around the page.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_frame<'a, Message: 'a>(frame: Frame<'a, Message>) -> Element<'a, Message> {
     let Frame {
@@ -64,10 +64,11 @@ pub fn get_frame<'a, Message: 'a>(frame: Frame<'a, Message>) -> Element<'a, Mess
     } = frame;
 
     // Place the Sidebar on the Left of the Page====================================================
-    let page = container(page)
-        .width(FillPortion(PAGE_PORTION))
-        .height(Fill);
-    let body = row![].push(side_bar).push(page).width(Fill).height(Fill);
+    let page = container(page).width(Fill).height(Fill);
+    let body = match side_bar {
+        Some(side_bar) => PageRow::new(Split::SideBar, side_bar, page).into(),
+        None => Element::from(page),
+    };
 
     // Place the Bars above and below the Page======================================================
     column![]
@@ -89,7 +90,7 @@ pub fn get_page_row<'a, Message: 'a>(
     form: Element<'a, Message>,
     plot: Element<'a, Message>,
 ) -> Element<'a, Message> {
-    PageRow::new(form, plot).into()
+    PageRow::new(Split::Form, form, plot).into()
 }
 
 //==================================================================================================

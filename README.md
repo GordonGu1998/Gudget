@@ -1,0 +1,60 @@
+# Gudget
+
+Theme, page layout and widgets shared by engineering programs built on
+[Iced](https://github.com/iced-rs/iced) 0.14. The name joins Gu and widget.
+
+A widget takes only texts, numbers, choices and colors, and returns the message of the caller. The
+library never knows what a program computes, so no solver or model belongs here.
+
+## What It Holds
+
+| Module | Content |
+|---|---|
+| `theme`, `fonts`, `sizes`, `style` | Light and dark theme, Inter and the icons, shared sizes, styles of the controls |
+| `bar` | Navigation bar at the bottom, top bar, sidebar |
+| `page` | Frame of the window, form beside a plot, centered cards, one small card |
+| `card` | Titled cards with actions and an information icon, plot cards, scrolling column of cards |
+| `form` | Rows with a label: text box with a unit, stepper, dropdown, slider, read-only value, checkbox |
+| `button` | Primary, quiet, toggle, card header, delete, reset, undo, eye switch |
+| `table` | Numbered rows with a delete button each and Add below |
+| `help`, `pill`, `tile` | Tooltips and messages, floating plot controls and chips, tiles |
+| `entry` | Reading and writing the number of a text box |
+
+The dialogs, the in-window menu bar, the plots and the 3D view are not here yet.
+
+## Use
+
+The example at the top of `src/lib.rs` sets the theme and the fonts. A page is then built from the
+bars and cards:
+
+```rust
+get_frame(Frame { menu_bar: None, top_bar, side_bar, page, nav_bar })
+```
+
+The gallery shows the widgets in both themes. It computes nothing.
+
+```bash
+cargo run
+```
+
+## Check
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+```
+
+Rust is pinned in `rust-toolchain.toml`.
+
+## License
+
+Licensed under either of the [Apache License, Version 2.0](LICENSE-APACHE) or the
+[MIT License](LICENSE-MIT), at your option.
+
+The typeface Inter in `assets/fonts/Inter` is not modified and stays under the
+[SIL Open Font License 1.1](assets/fonts/Inter/OFL.txt). It is embedded in every program that uses
+Gudget, so such a program carries that notice too.
+
+Unless you state otherwise, any contribution you submit for inclusion in this work, as defined in the
+Apache-2.0 license, is licensed under both licenses as above, without additional terms.

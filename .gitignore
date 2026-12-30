@@ -1,0 +1,9 @@
+/target/
+**/*.rs.bk
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+.idea/
+/CLAUDE.md
+/MASTERPLAN.md
+/handoff.md

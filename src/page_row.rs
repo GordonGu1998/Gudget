@@ -1,0 +1,278 @@
+//==================================================================================================
+// Import
+//==================================================================================================
+// Import Components from the Iced Library==========================================================
+use iced::advanced::layout::{self, Layout};
+use iced::advanced::renderer;
+use iced::advanced::widget::{Operation, Tree};
+use iced::advanced::{Clipboard, Shell, Widget, overlay};
+use iced::{Element, Event, Length, Rectangle, Size, Vector, mouse};
+
+// Import the Shared Sizes==========================================================================
+use crate::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP, PAGE_PADDING};
+
+//==================================================================================================
+// Constants
+//==================================================================================================
+// Define the Width Portions of the Form and of Each of the Three Gaps around Cards on a Page=======
+const FORM_WIDTH_PORTION: u16 = 14;
+const PAGE_GAP_PORTION: u16 = 1;
+
+//==================================================================================================
+// State
+//==================================================================================================
+// Declare the Structure PageRow====================================================================
+pub struct PageRow<'a, Message, Theme, Renderer> {
+    // Define the Form on the Left and the Plot on the Right========================================
+    children: [Element<'a, Message, Theme, Renderer>; 2],
+}
+
+//==================================================================================================
+// Implementation
+//==================================================================================================
+impl<'a, Message, Theme, Renderer> PageRow<'a, Message, Theme, Renderer> {
+    //==============================================================================================
+    // New Structure
+    //==============================================================================================
+    pub fn new(
+        form: impl Into<Element<'a, Message, Theme, Renderer>>,
+        plot: impl Into<Element<'a, Message, Theme, Renderer>>,
+    ) -> Self {
+        // Define the Form and the Plot=============================================================
+        Self {
+            children: [form.into(), plot.into()],
+        }
+    }
+}
+
+//==================================================================================================
+// Widget Logic
+//==================================================================================================
+impl<Message, Theme, Renderer> Widget<Message, Theme, Renderer>
+    for PageRow<'_, Message, Theme, Renderer>
+where
+    Renderer: renderer::Renderer,
+{
+    //==============================================================================================
+    // Function Name: children
+    //   Description: Define the state trees of the two parts.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn children(&self) -> Vec<Tree> {
+        self.children.iter().map(Tree::new).collect()
+    }
+
+    //==============================================================================================
+    // Function Name: diff
+    //   Description: Update the state trees of the two parts.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn diff(&self, tree: &mut Tree) {
+        tree.diff_children(&self.children);
+    }
+
+    //==============================================================================================
+    // Function Name: size
+    //   Description: Take the whole page.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn size(&self) -> Size<Length> {
+        Size::new(Length::Fill, Length::Fill)
+    }
+
+    //==============================================================================================
+    // Function Name: layout
+    //   Description: Give the plot what the narrowest form leaves and share the rest with the gaps.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn layout(
+        &mut self,
+        tree: &mut Tree,
+        renderer: &Renderer,
+        limits: &layout::Limits,
+    ) -> layout::Node {
+        let max = limits.max();
+        let height = (max.height - 2.0 * PAGE_PADDING).max(0.0);
+        let [form, plot] = &mut self.children;
+
+        // Lay the Plot Out First Leaving Room for the Narrowest Form and Gaps======================
+        let plot_width = (max.width - FORM_MIN_WIDTH - 3.0 * PAGE_MIN_GAP).max(0.0);
+        let plot_limits = layout::Limits::new(Size::ZERO, Size::new(plot_width, height));
+        let plot_node = plot
+            .as_widget_mut()
+            .layout(&mut tree.children[1], renderer, &plot_limits);
+
+        // Narrow the Gaps before the Form Falls below Its Narrowest Width==========================
+        let rest = (max.width - plot_node.size().width).max(0.0);
+        let share = rest * f32::from(FORM_WIDTH_PORTION)
+            / f32::from(FORM_WIDTH_PORTION + 3 * PAGE_GAP_PORTION);
+        let narrowest = FORM_MIN_WIDTH.min(rest - 3.0 * PAGE_MIN_GAP).max(0.0);
+        let form_width = share.max(narrowest);
+        let gap = (rest - form_width) / 3.0;
+        let form_limits = layout::Limits::new(Size::ZERO, Size::new(form_width, height));
+        let form_node = form
+            .as_widget_mut()
+            .layout(&mut tree.children[0], renderer, &form_limits);
+
+        // Center the Form and the Plot in the Height of the Page===================================
+        let top = |part: &layout::Node| PAGE_PADDING + (height - part.size().height) / 2.0;
+        let form_top = top(&form_node);
+        let plot_top = top(&plot_node);
+        layout::Node::with_children(
+            max,
+            vec![
+                form_node.move_to((gap, form_top)),
+                plot_node.move_to((2.0 * gap + form_width, plot_top)),
+            ],
+        )
+    }
+
+    //==============================================================================================
+    // Function Name: operate
+    //   Description: Pass an operation to the two parts.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        operation.container(None, layout.bounds());
+        operation.traverse(&mut |operation| {
+            for ((child, state), part) in self
+                .children
+                .iter_mut()
+                .zip(&mut tree.children)
+                .zip(layout.children())
+            {
+                child
+                    .as_widget_mut()
+                    .operate(state, part, renderer, operation);
+            }
+        });
+    }
+
+    //==============================================================================================
+    // Function Name: update
+    //   Description: Pass an event to the two parts.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        renderer: &Renderer,
+        clipboard: &mut dyn Clipboard,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        for ((child, state), part) in self
+            .children
+            .iter_mut()
+            .zip(&mut tree.children)
+            .zip(layout.children())
+        {
+            child.as_widget_mut().update(
+                state, event, part, cursor, renderer, clipboard, shell, viewport,
+            );
+        }
+    }
+
+    //==============================================================================================
+    // Function Name: mouse_interaction
+    //   Description: Take the pointer shape of the part under the cursor.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn mouse_interaction(
+        &self,
+        tree: &Tree,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+        renderer: &Renderer,
+    ) -> mouse::Interaction {
+        self.children
+            .iter()
+            .zip(&tree.children)
+            .zip(layout.children())
+            .map(|((child, state), part)| {
+                child
+                    .as_widget()
+                    .mouse_interaction(state, part, cursor, viewport, renderer)
+            })
+            .max()
+            .unwrap_or_default()
+    }
+
+    //==============================================================================================
+    // Function Name: draw
+    //   Description: Draw the form and the plot.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn draw(
+        &self,
+        tree: &Tree,
+        renderer: &mut Renderer,
+        theme: &Theme,
+        style: &renderer::Style,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+    ) {
+        for ((child, state), part) in self
+            .children
+            .iter()
+            .zip(&tree.children)
+            .zip(layout.children())
+        {
+            child
+                .as_widget()
+                .draw(state, renderer, theme, style, part, cursor, viewport);
+        }
+    }
+
+    //==============================================================================================
+    // Function Name: overlay
+    //   Description: Open the dropdown lists and tooltips of the two parts above the page.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn overlay<'b>(
+        &'b mut self,
+        tree: &'b mut Tree,
+        layout: Layout<'b>,
+        renderer: &Renderer,
+        viewport: &Rectangle,
+        translation: Vector,
+    ) -> Option<overlay::Element<'b, Message, Theme, Renderer>> {
+        overlay::from_children(
+            &mut self.children,
+            tree,
+            layout,
+            renderer,
+            viewport,
+            translation,
+        )
+    }
+}
+
+// Convert the Page Row into an Element=============================================================
+impl<'a, Message, Theme, Renderer> From<PageRow<'a, Message, Theme, Renderer>>
+    for Element<'a, Message, Theme, Renderer>
+where
+    Renderer: renderer::Renderer + 'a,
+    Message: 'a,
+    Theme: 'a,
+{
+    //==============================================================================================
+    // Function Name: from
+    //   Description: Convert the page row into a widget element.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn from(page_row: PageRow<'a, Message, Theme, Renderer>) -> Self {
+        Element::new(page_row)
+    }
+}

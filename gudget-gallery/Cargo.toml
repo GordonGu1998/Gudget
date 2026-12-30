@@ -1,0 +1,14 @@
+[package]
+name = "gudget-gallery"
+version = "0.0.0"
+edition = "2024"
+description = "Example window showing every widget of Gudget, with the tests of the library"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+gudget = { path = ".." }
+iced = { version = "0.14.0", features = ["advanced"] }
+
+[dev-dependencies]
+iced_test = "0.14.0"

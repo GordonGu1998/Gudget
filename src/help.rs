@@ -1,0 +1,141 @@
+//==================================================================================================
+// Import
+//==================================================================================================
+// Import Components from the Iced Library==========================================================
+use iced::widget::tooltip::Position;
+use iced::widget::{Column, container, row, text, tooltip};
+use iced::{Alignment, Element, Length, Theme};
+
+// Import Icons from the Lucide Icons Library=======================================================
+use lucide_icons::Icon;
+
+// Import the Typeface of the Application===========================================================
+use crate::fonts;
+
+// Import Components from the Form Module===========================================================
+use crate::form::{FORM_GAP, FORM_TEXT_SIZE};
+
+//==================================================================================================
+// Constants
+//==================================================================================================
+// Define the Width of a Short Tooltip and of a Tooltip with a Title and Several Paragraphs=========
+const TIP_WIDTH: f32 = FORM_TEXT_SIZE * 16.0;
+const INFO_TIP_WIDTH: f32 = FORM_TEXT_SIZE * 24.0;
+
+// Define the Font Size of the Text in a Tooltip and of the Message under a Form====================
+const TIP_TEXT_SIZE: f32 = FORM_TEXT_SIZE * 0.8;
+const MESSAGE_TEXT_SIZE: f32 = FORM_TEXT_SIZE * 0.85;
+
+//==================================================================================================
+// Options
+//==================================================================================================
+// Declare How Serious a Message under a Form Is====================================================
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Severity {
+    // Define a Problem That Makes the Result Invalid===============================================
+    Danger,
+
+    // Define a Problem That Makes the Result Unreliable============================================
+    Warning,
+}
+
+//==================================================================================================
+// Function Name: get_tip
+//   Description: Show a short sentence in a tooltip below an element wrapped over several lines.
+//     Edit Date: Oct 11th, 2026.
+//==================================================================================================
+pub fn get_tip<'a, Message: 'a>(
+    content: Element<'a, Message>,
+    tip: &'a str,
+) -> Element<'a, Message> {
+    get_tip_at(content, tip, Position::Bottom)
+}
+
+//==================================================================================================
+// Function Name: get_tip_at
+//   Description: Show a short sentence in a tooltip on a given side of an element.
+//     Edit Date: Oct 11th, 2026.
+//==================================================================================================
+pub fn get_tip_at<'a, Message: 'a>(
+    content: Element<'a, Message>,
+    tip: &'a str,
+    position: Position,
+) -> Element<'a, Message> {
+    let tip = container(text(tip).size(TIP_TEXT_SIZE))
+        .padding(FORM_GAP)
+        .width(Length::Fixed(TIP_WIDTH))
+        .style(container::rounded_box);
+
+    tooltip(content, tip, position).into()
+}
+
+//==================================================================================================
+// Function Name: get_info_icon
+//   Description: Generate an information icon that explains a term in a tooltip.
+//     Edit Date: Oct 11th, 2026.
+//==================================================================================================
+pub fn get_info_icon<'a, Message: 'a>(
+    title: &'a str,
+    paragraphs: Vec<String>,
+) -> Element<'a, Message> {
+    // Define the Icon at the Size of the Text of a Form Row========================================
+    let icon = text(Icon::Info.unicode())
+        .font(fonts::ICON)
+        .size(FORM_TEXT_SIZE)
+        .style(text::secondary);
+
+    // Define the Title and the Paragraphs of the Tooltip===========================================
+    let bold = fonts::BOLD;
+    let mut body = Column::new().spacing(FORM_GAP * 0.5);
+    body = body.push(text(title).size(TIP_TEXT_SIZE * 1.1).font(bold));
+    for paragraph in paragraphs {
+        body = body.push(text(paragraph).size(TIP_TEXT_SIZE));
+    }
+    let tip = container(body)
+        .padding(FORM_GAP)
+        .width(Length::Fixed(INFO_TIP_WIDTH))
+        .style(container::rounded_box);
+
+    tooltip(icon, tip, Position::Bottom).into()
+}
+
+//==================================================================================================
+// Function Name: get_inline_message
+//   Description: Generate a message under a form with an icon in the severity color.
+//     Edit Date: Oct 11th, 2026.
+//==================================================================================================
+pub fn get_inline_message<'a, Message: 'a>(
+    severity: Severity,
+    message: String,
+) -> Element<'a, Message> {
+    // Choose the Icon and the Color of the Severity from the Palette of the Theme==================
+    let icon = match severity {
+        Severity::Danger => Icon::CircleAlert,
+        Severity::Warning => Icon::TriangleAlert,
+    };
+    let get_style = move |theme: &Theme| {
+        let palette = theme.extended_palette();
+        text::Style {
+            color: Some(match severity {
+                Severity::Danger => palette.danger.base.color,
+                Severity::Warning => palette.warning.strong.color,
+            }),
+        }
+    };
+
+    // Define the Icon beside the Sentence Which Takes the Rest of the Width and Wraps==============
+    let icon = text(icon.unicode())
+        .font(fonts::ICON)
+        .size(MESSAGE_TEXT_SIZE * 1.3)
+        .style(get_style);
+    let sentence = text(message)
+        .size(MESSAGE_TEXT_SIZE)
+        .width(Length::Fill)
+        .style(get_style);
+
+    row![icon, sentence]
+        .spacing(FORM_GAP)
+        .align_y(Alignment::Center)
+        .width(Length::Fill)
+        .into()
+}

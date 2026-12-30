@@ -1,0 +1,154 @@
+//==================================================================================================
+// Import
+//==================================================================================================
+// Import Components from the Iced Library==========================================================
+use iced::Length::{Fill, FillPortion};
+use iced::widget::{Column, Space, column, container, row, scrollable};
+use iced::{Alignment, Element};
+
+// Import the Cards=================================================================================
+use crate::card::{get_card, get_thin_scrollbar};
+
+// Import the Widget Placing a Form beside a Plot===================================================
+use crate::page_row::PageRow;
+
+// Import the Shared Sizes==========================================================================
+use crate::sizes::{CARD_SPACING, PAGE_PADDING, PAGE_PORTION};
+
+// Import the Style of the Scrollbars===============================================================
+use crate::style::get_scrollbar_style;
+
+//==================================================================================================
+// Constants
+//==================================================================================================
+// Define the Width Portions of a Small Card Alone on a Page and of the Margins around It===========
+const SINGLE_CARD_PORTION: u16 = 3;
+const SINGLE_MARGIN_PORTION: u16 = 2;
+
+// Define the Width Portion of Each Margin beside a Page of Centered Cards==========================
+const CENTERED_MARGIN_PORTION: u16 = 1;
+
+//==================================================================================================
+// State
+//==================================================================================================
+// Declare the Parts of the Window around a Page====================================================
+pub struct Frame<'a, Message> {
+    // Define the Menu Bar for a System without a Native One========================================
+    pub menu_bar: Option<Element<'a, Message>>,
+
+    // Define the Bar Choosing the Domain===========================================================
+    pub top_bar: Element<'a, Message>,
+
+    // Define the Sidebar Choosing the Page of the Domain===========================================
+    pub side_bar: Option<Element<'a, Message>>,
+
+    // Define the Page==============================================================================
+    pub page: Element<'a, Message>,
+
+    // Define the Bar Choosing the Main Part of the Program=========================================
+    pub nav_bar: Element<'a, Message>,
+}
+
+//==================================================================================================
+// Function Name: get_frame
+//   Description: Join the bars into one frame around the page.
+//     Edit Date: Dec 29th, 2026.
+//==================================================================================================
+pub fn get_frame<'a, Message: 'a>(frame: Frame<'a, Message>) -> Element<'a, Message> {
+    let Frame {
+        menu_bar,
+        top_bar,
+        side_bar,
+        page,
+        nav_bar,
+    } = frame;
+
+    // Place the Sidebar on the Left of the Page====================================================
+    let page = container(page)
+        .width(FillPortion(PAGE_PORTION))
+        .height(Fill);
+    let body = row![].push(side_bar).push(page).width(Fill).height(Fill);
+
+    // Place the Bars above and below the Page======================================================
+    column![]
+        .push(menu_bar)
+        .push(top_bar)
+        .push(body)
+        .push(nav_bar)
+        .width(Fill)
+        .height(Fill)
+        .into()
+}
+
+//==================================================================================================
+// Function Name: get_page_row
+//   Description: Place a form card and a plot card side by side with equal gaps.
+//     Edit Date: Dec 29th, 2026.
+//==================================================================================================
+pub fn get_page_row<'a, Message: 'a>(
+    form: Element<'a, Message>,
+    plot: Element<'a, Message>,
+) -> Element<'a, Message> {
+    PageRow::new(form, plot).into()
+}
+
+//==================================================================================================
+// Function Name: get_centered_page
+//   Description: Place a column of cards between equal margins and equal zones above and below.
+//     Edit Date: Dec 3rd, 2026.
+//==================================================================================================
+pub fn get_centered_page<'a, Message: 'a>(
+    cards: Column<'a, Message>,
+    width_portion: u16,
+) -> Element<'a, Message> {
+    // Define the Cards between Two Equal Margins===================================================
+    let body = row![
+        Space::new().width(FillPortion(CENTERED_MARGIN_PORTION)),
+        cards.width(FillPortion(width_portion)),
+        Space::new().width(FillPortion(CENTERED_MARGIN_PORTION)),
+    ]
+    .spacing(CARD_SPACING)
+    .width(Fill);
+
+    // Center the Cards Vertically between Equal Zones==============================================
+    let content = column![
+        Space::new().height(FillPortion(1)),
+        scrollable(body)
+            .direction(get_thin_scrollbar())
+            .style(get_scrollbar_style),
+        Space::new().height(FillPortion(1)),
+    ]
+    .padding(PAGE_PADDING)
+    .width(Fill)
+    .height(Fill);
+
+    // Return the Layout============================================================================
+    container(content).width(Fill).height(Fill).into()
+}
+
+//==================================================================================================
+// Function Name: get_single_card_page
+//   Description: Place one small card alone in the middle of a page centered vertically.
+//     Edit Date: Oct 11th, 2026.
+//==================================================================================================
+pub fn get_single_card_page<'a, Message: 'a>(
+    title: &'a str,
+    content: Element<'a, Message>,
+) -> Element<'a, Message> {
+    // Define the Card between Two Equal Margins====================================================
+    let card = row![
+        Space::new().width(FillPortion(SINGLE_MARGIN_PORTION)),
+        get_card(title, content).width(FillPortion(SINGLE_CARD_PORTION)),
+        Space::new().width(FillPortion(SINGLE_MARGIN_PORTION)),
+    ]
+    .spacing(CARD_SPACING)
+    .padding(PAGE_PADDING)
+    .width(Fill);
+
+    // Return the Card Centered Vertically==========================================================
+    container(card)
+        .width(Fill)
+        .height(Fill)
+        .align_y(Alignment::Center)
+        .into()
+}

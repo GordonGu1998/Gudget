@@ -39,8 +39,8 @@ const HOVER_TINT_SHARE: f32 = 0.5;
 // Define the Opacity of the Text of a Label Not Selected===========================================
 const MUTED_TEXT_OPACITY: f32 = 0.72;
 
-// Define the Opacity of a Shortcut in a Menu and of an Item That Cannot Be Chosen==================
-const KEYS_TEXT_OPACITY: f32 = 0.65;
+// Define the Opacity of a Text beside a Main One and of an Item That Cannot Be Chosen==============
+const QUIET_TEXT_OPACITY: f32 = 0.65;
 const DIMMED_TEXT_OPACITY: f32 = 0.35;
 
 // Define the Shadow under an Open Menu=============================================================
@@ -415,7 +415,7 @@ pub fn get_menu_item_style(theme: &Theme, status: button::Status) -> button::Sty
 //==================================================================================================
 pub fn get_menu_keys_style(is_enabled: bool) -> impl Fn(&Theme) -> text::Style {
     let opacity = if is_enabled {
-        KEYS_TEXT_OPACITY
+        QUIET_TEXT_OPACITY
     } else {
         DIMMED_TEXT_OPACITY
     };
@@ -432,5 +432,27 @@ pub fn get_menu_keys_style(is_enabled: bool) -> impl Fn(&Theme) -> text::Style {
 pub fn get_accent_text_style(theme: &Theme) -> text::Style {
     text::Style {
         color: Some(get_accent_text(theme)),
+    }
+}
+
+//==================================================================================================
+// Function Name: get_quiet_text_style
+//   Description: Get the style of a detail beside a main text or of what is still to come.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_quiet_text_style(theme: &Theme) -> text::Style {
+    text::Style {
+        color: Some(theme.palette().text.scale_alpha(QUIET_TEXT_OPACITY)),
+    }
+}
+
+//==================================================================================================
+// Function Name: get_accent_icon_style
+//   Description: Get the style of an icon marking what happens now.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_accent_icon_style(theme: &Theme) -> text::Style {
+    text::Style {
+        color: Some(theme.palette().primary),
     }
 }

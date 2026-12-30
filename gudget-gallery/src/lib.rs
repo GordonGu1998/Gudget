@@ -6,6 +6,9 @@
 // Import the Display Trait=========================================================================
 use std::fmt::{self, Display};
 
+// Import the Time an Operation Has Taken===========================================================
+use std::time::Duration;
+
 // Import Components from the Iced Library==========================================================
 use iced::widget::{Row, column, container, row, rule, stack, text};
 use iced::{Alignment, Element, Length, Subscription, keyboard};
@@ -28,7 +31,13 @@ use gudget::button::{
 // Import the Cards=================================================================================
 use gudget::card::{
     get_card, get_card_with_actions, get_card_with_info_and_actions, get_centered, get_form_column,
-    get_modal_card, get_plot_card,
+    get_plot_card,
+};
+
+// Import the Dialogs===============================================================================
+use gudget::dialog::{
+    Answer, Answers, Progress, Stage, StageState, Status, get_dialog_layers, get_message_dialog,
+    get_progress_dialog, get_progress_width,
 };
 
 // Import the Forms=================================================================================
@@ -61,9 +70,6 @@ use gudget::tile::get_tile_selector;
 //==================================================================================================
 // Define the Side of the Empty Plot================================================================
 const PLOT_SIDE: f32 = 640.0;
-
-// Define the Width of the Dialog===================================================================
-const DIALOG_WIDTH: f32 = 460.0;
 
 // Define the Gap between the Floating Controls and the Edge of the Plot============================
 const PLOT_INSET: f32 = 10.0;
@@ -197,6 +203,9 @@ pub struct Gallery {
     pub is_on: bool,
     pub is_second: bool,
     pub is_asking: bool,
+
+    // Define Whether the Operation in Work Is Paused===============================================
+    pub work: Option<bool>,
 }
 
 impl Default for Gallery {
@@ -229,6 +238,7 @@ impl Default for Gallery {
             is_on: true,
             is_second: false,
             is_asking: false,
+            work: None,
         }
     }
 }
@@ -274,6 +284,11 @@ pub enum Message {
     OnPressed,
     SecondToggled(bool),
     DialogToggled(bool),
+
+    // Define the Messages of the Operation=========================================================
+    WorkStarted,
+    WorkPaused(bool),
+    WorkCancelled,
 
     // Define the Message of a Button That Only Shows Its Look======================================
     Pressed,
@@ -342,6 +357,9 @@ impl Gallery {
             Message::OnPressed => self.is_on = !self.is_on,
             Message::SecondToggled(is_on) => self.is_second = is_on,
             Message::DialogToggled(is_asking) => self.is_asking = is_asking,
+            Message::WorkStarted => (self.is_asking, self.work) = (false, Some(false)),
+            Message::WorkPaused(is_paused) => self.work = Some(is_paused),
+            Message::WorkCancelled => self.work = None,
             Message::Pressed => {}
         }
     }
@@ -427,10 +445,10 @@ impl Gallery {
             nav_bar,
         });
 
-        // Lay the Dialog over the Whole Window=====================================================
-        stack![window]
-            .push(self.is_asking.then(|| self.get_dialog()))
-            .into()
+        // Lay the Dialogs over the Whole Window====================================================
+        let work = self.work.map(|is_paused| self.get_work_dialog(is_paused));
+        let question = self.is_asking.then(|| self.get_dialog());
+        get_dialog_layers(window, work.into_iter().chain(question).collect())
     }
 
     //==============================================================================================
@@ -445,7 +463,7 @@ impl Gallery {
             on_press,
             has_divider,
         };
-        let when_free = |message| (!self.is_asking).then_some(message);
+        let when_free = |message| (!self.is_asking && self.work.is_none()).then_some(message);
         let file = Menu {
             title: "File",
             items: vec![
@@ -475,22 +493,86 @@ impl Gallery {
     //==============================================================================================
     // Function Name: get_dialog
     //   Description: Show a question on a card over the dimmed window.
-    //     Edit Date: Dec 29th, 2026.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn get_dialog(&self) -> Element<'_, Message> {
-        let close = Some(Message::DialogToggled(false));
-        let buttons = row![
-            get_quiet_button("Cancel", close.clone()),
-            get_primary_button("Continue", close),
+        let close = |label| Answer {
+            label,
+            on_press: Some(Message::DialogToggled(false)),
+        };
+        let answers = Answers {
+            accept: Answer {
+                label: "Continue",
+                on_press: Some(Message::WorkStarted),
+            },
+            cancel: Some(close("Cancel")),
+            other: Some(close("Not Now")),
+        };
+        get_message_dialog(
+            "Start the Example?",
+            String::from("The window behind waits until this card is closed."),
+            answers,
+        )
+    }
+
+    //==============================================================================================
+    // Function Name: get_work_dialog
+    //   Description: Show an operation which waits in its second stage since nothing is computed.
+    //     Edit Date: Dec 30th, 2026.
+    //==============================================================================================
+    fn get_work_dialog(&self, is_paused: bool) -> Element<'_, Message> {
+        // Define the Stages with the Second One in Work============================================
+        let now = if is_paused {
+            StageState::Paused
+        } else {
+            StageState::Active
+        };
+        let stages: Vec<Stage<'_>> = [
+            (StageState::Done, "Setup", ""),
+            (now, "Load Balance", "Iteration 4"),
+            (StageState::Waiting, "Coefficients", ""),
         ]
-        .spacing(FORM_GAP);
-        let content = column![
-            text("The window behind waits until this card is closed."),
-            buttons,
-        ]
-        .spacing(FORM_WIDE_ROW_SPACING)
-        .align_x(Alignment::Center);
-        get_modal_card(get_card("Start the Example?", content.into()).width(DIALOG_WIDTH))
+        .map(|(state, label, detail)| Stage {
+            state,
+            label,
+            detail: String::from(detail),
+        })
+        .into();
+
+        // Define the Status Whose Place Stays the Same While Paused================================
+        let lines = vec![
+            String::from("Iteration 4, Error 2.2e-5"),
+            String::from("Pass 3, Last Error 4.1e-4"),
+        ];
+        let width = get_progress_width(&stages, &lines);
+        let num_line = lines.len();
+        let (label, status) = if is_paused {
+            ("Resume", Status::Word("Paused"))
+        } else {
+            ("Pause", Status::Details(lines))
+        };
+
+        // Return the Dialog========================================================================
+        get_progress_dialog(Progress {
+            title: "Running the Example",
+            width,
+            stages,
+            fraction: 0.46,
+            elapsed: Duration::from_secs(8),
+            status,
+            num_line,
+            answers: Some(Answers {
+                accept: Answer {
+                    label,
+                    on_press: Some(Message::WorkPaused(!is_paused)),
+                },
+                cancel: Some(Answer {
+                    label: "Cancel",
+                    on_press: Some(Message::WorkCancelled),
+                }),
+                other: None,
+            }),
+        })
     }
 
     //==============================================================================================

@@ -3,6 +3,10 @@
 //==================================================================================================
 // Import the Example and the Widgets under Test====================================================
 use gudget::button::get_primary_button;
+use gudget::dialog::{
+    Answer, Answers, DIALOG_MIN_WIDTH, Progress, Stage, StageState, Status, get_dialog_layers,
+    get_message_dialog, get_progress_dialog, get_progress_width,
+};
 use gudget::entry::{
     validate_float_range, validate_fraction, validate_integer_input, validate_non_negative_float,
     validate_positive_float,
@@ -15,11 +19,22 @@ use gudget::{fonts, style};
 use gudget_gallery::{Domain, Gallery, Message, Page, Part};
 
 // Import Components from the Iced Library==========================================================
+use iced::advanced::widget::{Id, Operation, operation::Scrollable};
+use iced::keyboard::key::Named;
 use iced::widget::{button, column, container, text};
-use iced::{Element, Event, Length, Point, Settings, Size, keyboard, mouse, theme::Mode, window};
+use iced::{
+    Element, Event, Length, Point, Rectangle, Settings, Size, Vector, keyboard, mouse, theme::Mode,
+    window,
+};
 
 // Import the Window without a Screen===============================================================
 use iced_test::Simulator;
+use iced_test::core::{clipboard, event, renderer::Headless};
+use iced_test::runtime::{UserInterface, user_interface::Cache};
+use iced_test::simulator::{click as get_click, tap_key};
+
+// Import the Time an Operation Has Taken===========================================================
+use std::time::Duration;
 
 //==================================================================================================
 // Helper Functions
@@ -50,6 +65,47 @@ fn click(gallery: &mut Gallery, label: &str) {
     assert_eq!(messages.len(), 1, "{label} sends one message");
     for message in messages {
         gallery.update(message);
+    }
+}
+
+//==================================================================================================
+// Function Name: press
+//   Description: Press a key in a view and count the messages it sends.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn press(view: Element<'_, Message>, events: Vec<Event>) -> Vec<Message> {
+    let mut window = open(Size::new(700.0, 500.0), view);
+    let _ = window.simulate(events);
+    window.into_messages().collect()
+}
+
+// Declare a Reader of the Scroll Position of a Page================================================
+struct ScrollReader(f32);
+
+impl Operation for ScrollReader {
+    //==============================================================================================
+    // Function Name: traverse
+    //   Description: Visit every part of the page.
+    //     Edit Date: Dec 30th, 2026.
+    //==============================================================================================
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        operate(self);
+    }
+
+    //==============================================================================================
+    // Function Name: scrollable
+    //   Description: Keep the largest distance scrolled.
+    //     Edit Date: Dec 30th, 2026.
+    //==============================================================================================
+    fn scrollable(
+        &mut self,
+        _id: Option<&Id>,
+        _bounds: Rectangle,
+        _content_bounds: Rectangle,
+        translation: Vector,
+        _state: &mut dyn Scrollable,
+    ) {
+        self.0 = self.0.max(translation.y);
     }
 }
 
@@ -97,11 +153,185 @@ fn dialog_covers_the_window() {
     window.click("Settings").expect("the bar");
     assert_eq!(window.into_messages().count(), 0);
 
-    // Close the Dialog and Reach the Bar Again=====================================================
+    // Go on to the Operation Pause It and Cancel It================================================
     click(&mut gallery, "Continue");
     assert!(!gallery.is_asking);
+    click(&mut gallery, "Pause");
+    assert_eq!(gallery.work, Some(true));
+    click(&mut gallery, "Resume");
+    assert_eq!(gallery.work, Some(false));
+    click(&mut gallery, "Cancel");
+    assert_eq!(gallery.work, None);
+
+    // Reach the Bar Again==========================================================================
     click(&mut gallery, "Settings");
     assert_eq!(gallery.part, Part::Settings);
+}
+
+#[test]
+fn dialog_answers_to_its_keys() {
+    let answer = |label, message| Answer {
+        label,
+        on_press: Some(message),
+    };
+    let (accept, cancel) = (Message::WorkStarted, Message::WorkCancelled);
+    let ask = |has_cancel: bool, has_other: bool| {
+        let answers = Answers {
+            accept: answer("OK", accept.clone()),
+            cancel: has_cancel.then(|| answer("Cancel", cancel.clone())),
+            other: has_other.then(|| answer("Later", Message::Pressed)),
+        };
+        get_message_dialog("Title", String::from("Detail"), answers)
+    };
+    let tap = |key: Named| tap_key(key, None).collect::<Vec<Event>>();
+
+    // Accept with Enter and Cancel with Escape Which Closes a Dialog with a Single Button==========
+    let sent = press(ask(true, true), tap(Named::Enter));
+    assert!(matches!(sent[..], [Message::WorkStarted]));
+    let sent = press(ask(true, true), tap(Named::Escape));
+    assert!(matches!(sent[..], [Message::WorkCancelled]));
+    let sent = press(ask(false, false), tap(Named::Escape));
+    assert!(matches!(sent[..], [Message::WorkStarted]));
+    assert!(press(ask(false, true), tap(Named::Escape)).is_empty());
+
+    // Ignore a Key Held Down Already or Pressed with a Modifier====================================
+    for is_held in [true, false] {
+        let mut events = tap(Named::Enter);
+        if let Event::Keyboard(keyboard::Event::KeyPressed {
+            repeat, modifiers, ..
+        }) = &mut events[0]
+        {
+            *repeat = is_held;
+            if !is_held {
+                *modifiers = keyboard::Modifiers::COMMAND;
+            }
+        }
+        assert!(press(ask(true, false), events).is_empty(), "{is_held}");
+    }
+
+    // Give the Keys to the Dialog on Top Alone=====================================================
+    let window = || text("Window").into();
+    let layers = get_dialog_layers(window(), vec![ask(false, false), ask(true, false)]);
+    let sent = press(layers, tap(Named::Escape));
+    assert!(matches!(sent[..], [Message::WorkCancelled]));
+    let layers = get_dialog_layers(window(), vec![ask(false, false), ask(false, true)]);
+    assert!(press(layers, tap(Named::Escape)).is_empty());
+
+    // Leave an Operation to the Mouse==============================================================
+    for key in [Named::Enter, Named::Escape] {
+        let gallery = Gallery {
+            work: Some(false),
+            ..Gallery::default()
+        };
+        assert!(press(gallery.view(), tap(key)).is_empty());
+    }
+}
+
+#[test]
+fn dialog_keeps_the_page_behind() {
+    let size = Size::new(1512.0, 500.0);
+    let mut gallery = Gallery::default();
+    let _ = open(size, gallery.view());
+    let mut renderer = iced_test::futures::futures::executor::block_on(
+        <iced::Renderer as Headless>::new(fonts::REGULAR, 16.into(), None),
+    )
+    .expect("the renderer");
+    let mut cache = Cache::new();
+    let mut run = |gallery: &Gallery, cursor: Point, events: Vec<Event>| {
+        let view = gallery.view();
+        let mut window =
+            UserInterface::build(view, size, std::mem::take(&mut cache), &mut renderer);
+        let mut messages = Vec::new();
+        let cursor = mouse::Cursor::Available(cursor);
+        let clipboard = &mut clipboard::Null;
+        let (_, statuses) = window.update(&events, cursor, &mut renderer, clipboard, &mut messages);
+        let mut reader = ScrollReader(0.0);
+        window.operate(&renderer, &mut reader);
+        cache = window.into_cache();
+        (messages, statuses, reader.0)
+    };
+    let get_letter = || tap_key(keyboard::Key::Character("7".into()), Some("7".into()));
+
+    // Scroll the Form and Find the Box of the Radius Where It Is Now===============================
+    let form = Point::new(400.0, 300.0);
+    let delta = mouse::ScrollDelta::Pixels { x: 0.0, y: -20.0 };
+    let wheel = Event::Mouse(mouse::Event::WheelScrolled { delta });
+    let scrolled = run(&gallery, form, vec![wheel]).2;
+    assert!(scrolled > 0.0, "the form scrolls");
+    let label = open(size, gallery.view())
+        .find("Outer Radius:")
+        .expect("the row")
+        .bounds();
+    let radius = Point::new(label.x + label.width + 60.0, label.center_y() - scrolled);
+
+    // Type into the Box============================================================================
+    let _ = run(&gallery, radius, get_click().collect());
+    let (messages, _, _) = run(&gallery, radius, get_letter().collect());
+    assert!(matches!(messages[..], [Message::RadiusChanged(_)]));
+
+    // Keep the Letters from the Box and Leave Them to the Shortcuts of the Program=================
+    gallery.is_asking = true;
+    let (messages, statuses, position) = run(&gallery, radius, get_letter().collect());
+    assert!(messages.is_empty(), "{messages:?}");
+    assert_eq!(statuses[0], event::Status::Ignored);
+    assert_eq!(position, scrolled);
+
+    // Go on Typing at the Same Place after the Dialog==============================================
+    gallery.is_asking = false;
+    let (messages, _, position) = run(&gallery, radius, get_letter().collect());
+    assert!(matches!(messages[..], [Message::RadiusChanged(_)]));
+    assert_eq!(position, scrolled);
+}
+
+#[test]
+fn progress_keeps_its_size() {
+    let stage = |state, label, detail: &str| Stage {
+        state,
+        label,
+        detail: String::from(detail),
+    };
+    let (long, count) = (
+        "A Stage with a Very Long Name for Its Row",
+        "Pass 99, Iteration 999",
+    );
+
+    // Hold the Longest Row in the Font of an Active Stage==========================================
+    let stages = vec![stage(StageState::Active, long, count)];
+    let width = get_progress_width(&stages, &[]);
+    assert!(width > DIALOG_MIN_WIDTH);
+    assert_eq!(get_progress_width(&[], &[]), DIALOG_MIN_WIDTH);
+
+    // Compare the Place of the Button between Many Lines and One Word and Odd Numbers==============
+    let get_place = |status, fraction| {
+        let dialog = get_progress_dialog(Progress {
+            title: "Title",
+            width,
+            stages: stages.clone(),
+            fraction,
+            elapsed: Duration::from_secs(3_599),
+            status,
+            num_line: 3,
+            answers: Some(Answers {
+                accept: Answer {
+                    label: "Pause",
+                    on_press: Some(Message::Pressed),
+                },
+                cancel: None,
+                other: None,
+            }),
+        });
+        let mut window = open(Size::new(900.0, 600.0), dialog);
+        assert!(window.find("59:59").is_ok(), "the time in minutes");
+        let label = window.find(long).expect("the name").bounds();
+        let detail = window.find(count).expect("the count").bounds();
+        assert!(label.height < 28.0 && detail.height < 28.0, "one line each");
+        assert!(detail.x - label.x - label.width >= 15.0, "a gap between");
+        window.find("Pause").expect("the button").bounds()
+    };
+    let lines = vec![String::from("Error 1.0e-5"); 3];
+    let place = get_place(Status::Details(lines), 0.5);
+    assert_eq!(place, get_place(Status::Word("Paused"), f64::NAN));
+    assert_eq!(place, get_place(Status::Details(Vec::new()), 7.0));
 }
 
 #[test]

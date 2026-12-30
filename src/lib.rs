@@ -45,8 +45,10 @@ mod page_row;
 // Declare the Widgets==============================================================================
 pub mod button;
 pub mod card;
+pub mod dialog;
 pub mod form;
 pub mod help;
+mod key_layer;
 pub mod pill;
 pub mod table;
 pub mod tile;

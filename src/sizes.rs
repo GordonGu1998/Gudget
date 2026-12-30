@@ -7,6 +7,9 @@ pub const NAV_BAR_HEIGHT: f32 = 55.0;
 // Define the Height of the Top Bar as Two Thirds of the Navigation Bar=============================
 pub const TOP_BAR_HEIGHT: f32 = NAV_BAR_HEIGHT * 2.0 / 3.0;
 
+// Define the Height of the Menu Bar above the Top Bar==============================================
+pub const MENU_BAR_HEIGHT: f32 = 28.0;
+
 // Define the Width Portions of the Sidebar and of the Page beside It===============================
 pub const SIDEBAR_PORTION: u16 = 1;
 pub const PAGE_PORTION: u16 = 13;

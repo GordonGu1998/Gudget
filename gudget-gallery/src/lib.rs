@@ -8,7 +8,7 @@ use std::fmt::{self, Display};
 
 // Import Components from the Iced Library==========================================================
 use iced::widget::{Row, column, container, row, rule, stack, text};
-use iced::{Alignment, Element, Length, Subscription};
+use iced::{Alignment, Element, Length, Subscription, keyboard};
 
 // Import the Theme and the Icons===================================================================
 use gudget::Icon;
@@ -16,6 +16,7 @@ use gudget::theme::ThemeOption;
 
 // Import the Bars and the Pages====================================================================
 use gudget::bar::{get_nav_bar, get_side_bar, get_top_bar};
+use gudget::menu::{Menu, MenuItem, get_menu_bar};
 use gudget::page::{Frame, get_centered_page, get_frame, get_page_row, get_single_card_page};
 
 // Import the Buttons===============================================================================
@@ -241,6 +242,9 @@ pub enum Message {
     ThemeSelected(ThemeOption),
     SystemModeChanged(iced::theme::Mode),
 
+    // Define the Message of the Menu Which Restarts the Example====================================
+    Restarted,
+
     // Define the Messages of the Bars==============================================================
     PartSelected(Part),
     DomainSelected(Domain),
@@ -286,6 +290,13 @@ impl Gallery {
         match message {
             Message::ThemeSelected(theme) => self.theme = theme,
             Message::SystemModeChanged(mode) => self.system_mode = mode,
+            Message::Restarted => {
+                *self = Self {
+                    theme: self.theme,
+                    system_mode: self.system_mode,
+                    ..Self::default()
+                }
+            }
             Message::PartSelected(part) => self.part = part,
             Message::DomainSelected(domain) => self.domain = domain,
             Message::PageSelected(page) => self.page = page,
@@ -346,7 +357,10 @@ impl Gallery {
     // Subscription Logic
     //==============================================================================================
     pub fn subscription(&self) -> Subscription<Message> {
-        iced::system::theme_changes().map(Message::SystemModeChanged)
+        Subscription::batch([
+            iced::system::theme_changes().map(Message::SystemModeChanged),
+            keyboard::listen().filter_map(get_shortcut_message),
+        ])
     }
 
     //==============================================================================================
@@ -406,7 +420,7 @@ impl Gallery {
         };
 
         let window = get_frame(Frame {
-            menu_bar: None,
+            menu_bar: Some(self.get_menu_bar()),
             top_bar,
             side_bar,
             page,
@@ -417,6 +431,45 @@ impl Gallery {
         stack![window]
             .push(self.is_asking.then(|| self.get_dialog()))
             .into()
+    }
+
+    //==============================================================================================
+    // Function Name: get_menu_bar
+    //   Description: Show a menu with shortcuts and a menu choosing the theme.
+    //     Edit Date: Dec 30th, 2026.
+    //==============================================================================================
+    fn get_menu_bar(&self) -> Element<'_, Message> {
+        let get_item = |label, keys, on_press, has_divider| MenuItem {
+            label,
+            keys: String::from(keys),
+            on_press,
+            has_divider,
+        };
+        let when_free = |message| (!self.is_asking).then_some(message);
+        let file = Menu {
+            title: "File",
+            items: vec![
+                get_item("New", "Ctrl+N", when_free(Message::Restarted), false),
+                get_item(
+                    "Start…",
+                    "Ctrl+D",
+                    when_free(Message::DialogToggled(true)),
+                    false,
+                ),
+                get_item("Export Results…", "Ctrl+Shift+E", None, true),
+            ],
+        };
+        let get_theme =
+            |theme, label| get_item(label, "", Some(Message::ThemeSelected(theme)), false);
+        let view = Menu {
+            title: "View",
+            items: vec![
+                get_theme(ThemeOption::Light, "Light Theme"),
+                get_theme(ThemeOption::Dark, "Dark Theme"),
+                get_theme(ThemeOption::System, "System Theme"),
+            ],
+        };
+        get_menu_bar(vec![file, view])
     }
 
     //==============================================================================================
@@ -758,5 +811,21 @@ impl Gallery {
     //==============================================================================================
     fn get_outputs_page(&self) -> Element<'_, Message> {
         container(self.get_plot()).center(Length::Fill).into()
+    }
+}
+
+//==================================================================================================
+// Function Name: get_shortcut_message
+//   Description: Get the message of a shortcut shown in the menu.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn get_shortcut_message(event: keyboard::Event) -> Option<Message> {
+    let keyboard::Event::KeyPressed { key, modifiers, .. } = event else {
+        return None;
+    };
+    match key.as_ref() {
+        keyboard::Key::Character("n") if modifiers.control() => Some(Message::Restarted),
+        keyboard::Key::Character("d") if modifiers.control() => Some(Message::DialogToggled(true)),
+        _ => None,
     }
 }

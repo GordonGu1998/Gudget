@@ -7,6 +7,7 @@ use gudget::entry::{
     validate_float_range, validate_fraction, validate_integer_input, validate_non_negative_float,
     validate_positive_float,
 };
+use gudget::menu::{Menu, MenuItem, get_menu_bar};
 use gudget::page::get_page_row;
 use gudget::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP};
 use gudget::theme::{ThemeOption, get_window_color};
@@ -14,8 +15,8 @@ use gudget::{fonts, style};
 use gudget_gallery::{Domain, Gallery, Message, Page, Part};
 
 // Import Components from the Iced Library==========================================================
-use iced::widget::{button, container, text};
-use iced::{Element, Length, Settings, Size, theme::Mode};
+use iced::widget::{button, column, container, text};
+use iced::{Element, Event, Length, Point, Settings, Size, keyboard, mouse, theme::Mode, window};
 
 // Import the Window without a Screen===============================================================
 use iced_test::Simulator;
@@ -101,6 +102,105 @@ fn dialog_covers_the_window() {
     assert!(!gallery.is_asking);
     click(&mut gallery, "Settings");
     assert_eq!(gallery.part, Part::Settings);
+}
+
+#[test]
+fn menu_sends_the_choice_and_closes() {
+    // Choose an Item and Find the Menu Closed======================================================
+    let gallery = Gallery::default();
+    let mut window = open(Size::new(1512.0, 821.0), gallery.view());
+    assert!(window.find("Dark Theme").is_err(), "the menu starts closed");
+    window.click("View").expect("the title");
+    window.click("Dark Theme").expect("the item");
+    assert!(
+        window.find("Dark Theme").is_err(),
+        "a choice closes the menu"
+    );
+    let messages: Vec<Message> = window.into_messages().collect();
+    assert!(matches!(
+        messages[..],
+        [Message::ThemeSelected(ThemeOption::Dark)]
+    ));
+
+    // Keep the Menu Open on a Dimmed Item and Send Nothing=========================================
+    let mut window = open(Size::new(1512.0, 821.0), gallery.view());
+    window.click("File").expect("the title");
+    window.click("Export Results…").expect("the item");
+    assert!(window.find("Export Results…").is_ok());
+    assert_eq!(window.into_messages().count(), 0);
+}
+
+#[test]
+fn menu_closes_like_a_native_one() {
+    let gallery = Gallery::default();
+    let mut window = open(Size::new(1512.0, 821.0), gallery.view());
+    let is_open = |window: &mut Simulator<'_, Message>| window.find("New").is_ok();
+
+    // Close with the Title with Escape with a Shortcut and with Another Window=====================
+    for way in ["title", "escape", "shortcut", "unfocused"] {
+        window.click("File").expect("the title");
+        assert!(is_open(&mut window), "{way}");
+        match way {
+            "title" => drop(window.click("File")),
+            "escape" => drop(window.tap_key(keyboard::key::Named::Escape)),
+            "shortcut" => drop(window.tap_key(keyboard::Key::Character("n".into()))),
+            _ => drop(window.simulate([Event::Window(window::Event::Unfocused)])),
+        }
+        assert!(!is_open(&mut window), "{way}");
+    }
+
+    // Stay Open When the Cursor Leaves=============================================================
+    window.click("File").expect("the title");
+    let position = Point::new(1400.0, 700.0);
+    window.point_at(position);
+    let _ = window.simulate([Event::Mouse(mouse::Event::CursorMoved { position })]);
+    assert!(is_open(&mut window));
+
+    // Move to the Other Menu with One Click========================================================
+    window.click("View").expect("the other title");
+    assert!(!is_open(&mut window));
+    assert!(window.find("Light Theme").is_ok());
+
+    // Close with a Press on a Tab Which Opens Its Page=============================================
+    window.click("Solver").expect("the tab");
+    assert!(window.find("Light Theme").is_err());
+    let messages: Vec<Message> = window.into_messages().collect();
+    assert!(matches!(
+        messages[..],
+        [Message::DomainSelected(Domain::Solver)]
+    ));
+}
+
+#[test]
+fn menu_covers_the_page_and_stays_in_the_window() {
+    // Press a Dimmed Item above a Page Which Is One Button=========================================
+    let item = MenuItem {
+        label: "Dimmed",
+        keys: String::new(),
+        on_press: None,
+        has_divider: false,
+    };
+    let menu = Menu {
+        title: "File",
+        items: vec![item],
+    };
+    let page = button("Page")
+        .on_press(Message::Pressed)
+        .width(Length::Fill)
+        .height(Length::Fill);
+    let view = column![get_menu_bar(vec![menu]), page];
+    let mut window = open(Size::new(400.0, 300.0), view.into());
+    window.click("File").expect("the title");
+    window.click("Dimmed").expect("the item");
+    assert!(window.find("Dimmed").is_ok(), "the menu stays open");
+    assert_eq!(window.into_messages().count(), 0);
+
+    // Open the Last Title of a Narrow Window=======================================================
+    let gallery = Gallery::default();
+    let mut window = open(Size::new(280.0, 400.0), gallery.view());
+    window.click("View").expect("the title");
+    let item = window.find("Light Theme").expect("the item").bounds();
+    assert!(item.x >= 0.0 && item.x + item.width <= 280.0);
 }
 
 #[test]

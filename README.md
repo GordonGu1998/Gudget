@@ -17,10 +17,11 @@ library never knows what a program computes, so no solver or model belongs here.
 | `form` | Rows with a label: text box with a unit, stepper, dropdown, slider, read-only value, checkbox |
 | `button` | Primary, quiet, toggle, card header, delete, reset, undo, eye switch |
 | `table` | Numbered rows with a delete button each and Add below |
+| `menu` | Menu bar in the window with shortcuts, dividers and dimmed items |
 | `help`, `pill`, `tile` | Tooltips and messages, floating plot controls and chips, tiles |
 | `entry` | Reading and writing the number of a text box |
 
-The dialogs, the in-window menu bar, the plots and the 3D view are not here yet.
+The dialogs, the plots and the 3D view are not here yet.
 
 ## Use
 

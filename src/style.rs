@@ -3,7 +3,7 @@
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
 use iced::widget::{button, container, pick_list, scrollable, text, text_input};
-use iced::{Background, Border, Color, Theme, border};
+use iced::{Background, Border, Color, Shadow, Theme, Vector, border};
 
 // Import the Accent of Selected Labels from the Theme Module=======================================
 use crate::theme::get_accent_text;
@@ -38,6 +38,17 @@ const HOVER_TINT_SHARE: f32 = 0.5;
 
 // Define the Opacity of the Text of a Label Not Selected===========================================
 const MUTED_TEXT_OPACITY: f32 = 0.72;
+
+// Define the Opacity of a Shortcut in a Menu and of an Item That Cannot Be Chosen==================
+const KEYS_TEXT_OPACITY: f32 = 0.65;
+const DIMMED_TEXT_OPACITY: f32 = 0.35;
+
+// Define the Shadow under an Open Menu=============================================================
+const MENU_SHADOW: Shadow = Shadow {
+    color: Color::from_rgba(0.0, 0.0, 0.0, 0.18),
+    offset: Vector::new(0.0, 4.0),
+    blur_radius: 14.0,
+};
 
 // Define the Width of the Border of a Tile=========================================================
 const TILE_BORDER_WIDTH: f32 = 1.0;
@@ -360,6 +371,56 @@ pub fn get_scrollbar_style(theme: &Theme, status: scrollable::Status) -> scrolla
         vertical_rail: rail,
         horizontal_rail: rail,
         ..scrollable::default(theme, status)
+    }
+}
+
+//==================================================================================================
+// Function Name: get_menu_style
+//   Description: Get the style of the card behind the items of an open menu.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_menu_style(theme: &Theme) -> container::Style {
+    container::Style {
+        border: Border {
+            radius: NAV_RADIUS.into(),
+            ..get_control_border(theme)
+        },
+        shadow: MENU_SHADOW,
+        ..get_bar_style(theme)
+    }
+}
+
+//==================================================================================================
+// Function Name: get_menu_item_style
+//   Description: Get the style of a menu item half tinted on hover and dimmed when disabled.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_menu_item_style(theme: &Theme, status: button::Status) -> button::Style {
+    let text = theme.palette().text;
+    button::Style {
+        text_color: if status == button::Status::Disabled {
+            text.scale_alpha(DIMMED_TEXT_OPACITY)
+        } else {
+            text
+        },
+        border: border::rounded(CONTROL_RADIUS),
+        ..get_nav_button_style(false)(theme, status)
+    }
+}
+
+//==================================================================================================
+// Function Name: get_menu_keys_style
+//   Description: Get the style of the shortcut of a menu item dimmed with its label.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_menu_keys_style(is_enabled: bool) -> impl Fn(&Theme) -> text::Style {
+    let opacity = if is_enabled {
+        KEYS_TEXT_OPACITY
+    } else {
+        DIMMED_TEXT_OPACITY
+    };
+    move |theme| text::Style {
+        color: Some(theme.palette().text.scale_alpha(opacity)),
     }
 }
 

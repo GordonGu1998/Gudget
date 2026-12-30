@@ -38,6 +38,7 @@ pub mod theme;
 
 // Declare the Bars and the Pages of the Window=====================================================
 pub mod bar;
+pub mod menu;
 pub mod page;
 mod page_row;
 

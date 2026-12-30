@@ -40,6 +40,9 @@ const DARK_WINDOW: Color = color!(0x141518);
 const LIGHT_ACCENT_TEXT: Color = color!(0x1D4ED8);
 const DARK_ACCENT_TEXT: Color = color!(0x8AB4F8);
 
+// Define the Veil That Dims the Window behind a Dialog=============================================
+pub(crate) const VEIL: Color = color!(0x000000, 0.45);
+
 // Build Each Theme Once So the Frames Only Clone It================================================
 static LIGHT_THEME: LazyLock<iced::Theme> = LazyLock::new(|| {
     iced::Theme::custom_with_fn("Gudget Light", LIGHT_PALETTE, get_extended_palette)

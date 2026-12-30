@@ -128,12 +128,13 @@ pub fn get_delete_button<'a, Message: Clone + 'a>(
 
 //==================================================================================================
 // Function Name: get_reset_button
-//   Description: Generate an icon button in a card corner that clears the card values.
-//     Edit Date: Oct 11th, 2026.
+//   Description: Generate a card corner button that resets the values with a tooltip saying how.
+//     Edit Date: Dec 29th, 2026.
 //==================================================================================================
 pub fn get_reset_button<'a, Message: Clone + 'a>(
     kind: ResetKind,
     on_press: Message,
+    tip: &'a str,
 ) -> Element<'a, Message> {
     // Define the Icon and the Tooltip Text for What a Click Does Now===============================
     let (icon, tip) = match kind {
@@ -141,9 +142,7 @@ pub fn get_reset_button<'a, Message: Clone + 'a>(
             Icon::Undo2,
             "Restore the values the card held before the reset.",
         ),
-        ResetKind::Reset | ResetKind::Nothing => {
-            (Icon::RotateCcw, "Reset every value of this card to zero.")
-        }
+        ResetKind::Reset | ResetKind::Nothing => (Icon::RotateCcw, tip),
     };
 
     // Define the Flat Icon Button at the Size of the Card Title Dimmed When Nothing Can Be Done====
@@ -158,12 +157,12 @@ pub fn get_reset_button<'a, Message: Clone + 'a>(
 //==================================================================================================
 // Function Name: get_undo_button
 //   Description: Generate the undo button with a tooltip for the corner of a card.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 29th, 2026.
 //==================================================================================================
 pub fn get_undo_button<'a, Message: Clone + 'a>(
     can_undo: bool,
     on_press: Message,
-    tip: &'static str,
+    tip: &'a str,
 ) -> Element<'a, Message> {
     // Define the Flat Icon Button at the Size of the Card Title Dimmed When Nothing to Undo========
     let icon_button = button(

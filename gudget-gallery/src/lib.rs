@@ -27,7 +27,7 @@ use gudget::button::{
 // Import the Cards=================================================================================
 use gudget::card::{
     get_card, get_card_with_actions, get_card_with_info_and_actions, get_centered, get_form_column,
-    get_plot_card,
+    get_modal_card, get_plot_card,
 };
 
 // Import the Forms=================================================================================
@@ -60,6 +60,9 @@ use gudget::tile::get_tile_selector;
 //==================================================================================================
 // Define the Side of the Empty Plot================================================================
 const PLOT_SIDE: f32 = 640.0;
+
+// Define the Width of the Dialog===================================================================
+const DIALOG_WIDTH: f32 = 460.0;
 
 // Define the Gap between the Floating Controls and the Edge of the Plot============================
 const PLOT_INSET: f32 = 10.0;
@@ -192,6 +195,7 @@ pub struct Gallery {
     pub is_shown: bool,
     pub is_on: bool,
     pub is_second: bool,
+    pub is_asking: bool,
 }
 
 impl Default for Gallery {
@@ -223,6 +227,7 @@ impl Default for Gallery {
             is_shown: true,
             is_on: true,
             is_second: false,
+            is_asking: false,
         }
     }
 }
@@ -264,6 +269,7 @@ pub enum Message {
     ShownToggled(bool),
     OnPressed,
     SecondToggled(bool),
+    DialogToggled(bool),
 
     // Define the Message of a Button That Only Shows Its Look======================================
     Pressed,
@@ -324,6 +330,7 @@ impl Gallery {
             Message::ShownToggled(is_shown) => self.is_shown = is_shown,
             Message::OnPressed => self.is_on = !self.is_on,
             Message::SecondToggled(is_on) => self.is_second = is_on,
+            Message::DialogToggled(is_asking) => self.is_asking = is_asking,
             Message::Pressed => {}
         }
     }
@@ -398,13 +405,39 @@ impl Gallery {
             (_, Domain::Solver, _) => self.get_solver_page(),
         };
 
-        get_frame(Frame {
+        let window = get_frame(Frame {
             menu_bar: None,
             top_bar,
             side_bar,
             page,
             nav_bar,
-        })
+        });
+
+        // Lay the Dialog over the Whole Window=====================================================
+        stack![window]
+            .push(self.is_asking.then(|| self.get_dialog()))
+            .into()
+    }
+
+    //==============================================================================================
+    // Function Name: get_dialog
+    //   Description: Show a question on a card over the dimmed window.
+    //     Edit Date: Dec 29th, 2026.
+    //==============================================================================================
+    fn get_dialog(&self) -> Element<'_, Message> {
+        let close = Some(Message::DialogToggled(false));
+        let buttons = row![
+            get_quiet_button("Cancel", close.clone()),
+            get_primary_button("Continue", close),
+        ]
+        .spacing(FORM_GAP);
+        let content = column![
+            text("The window behind waits until this card is closed."),
+            buttons,
+        ]
+        .spacing(FORM_WIDE_ROW_SPACING)
+        .align_x(Alignment::Center);
+        get_modal_card(get_card("Start the Example?", content.into()).width(DIALOG_WIDTH))
     }
 
     //==============================================================================================
@@ -505,7 +538,11 @@ impl Gallery {
                 vec![String::from("An example of a card with an explanation.")],
             ),
             text("").into(),
-            get_reset_button(ResetKind::Reset, Message::Pressed),
+            get_reset_button(
+                ResetKind::Reset,
+                Message::Pressed,
+                "Return every value of this card to its default.",
+            ),
             form.into(),
         );
 
@@ -658,11 +695,12 @@ impl Gallery {
             get_quiet_button("Quiet", Some(Message::Pressed)),
             get_quiet_button("Quiet Off", None),
             get_toggle_button("Toggle", self.is_on, Message::OnPressed),
+            get_quiet_button("Dialog…", Some(Message::DialogToggled(true))),
         ]
         .spacing(FORM_GAP);
         let card = get_card_with_actions(
             "Buttons",
-            get_reset_button(ResetKind::Undo, Message::Pressed),
+            get_reset_button(ResetKind::Undo, Message::Pressed, "Clear this card."),
             get_eye_switch(
                 self.is_shown,
                 Message::ShownToggled,

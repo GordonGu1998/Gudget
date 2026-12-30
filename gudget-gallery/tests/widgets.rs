@@ -83,6 +83,27 @@ fn table_adds_and_switches_answer() {
 }
 
 #[test]
+fn dialog_covers_the_window() {
+    let mut gallery = Gallery {
+        domain: Domain::Controls,
+        ..Gallery::default()
+    };
+    click(&mut gallery, "Dialog…");
+    assert!(gallery.is_asking);
+
+    // Click a Bar behind the Veil==================================================================
+    let mut window = open(Size::new(1512.0, 821.0), gallery.view());
+    window.click("Settings").expect("the bar");
+    assert_eq!(window.into_messages().count(), 0);
+
+    // Close the Dialog and Reach the Bar Again=====================================================
+    click(&mut gallery, "Continue");
+    assert!(!gallery.is_asking);
+    click(&mut gallery, "Settings");
+    assert_eq!(gallery.part, Part::Settings);
+}
+
+#[test]
 fn button_answers_only_with_a_message() {
     for (message, count) in [(Some(Message::Pressed), 1), (None, 0)] {
         let view = get_primary_button("Run", message).into();

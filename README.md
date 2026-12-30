@@ -13,7 +13,7 @@ library never knows what a program computes, so no solver or model belongs here.
 | `theme`, `fonts`, `sizes`, `style` | Light and dark theme, Inter and the icons, shared sizes, styles of the controls |
 | `bar` | Navigation bar at the bottom, top bar, sidebar |
 | `page` | Frame of the window, form beside a plot, centered cards, one small card |
-| `card` | Titled cards with actions and an information icon, plot cards, scrolling column of cards |
+| `card` | Titled cards with actions and an information icon, plot cards, scrolling column of cards, card over a dimmed window |
 | `form` | Rows with a label: text box with a unit, stepper, dropdown, slider, read-only value, checkbox |
 | `button` | Primary, quiet, toggle, card header, delete, reset, undo, eye switch |
 | `table` | Numbered rows with a delete button each and Add below |

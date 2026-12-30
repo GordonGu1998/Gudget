@@ -5,7 +5,9 @@
 use iced::Length::Fill;
 use iced::widget::scrollable::{Direction, Scrollbar};
 use iced::widget::text::IntoFragment;
-use iced::widget::{Column, Container, Space, column, container, row, rule, scrollable, text};
+use iced::widget::{
+    Column, Container, Space, column, container, opaque, row, rule, scrollable, text,
+};
 use iced::{Alignment, Element};
 
 // Import the Typeface of the Titles================================================================
@@ -19,6 +21,9 @@ use crate::sizes::PLOT_CARD_PADDING;
 
 // Import the Style of the Scrollbars===============================================================
 use crate::style::{SCROLLBAR_WIDTH, get_scrollbar_style};
+
+// Import the Color of the Veil=====================================================================
+use crate::theme::VEIL;
 
 //==================================================================================================
 // Constants
@@ -133,6 +138,19 @@ fn get_card_from_header<'a, Message: 'a>(
     container(body)
         .padding(CARD_PADDING)
         .style(container::bordered_box)
+}
+
+//==================================================================================================
+// Function Name: get_modal_card
+//   Description: Place a card in the middle of the window over a veil that stops the mouse.
+//     Edit Date: Dec 29th, 2026.
+//==================================================================================================
+pub fn get_modal_card<'a, Message: 'a>(card: Container<'a, Message>) -> Element<'a, Message> {
+    opaque(
+        container(card)
+            .center(Fill)
+            .style(|_| container::Style::default().background(VEIL)),
+    )
 }
 
 //==================================================================================================

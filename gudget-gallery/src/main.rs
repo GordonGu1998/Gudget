@@ -3,7 +3,7 @@
 //==================================================================================================
 // Import the Example and the Look of the Library===================================================
 use gudget::{fonts, theme};
-use gudget_gallery::Gallery;
+use gudget_gallery::{Gallery, Message};
 use gudget_plot::backend::register_plot_fonts;
 
 //==================================================================================================
@@ -17,7 +17,13 @@ use gudget_plot::backend::register_plot_fonts;
 fn main() -> iced::Result {
     // Give the Plots Their Typeface before the First One Is Drawn==================================
     register_plot_fonts();
-    let app = iced::application(Gallery::default, Gallery::update, Gallery::view)
+
+    // Ask Which Graphics the Window Uses to Choose How the 3D Models Are Drawn=====================
+    let start = || {
+        let graphics = iced::system::information().map(Message::GraphicsReceived);
+        (Gallery::default(), graphics)
+    };
+    let app = iced::application(start, Gallery::update, Gallery::view)
         .title("Gudget Gallery")
         .subscription(Gallery::subscription)
         .theme(Gallery::theme)

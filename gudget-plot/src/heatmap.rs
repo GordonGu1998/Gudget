@@ -25,7 +25,7 @@ use crate::colorbar_spec::ColorbarSpec;
 
 //==================================================================================================
 // Function Name: try_get_heatmap_handle
-//   Description: Generate a heatmap image handle from 2D data.
+//   Description: Generate a heatmap from 2D data with a colorbar when a caption for it is given.
 //     Edit Date: Dec 26th, 2026.
 //==================================================================================================
 fn try_get_heatmap_handle(
@@ -33,7 +33,7 @@ fn try_get_heatmap_handle(
     spec: HeatmapSpec,
     window: PlotWindow,
     labels: AxisLabels<'_>,
-    colorbar_label: &str,
+    colorbar: Option<&str>,
     style: ChartStyle<'_>,
 ) -> PlotResult<Handle> {
     // Bring the Values into the Order of the Cells Whatever Slice or Turned Table They Come from===
@@ -93,12 +93,9 @@ fn try_get_heatmap_handle(
     let val_range = max_val - min_val;
 
     // Label the Colorbar Ends and the Round Values between Them or a Flat Field Once===============
-    let colorbar = ColorbarSpec::new(
-        (min_val, max_val),
-        is_flat,
-        colorbar_label,
-        (colormap, font_color),
-    );
+    let colorbar = colorbar.map(|caption| {
+        ColorbarSpec::new((min_val, max_val), is_flat, caption, (colormap, font_color))
+    });
 
     // Color Every Cell in Parallel with a Zero Fourth Byte for a Cell without a Value==============
     let colors: Vec<[u8; 4]> = data_slice
@@ -124,7 +121,7 @@ fn try_get_heatmap_handle(
         window,
         labels,
         style,
-        &colorbar,
+        colorbar.as_ref(),
     )
 }
 
@@ -138,9 +135,9 @@ pub fn get_heatmap_handle(
     spec: HeatmapSpec,
     window: PlotWindow,
     labels: AxisLabels<'_>,
-    colorbar_label: &str,
+    colorbar: Option<&str>,
     style: ChartStyle<'_>,
 ) -> Handle {
-    try_get_heatmap_handle(data, spec, window, labels, colorbar_label, style)
+    try_get_heatmap_handle(data, spec, window, labels, colorbar, style)
         .unwrap_or_else(|_| empty_handle())
 }

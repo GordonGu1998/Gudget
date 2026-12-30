@@ -147,7 +147,7 @@ impl SidePanel for CategoryLegend<'_> {
             .disable_x_mesh()
             .disable_x_axis()
             .disable_y_mesh()
-            .y_desc(spec.caption)
+            .y_desc(spec.legend.unwrap_or_default())
             .axis_desc_style(get_plot_font(AXIS_TITLE_SIZE, FontStyle::Normal).color(font_color))
             .axis_style(*font_color)
             .draw()?;
@@ -220,12 +220,19 @@ fn try_get_category_heatmap_handle(
         .collect();
 
     // Draw the Cells beside the Legend=============================================================
-    let legend = CategoryLegend {
+    let legend = spec.legend.map(|_| CategoryLegend {
         colors,
         spec,
         font_color: style.font_color,
-    };
-    get_cell_heatmap_handle(&cell_colors, data.dim(), window, labels, style, &legend)
+    });
+    get_cell_heatmap_handle(
+        &cell_colors,
+        data.dim(),
+        window,
+        labels,
+        style,
+        legend.as_ref(),
+    )
 }
 
 //==================================================================================================
@@ -282,13 +289,22 @@ fn try_get_graded_heatmap_handle(
         .collect();
 
     // Draw the Cells beside a Colorbar of the Same Range for Every Result==========================
-    let colorbar = ColorbarSpec::new(
-        (0.0, 1.0),
-        false,
-        spec.caption,
-        (spec.colormap, style.font_color),
-    );
-    get_cell_heatmap_handle(&cell_colors, data.dim(), window, labels, style, &colorbar)
+    let colorbar = spec.legend.map(|caption| {
+        ColorbarSpec::new(
+            (0.0, 1.0),
+            false,
+            caption,
+            (spec.colormap, style.font_color),
+        )
+    });
+    get_cell_heatmap_handle(
+        &cell_colors,
+        data.dim(),
+        window,
+        labels,
+        style,
+        colorbar.as_ref(),
+    )
 }
 
 //==================================================================================================

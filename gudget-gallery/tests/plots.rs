@@ -86,7 +86,7 @@ fn draw(data: &Array2<f64>, range: &Range<f64>, colormap: ColorMap, side: u32) -
         y_range: range.clone(),
     };
     let style = ChartStyle::new(&Theme::Light, "Title", side);
-    get_heatmap_handle(data, spec, window, LABELS, "Caption", style)
+    get_heatmap_handle(data, spec, window, LABELS, Some("Caption"), style)
 }
 
 //==================================================================================================
@@ -146,6 +146,72 @@ fn heatmap_puts_each_value_in_its_cell() {
         color.iter().all(|part| *part > 180),
         "{color:?} is not the background"
     );
+}
+
+#[test]
+fn a_heatmap_stands_without_its_colorbar_and_title() {
+    // Draw the Three Kinds of Heatmaps in the Lowest Color with and without Their Legend
+    let data = Array2::zeros((4, 4));
+    let window = || PlotWindow {
+        x_range: 0.0..1.0,
+        y_range: 0.0..1.0,
+    };
+    let colormap = ColorMap::Viridis;
+    let names = [String::from("A"), String::from("B")];
+    let get_width = |kind: usize, legend: Option<&str>, title: &str| {
+        let style = ChartStyle::new(&Theme::Light, title, 1000);
+        let handle = match kind {
+            0 => {
+                let spec = HeatmapSpec {
+                    z_factor: 1.0,
+                    colormap,
+                    include: Some(1.0),
+                };
+                get_heatmap_handle(&data, spec, window(), LABELS, legend, style)
+            }
+            1 => {
+                let spec = CategorySpec {
+                    names: &names,
+                    colormap,
+                    highlight: None,
+                    legend,
+                };
+                get_category_heatmap_handle(&data, spec, window(), LABELS, style)
+            }
+            _ => {
+                let spec = GradedSpec {
+                    values: &data,
+                    colormap,
+                    legend,
+                };
+                get_graded_heatmap_handle(&data, spec, window(), LABELS, style)
+            }
+        };
+
+        // Measure the Cells along the Row in the Middle and the Colors That Only a Legend Has======
+        let (width, height, pixels) = get_pixels(&handle);
+        let row = (height / 2 * width) as usize;
+        let lowest = colormap.get_rgb(0.0);
+        let cells = pixels[row..row + width as usize]
+            .iter()
+            .filter(|pixel| **pixel == lowest)
+            .count();
+        let highest = colormap.get_rgb(1.0);
+        let is_near = |pixel: &[u8; 3]| (0..3).all(|k| pixel[k].abs_diff(highest[k]) < 8);
+        (cells, pixels.iter().any(is_near))
+    };
+    for kind in 0..3 {
+        let (narrow, has_legend) = get_width(kind, Some("Caption"), "Title");
+        assert!(has_legend, "{kind} has a legend");
+        let (wide, has_legend) = get_width(kind, None, "Title");
+        assert!(!has_legend, "{kind} has no legend");
+        assert!(wide > narrow + 20, "{kind} fills the room: {narrow} {wide}");
+        let (widest, _) = get_width(kind, None, "");
+        assert!(
+            widest > wide + 20,
+            "{kind} takes the title: {wide} {widest}"
+        );
+    }
 }
 
 #[test]
@@ -231,13 +297,13 @@ fn odd_numbers_never_stop_a_plot() {
                     names: &names,
                     colormap: ColorMap::Jet,
                     highlight: Some(9),
-                    caption: "Caption",
+                    legend: Some("Caption"),
                 };
                 get_category_heatmap_handle(&data, spec, window(), LABELS, style);
                 let spec = GradedSpec {
                     values: &Array2::zeros((2, 2)),
                     colormap: ColorMap::Jet,
-                    caption: "Caption",
+                    legend: Some("Caption"),
                 };
                 get_graded_heatmap_handle(&data, spec, window(), LABELS, style);
             }

@@ -20,6 +20,7 @@ library never knows what a program computes, so no solver or model belongs here.
 | `dialog` | Messages answered by a click, Enter or Escape, and the progress of an operation with its stages |
 | `menu` | Menu bar in the window with shortcuts, dividers and dimmed items |
 | `help`, `pill`, `tile` | Tooltips and messages, floating plot controls and chips, tiles |
+| `overlay` | Placement of a control over a corner of a plot |
 | `entry` | Reading and writing the number of a text box |
 
 The plots are in the crate `gudget-plot`, so a program without plots does not carry them:
@@ -33,7 +34,19 @@ The plots are in the crate `gudget-plot`, so a program without plots does not ca
 | `colorbar`, `note`, `allocated_image` | Colorbar over another view, notes on a picture, an image without flicker |
 
 A plot is drawn once when its data change. A value that is not a number leaves its cell empty, and a
-plot that cannot be drawn becomes an empty image. The 3D view is not here yet.
+plot that cannot be drawn becomes an empty image. The colorbar, the legend and the title of a
+heatmap can be left out.
+
+The 3D view is in the crate `gudget-model`:
+
+| Module | Content |
+|---|---|
+| `model_view` | A model to turn, move and zoom with the mouse. Title, Fit button, help icon, axes, picking and further controls are optional |
+| `mesh`, `triangle_mesh` | Triangles with faces, edges and colors, also from loose triangles as in an STL file |
+| `highlight` | Colors of single faces and edges, solids drawn with the model such as arrows |
+| `pick` | Face, edge or point under the mouse |
+| `camera`, `viewport` | Camera and mouse, for views of your own |
+| `rasterizer`, `render_backend` | Drawing on the processor when the computer has no graphics card, and the choice between the two |
 
 ## Use
 

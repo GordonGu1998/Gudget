@@ -25,7 +25,7 @@ const PROGRAM_WORDS: &str = "seal seals film films fluid fluids gas ring rings g
 //==================================================================================================
 //==================================================================================================
 // Function Name: read_sources
-//   Description: Read every Rust file of a folder of the project with its path.
+//   Description: Read every Rust and shader file of a folder of the project with its path.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
 fn read_sources(folder: &str) -> Vec<(PathBuf, String)> {
@@ -35,7 +35,10 @@ fn read_sources(folder: &str) -> Vec<(PathBuf, String)> {
     let sources: Vec<_> = fs::read_dir(&folder)
         .expect("the folder")
         .map(|entry| entry.expect("the file").path())
-        .filter(|path| path.extension().is_some_and(|end| end == "rs"))
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|end| end == "rs" || end == "wgsl")
+        })
         .map(|path| (path.clone(), fs::read_to_string(path).expect("the text")))
         .collect();
     assert!(!sources.is_empty(), "{} holds no source", folder.display());
@@ -48,7 +51,7 @@ fn read_sources(folder: &str) -> Vec<(PathBuf, String)> {
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn read_library() -> Vec<(PathBuf, String)> {
-    ["src", "gudget-plot/src"]
+    ["src", "gudget-model/src", "gudget-plot/src"]
         .into_iter()
         .flat_map(read_sources)
         .collect()
@@ -104,6 +107,7 @@ fn sources_follow_the_format() {
     let mut faults = Vec::new();
     for folder in [
         "src",
+        "gudget-model/src",
         "gudget-plot/src",
         "gudget-gallery/src",
         "gudget-gallery/tests",
@@ -141,9 +145,13 @@ fn sources_follow_the_format() {
 #[test]
 fn library_names_no_program() {
     for (path, source) in read_library() {
+        // Let the Graphics Card Call a Corner by the Name Its Library Gives It=====================
+        let is_shader = path.extension().is_some_and(|end| end == "wgsl")
+            || path.ends_with("gudget-model/src/model_gpu.rs");
         for word in get_words(&source).flat_map(|word| word.split('_')) {
             let word = word.to_lowercase();
-            let is_foreign = PROGRAM_WORDS.split_whitespace().any(|other| other == word);
+            let is_foreign = PROGRAM_WORDS.split_whitespace().any(|other| other == word)
+                && !(is_shader && word == "vertex");
             assert!(!is_foreign, "{} names {word}", path.display());
         }
     }

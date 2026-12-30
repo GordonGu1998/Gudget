@@ -1,0 +1,134 @@
+//==================================================================================================
+// Import
+//==================================================================================================
+// Import Components from the Standard Library======================================================
+use std::sync::atomic::{AtomicU64, Ordering};
+
+//==================================================================================================
+// Constants
+//==================================================================================================
+// Define the Number the Next New Mesh Gets=========================================================
+static MESH_COUNTER: AtomicU64 = AtomicU64::new(1);
+
+//==================================================================================================
+// State
+//==================================================================================================
+// Declare a Silhouette Candidate Line between Two Columns of Faces=================================
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SilhouetteEdge {
+    // Define the Two Ends of the Line as Indices into the Positions of the Mesh====================
+    pub ends: [u32; 2],
+
+    // Define the Normals of the Face on Each Side of the Line======================================
+    pub normals: [[f32; 3]; 2],
+}
+
+// Declare a Model as Triangles with Their Normals and the Lines Drawn on Them======================
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mesh3D {
+    // Define the Corner Points and Their Unit Normals in the Global Coordinates X Y Z in Meters====
+    pub positions: Vec<[f32; 3]>,
+    pub normals: Vec<[f32; 3]>,
+
+    // Define the Color of Every Corner Point from 0 to 1 per Channel or None for the Flat Body=====
+    pub colors: Vec<[f32; 3]>,
+
+    // Define the Triangles Wound Counterclockwise Seen from outside================================
+    pub triangles: Vec<[u32; 3]>,
+
+    // Define the Number of the Face Every Triangle Belongs To======================================
+    pub triangle_faces: Vec<u32>,
+
+    // Define the Feature Lines and the Edge Number of Each Line====================================
+    pub edges: Vec<[u32; 2]>,
+    pub edge_ids: Vec<u32>,
+
+    // Define the Lines That Are the Outline of the Model for Some Eye Positions====================
+    pub silhouettes: Vec<SilhouetteEdge>,
+
+    // Define the Smallest and Largest Corner of the Box around the Model===========================
+    pub bounds: ([f32; 3], [f32; 3]),
+
+    // Define the Number of the Mesh Which Changes with Every New Mesh==============================
+    pub version: u64,
+}
+
+//==================================================================================================
+// Function Name: get_next_version
+//   Description: Get the number of a new mesh which no other mesh of the program has.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_next_version() -> u64 {
+    MESH_COUNTER.fetch_add(1, Ordering::Relaxed)
+}
+
+//==================================================================================================
+// Function Name: get_empty_mesh
+//   Description: Create a model with no triangles and no lines numbered as a new mesh.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_empty_mesh() -> Mesh3D {
+    Mesh3D {
+        positions: Vec::new(),
+        normals: Vec::new(),
+        colors: Vec::new(),
+        triangles: Vec::new(),
+        triangle_faces: Vec::new(),
+        edges: Vec::new(),
+        edge_ids: Vec::new(),
+        silhouettes: Vec::new(),
+        bounds: ([0.0; 3], [0.0; 3]),
+        version: get_next_version(),
+    }
+}
+
+//==================================================================================================
+// Function Name: push_triangle
+//   Description: Add a triangle of a face wound to face the normal of its first corner.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn push_triangle(mesh: &mut Mesh3D, mut triangle: [u32; 3], face: u32) {
+    // Leave Out a Triangle Whose Corners Are Not in the Mesh=======================================
+    let corner = |slot: usize| mesh.positions.get(triangle[slot] as usize).copied();
+    let (Some(p0), Some(p1), Some(p2)) = (corner(0), corner(1), corner(2)) else {
+        return;
+    };
+    let Some(&normal) = mesh.normals.get(triangle[0] as usize) else {
+        return;
+    };
+    let side_1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+    let side_2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+    let looks = [
+        side_1[1] * side_2[2] - side_1[2] * side_2[1],
+        side_1[2] * side_2[0] - side_1[0] * side_2[2],
+        side_1[0] * side_2[1] - side_1[1] * side_2[0],
+    ];
+    if looks[0] * normal[0] + looks[1] * normal[1] + looks[2] * normal[2] < 0.0 {
+        triangle.swap(1, 2);
+    }
+    mesh.triangles.push(triangle);
+    mesh.triangle_faces.push(face);
+}
+
+//==================================================================================================
+// Function Name: set_bounds
+//   Description: Measure the box around the corner points of a model.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn set_bounds(mesh: &mut Mesh3D) {
+    // Leave Out the Points without a Usable Number=================================================
+    let mut points = mesh
+        .positions
+        .iter()
+        .filter(|p| p.iter().all(|x| x.is_finite()));
+    if let Some(first) = points.next() {
+        let (mut low, mut high) = (*first, *first);
+        for point in points {
+            for axis in 0..3 {
+                low[axis] = low[axis].min(point[axis]);
+                high[axis] = high[axis].max(point[axis]);
+            }
+        }
+        mesh.bounds = (low, high);
+    }
+}

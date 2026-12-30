@@ -49,6 +49,7 @@ pub mod dialog;
 pub mod form;
 pub mod help;
 mod key_layer;
+pub mod overlay;
 pub mod pill;
 pub mod table;
 pub mod tile;

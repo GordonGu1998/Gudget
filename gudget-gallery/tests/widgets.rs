@@ -12,7 +12,7 @@ use gudget::entry::{
     validate_positive_float,
 };
 use gudget::menu::{Menu, MenuItem, get_menu_bar};
-use gudget::page::get_page_row;
+use gudget::page::{Frame, get_frame, get_page_row};
 use gudget::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP};
 use gudget::theme::{ThemeOption, get_window_color};
 use gudget::{fonts, style};
@@ -441,6 +441,27 @@ fn button_answers_only_with_a_message() {
         window.click("Run").expect("the button");
         assert_eq!(window.into_messages().count(), count);
     }
+}
+
+#[test]
+fn a_window_needs_only_a_page() {
+    let part = |label| Element::<'_, Message>::from(container(text(label)).center(Length::Fill));
+    let bar = |has: bool| has.then(|| container(text("Bar")).height(50.0).into());
+    let get_middle = |has_top: bool, has_bottom: bool| {
+        let frame = Frame {
+            menu_bar: None,
+            top_bar: bar(has_top),
+            side_bar: None,
+            page: part("Page"),
+            nav_bar: bar(has_bottom),
+        };
+        let mut window = open(Size::new(400.0, 300.0), get_frame(frame));
+        let bounds = window.find("Page").expect("the page").bounds();
+        bounds.center().y
+    };
+    assert!((get_middle(false, false) - 150.0).abs() < 1.0);
+    assert!((get_middle(true, false) - 175.0).abs() < 1.0);
+    assert!((get_middle(false, true) - 125.0).abs() < 1.0);
 }
 
 #[test]

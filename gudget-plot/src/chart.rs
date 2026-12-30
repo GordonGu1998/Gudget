@@ -79,21 +79,21 @@ pub struct HeatmapSpec {
     pub include: Option<f64>,
 }
 
-// Declare the Names the Colormap and the Highlight of the Categories of a Discrete Field===========
+// Declare the Names the Colors and the Highlight of Categories with the Caption of Any Legend======
 #[derive(Debug, Clone, Copy)]
 pub struct CategorySpec<'a> {
     pub names: &'a [String],
     pub colormap: ColorMap,
     pub highlight: Option<usize>,
-    pub caption: &'a str,
+    pub legend: Option<&'a str>,
 }
 
-// Declare the Values from Zero to One That Grade the Color of One Category=========================
+// Declare the Values That Grade the Color of One Category with the Caption of Any Colorbar=========
 #[derive(Debug, Clone, Copy)]
 pub struct GradedSpec<'a> {
     pub values: &'a Array2<f64>,
     pub colormap: ColorMap,
-    pub caption: &'a str,
+    pub legend: Option<&'a str>,
 }
 
 //==================================================================================================
@@ -292,6 +292,11 @@ pub fn split_off_title<DB: DrawingBackend>(
     font_color: RGBColor,
     anchor: VPos,
 ) -> PlotResult<DrawingArea<DB, Shift>> {
+    // Give the Title No Space When There Is None===================================================
+    if title.is_empty() {
+        return Ok(root.clone());
+    }
+
     // Define the Title Font and Style==============================================================
     let font = get_plot_font(CHART_TITLE_SIZE, FontStyle::Bold)
         .color(&font_color)

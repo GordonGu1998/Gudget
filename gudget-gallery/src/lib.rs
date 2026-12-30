@@ -3,7 +3,8 @@
 //==================================================================================================
 // Declaration
 //==================================================================================================
-// Declare the Plots of the Example=================================================================
+// Declare the Plots and the 3D Models of the Example===============================================
+pub mod model;
 pub mod plots;
 
 //==================================================================================================
@@ -77,7 +78,11 @@ use gudget_plot::allocated_image::AllocatedImage;
 use gudget_plot::chart::empty_handle;
 use gudget_plot::colormap::ColorMap;
 
-// Import the Plots of the Example==================================================================
+// Import the Choice between the Graphics Card and the Processor====================================
+use gudget_model::render_backend::get_render_backend;
+
+// Import the Plots and the 3D Models of the Example================================================
+use crate::model::{ModelMessage, ModelPage};
 use crate::plots::{PlotKind, get_plot_handle};
 
 //==================================================================================================
@@ -226,6 +231,9 @@ pub struct Gallery {
     pub plot: PlotKind,
     pub color_map: ColorMap,
     pub image: Option<Handle>,
+
+    // Define the Page of the 3D Models=============================================================
+    pub model: ModelPage,
 }
 
 impl Default for Gallery {
@@ -262,6 +270,7 @@ impl Default for Gallery {
             plot: PlotKind::Heatmap,
             color_map: ColorMap::Viridis,
             image: None,
+            model: ModelPage::default(),
         }
     }
 }
@@ -274,6 +283,9 @@ pub enum Message {
     // Define the Messages of the Theme=============================================================
     ThemeSelected(ThemeOption),
     SystemModeChanged(iced::theme::Mode),
+
+    // Define the Message Naming the Graphics of the Window=========================================
+    GraphicsReceived(iced::system::Information),
 
     // Define the Message of the Menu Which Restarts the Example====================================
     Restarted,
@@ -316,6 +328,7 @@ pub enum Message {
     // Define the Messages of the Plots=============================================================
     PlotSelected(PlotKind),
     ColorMapSelected(ColorMap),
+    ModelChanged(ModelMessage),
 
     // Define the Message of a Button That Only Shows Its Look======================================
     Pressed,
@@ -335,12 +348,21 @@ impl Gallery {
         match message {
             Message::ThemeSelected(theme) => self.theme = theme,
             Message::SystemModeChanged(mode) => self.system_mode = mode,
+            Message::GraphicsReceived(information) => {
+                self.model.backend = get_render_backend(
+                    &information.graphics_backend,
+                    &information.graphics_adapter,
+                    None,
+                );
+            }
             Message::Restarted => {
+                let backend = self.model.backend;
                 *self = Self {
                     theme: self.theme,
                     system_mode: self.system_mode,
                     ..Self::default()
-                }
+                };
+                self.model.backend = backend;
             }
             Message::PartSelected(part) => self.part = part,
             Message::DomainSelected(domain) => self.domain = domain,
@@ -392,6 +414,7 @@ impl Gallery {
             Message::WorkCancelled => self.work = None,
             Message::PlotSelected(plot) => self.plot = plot,
             Message::ColorMapSelected(color_map) => self.color_map = color_map,
+            Message::ModelChanged(message) => self.model.update(message),
             Message::Pressed => {}
         }
 
@@ -399,8 +422,12 @@ impl Gallery {
         if !is_same_plot(self) {
             self.image = None;
         }
-        if self.part == Part::Outputs && self.image.is_none() {
-            self.image = Some(get_plot_handle(self.plot, self.color_map, &self.theme()));
+        match (self.part, self.plot) {
+            (Part::Outputs, PlotKind::Model) => self.model.sync(&self.theme()),
+            (Part::Outputs, plot) if self.image.is_none() => {
+                self.image = Some(get_plot_handle(plot, self.color_map, &self.theme()));
+            }
+            _ => {}
         }
     }
 
@@ -457,6 +484,7 @@ impl Gallery {
                     (PlotKind::Graded, Icon::Blend, "Graded"),
                     (PlotKind::Line, Icon::ChartLine, "Line"),
                     (PlotKind::Scatter, Icon::ChartScatter, "Scatter"),
+                    (PlotKind::Model, Icon::Box, "3D Model"),
                 ],
                 self.plot,
                 Message::PlotSelected,
@@ -478,6 +506,10 @@ impl Gallery {
         // Define the Page==========================================================================
         let page = match (self.part, self.domain, self.page) {
             (Part::Settings, ..) => self.get_settings_page(),
+            (Part::Outputs, ..) if self.plot == PlotKind::Model => {
+                let model = self.model.view().map(Message::ModelChanged);
+                container(get_plot_card(model)).center(Length::Fill).into()
+            }
             (Part::Outputs, ..) => self.get_outputs_page(),
             (_, Domain::Bearing, Page::Geometry) => self.get_geometry_page(),
             (_, Domain::Bearing, Page::Loads) => self.get_loads_page(),
@@ -487,10 +519,10 @@ impl Gallery {
 
         let window = get_frame(Frame {
             menu_bar: Some(self.get_menu_bar()),
-            top_bar,
+            top_bar: Some(top_bar),
             side_bar,
             page,
-            nav_bar,
+            nav_bar: Some(nav_bar),
         });
 
         // Lay the Dialogs over the Whole Window====================================================

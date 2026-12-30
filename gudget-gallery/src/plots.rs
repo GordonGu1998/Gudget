@@ -15,6 +15,7 @@ use ndarray::Array2;
 use gudget_plot::category_heatmap::{get_category_heatmap_handle, get_graded_heatmap_handle};
 use gudget_plot::chart::{
     AxisLabels, CategorySpec, ChartStyle, GradedSpec, HeatmapSpec, MarkerStyle, PlotWindow,
+    empty_handle,
 };
 use gudget_plot::colormap::ColorMap;
 use gudget_plot::heatmap::get_heatmap_handle;
@@ -59,6 +60,7 @@ pub enum PlotKind {
     Graded,
     Line,
     Scatter,
+    Model,
 }
 
 impl Display for PlotKind {
@@ -74,6 +76,7 @@ impl Display for PlotKind {
             Self::Graded => "Graded",
             Self::Line => "Line",
             Self::Scatter => "Scatter",
+            Self::Model => "3D Model",
         })
     }
 }
@@ -113,14 +116,22 @@ pub fn get_plot_handle(kind: PlotKind, colormap: ColorMap, theme: &Theme) -> Han
         y_range: -10.0..10.0,
     };
     match kind {
+        // Leave the Model to the Page of the 3D Models=============================================
+        PlotKind::Model => empty_handle(),
         PlotKind::Heatmap => {
             let spec = HeatmapSpec {
                 z_factor: 1.0,
                 colormap,
                 include: None,
             };
-            let handle =
-                get_heatmap_handle(&get_field(), spec, window(), PLANE, "Height [µm]", style);
+            let handle = get_heatmap_handle(
+                &get_field(),
+                spec,
+                window(),
+                PLANE,
+                Some("Height [µm]"),
+                style,
+            );
             get_noted_handle(&handle, &["Example Data"])
         }
         PlotKind::Categories => {
@@ -130,7 +141,7 @@ pub fn get_plot_handle(kind: PlotKind, colormap: ColorMap, theme: &Theme) -> Han
                 names: &names,
                 colormap,
                 highlight: None,
-                caption: "Level",
+                legend: Some("Level"),
             };
             get_category_heatmap_handle(&classes, spec, window(), PLANE, style)
         }
@@ -140,7 +151,7 @@ pub fn get_plot_handle(kind: PlotKind, colormap: ColorMap, theme: &Theme) -> Han
             let spec = GradedSpec {
                 values: &values,
                 colormap,
-                caption: "Share",
+                legend: Some("Share"),
             };
             get_graded_heatmap_handle(&field, spec, window(), PLANE, style)
         }

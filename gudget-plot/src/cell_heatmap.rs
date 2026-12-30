@@ -52,7 +52,7 @@ pub(crate) trait SidePanel {
 
 //==================================================================================================
 // Function Name: get_cell_heatmap_handle
-//   Description: Draw colored cells on a square chart with a side panel beside it.
+//   Description: Draw colored cells on a square chart with any side panel beside it.
 //     Edit Date: Nov 23rd, 2026.
 //==================================================================================================
 pub(crate) fn get_cell_heatmap_handle(
@@ -61,7 +61,7 @@ pub(crate) fn get_cell_heatmap_handle(
     window: PlotWindow,
     labels: AxisLabels<'_>,
     style: ChartStyle<'_>,
-    panel: &impl SidePanel,
+    panel: Option<&impl SidePanel>,
 ) -> PlotResult<Handle> {
     let PlotWindow { x_range, y_range } = window;
     // Refuse a Table without Cells and an Axis without a Length====================================
@@ -95,9 +95,12 @@ pub(crate) fn get_cell_heatmap_handle(
         let bottom_area = split_off_title(&root, title, font_color, VPos::Top)?;
 
         // Split the Bottom Area So the Panel Keeps a Bar of Fixed Width Next to Its Labels=========
-        let label_width = panel.get_label_width(&root);
-        let panel_width =
-            COLORBAR_MARGIN_LEFT + COLORBAR_BAR_WIDTH + label_width + COLORBAR_MARGIN_RIGHT;
+        let label_width = panel.map_or(0, |panel| panel.get_label_width(&root));
+        let panel_width = if panel.is_some() {
+            COLORBAR_MARGIN_LEFT + COLORBAR_BAR_WIDTH + label_width + COLORBAR_MARGIN_RIGHT
+        } else {
+            0
+        };
         if panel_width > img_width / 2 {
             return Err(PlotError);
         }
@@ -131,14 +134,16 @@ pub(crate) fn get_cell_heatmap_handle(
         let edges = CellEdges::new(chart.plotting_area(), (&x_range, &y_range), dims);
 
         // Draw the Panel Matching the Square Crop and the Bottom Margin of the Heatmap=============
-        panel.draw(
-            &panel_area,
-            (
-                extra_height / 2 + TITLE_GAP,
-                extra_height / 2 + CHART_MARGIN,
-            ),
-            label_width,
-        )?;
+        if let Some(panel) = panel {
+            panel.draw(
+                &panel_area,
+                (
+                    extra_height / 2 + TITLE_GAP,
+                    extra_height / 2 + CHART_MARGIN,
+                ),
+                label_width,
+            )?;
+        }
 
         // Present the Chart to the Buffer==========================================================
         root.present()?;

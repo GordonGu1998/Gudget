@@ -37,7 +37,7 @@ pub struct Frame<'a, Message> {
     pub menu_bar: Option<Element<'a, Message>>,
 
     // Define the Bar Choosing the Domain===========================================================
-    pub top_bar: Element<'a, Message>,
+    pub top_bar: Option<Element<'a, Message>>,
 
     // Define the Sidebar Choosing the Page of the Domain===========================================
     pub side_bar: Option<Element<'a, Message>>,
@@ -46,7 +46,7 @@ pub struct Frame<'a, Message> {
     pub page: Element<'a, Message>,
 
     // Define the Bar Choosing the Main Part of the Program=========================================
-    pub nav_bar: Element<'a, Message>,
+    pub nav_bar: Option<Element<'a, Message>>,
 }
 
 //==================================================================================================

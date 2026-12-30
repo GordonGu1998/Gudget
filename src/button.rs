@@ -129,51 +129,50 @@ pub fn get_delete_button<'a, Message: Clone + 'a>(
 //==================================================================================================
 // Function Name: get_reset_button
 //   Description: Generate a card corner button that resets the values with a tooltip saying how.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_reset_button<'a, Message: Clone + 'a>(
     kind: ResetKind,
     on_press: Message,
     tip: &'a str,
 ) -> Element<'a, Message> {
-    // Define the Icon and the Tooltip Text for What a Click Does Now===============================
-    let (icon, tip) = match kind {
-        ResetKind::Undo => (
-            Icon::Undo2,
+    match kind {
+        ResetKind::Undo => get_undo_button(
+            true,
+            on_press,
             "Restore the values the card held before the reset.",
         ),
-        ResetKind::Reset | ResetKind::Nothing => (Icon::RotateCcw, tip),
-    };
-
-    // Define the Flat Icon Button at the Size of the Card Title Dimmed When Nothing Can Be Done====
-    let icon_button = button(text(icon.unicode()).font(fonts::ICON).size(CARD_TITLE_SIZE))
-        .style(button::text)
-        .on_press_maybe((kind != ResetKind::Nothing).then_some(on_press));
-
-    // Show the Tooltip below the Button============================================================
-    get_tip(icon_button.into(), tip)
+        ResetKind::Reset => get_corner_button(Icon::RotateCcw, Some(on_press), tip),
+        ResetKind::Nothing => get_corner_button(Icon::RotateCcw, None, tip),
+    }
 }
 
 //==================================================================================================
 // Function Name: get_undo_button
 //   Description: Generate the undo button with a tooltip for the corner of a card.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_undo_button<'a, Message: Clone + 'a>(
     can_undo: bool,
     on_press: Message,
     tip: &'a str,
 ) -> Element<'a, Message> {
-    // Define the Flat Icon Button at the Size of the Card Title Dimmed When Nothing to Undo========
-    let icon_button = button(
-        text(Icon::Undo2.unicode())
-            .font(fonts::ICON)
-            .size(CARD_TITLE_SIZE),
-    )
-    .style(button::text)
-    .on_press_maybe(can_undo.then_some(on_press));
+    get_corner_button(Icon::Undo2, can_undo.then_some(on_press), tip)
+}
 
-    // Show the Tooltip below the Button============================================================
+//==================================================================================================
+// Function Name: get_corner_button
+//   Description: Generate a flat icon button of the size of a card title with a tooltip below it.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn get_corner_button<'a, Message: Clone + 'a>(
+    icon: Icon,
+    on_press: Option<Message>,
+    tip: &'a str,
+) -> Element<'a, Message> {
+    let icon_button = button(text(icon.unicode()).font(fonts::ICON).size(CARD_TITLE_SIZE))
+        .style(button::text)
+        .on_press_maybe(on_press);
     get_tip(icon_button.into(), tip)
 }
 

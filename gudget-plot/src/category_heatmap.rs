@@ -17,6 +17,9 @@ use plotters::prelude::{ChartBuilder, DrawingBackend, FontStyle, RGBColor, Recta
 use plotters::style::Color;
 use plotters::style::text_anchor::{HPos, Pos, VPos};
 
+// Import the Scale of the Colors from the Label Module=============================================
+use crate::label::ColorScale;
+
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
 use crate::chart::{
     AXIS_TITLE_SIZE, AxisLabels, COLORBAR_CAPTION_GAP, COLORBAR_CAPTION_SIZE, COLORBAR_MARGIN_LEFT,
@@ -254,7 +257,7 @@ pub fn get_category_heatmap_handle(
 //==================================================================================================
 // Function Name: try_get_graded_heatmap_handle
 //   Description: Color one category by its values from zero to one and gray out the others.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn try_get_graded_heatmap_handle(
     data: &Array2<f64>,
@@ -266,6 +269,9 @@ fn try_get_graded_heatmap_handle(
     // Bring the Values into the Order of the Cells Whatever Slice or Turned Table They Come from===
     let data = data.as_standard_layout();
     let class_slice = data.as_slice().ok_or(PlotError)?;
+    if data.dim() != spec.values.dim() {
+        return Err(PlotError);
+    }
     let values = spec.values.as_standard_layout();
     let value_slice = values.as_slice().ok_or(PlotError)?;
 
@@ -291,8 +297,7 @@ fn try_get_graded_heatmap_handle(
     // Draw the Cells beside a Colorbar of the Same Range for Every Result==========================
     let colorbar = spec.legend.map(|caption| {
         ColorbarSpec::new(
-            (0.0, 1.0),
-            false,
+            ColorScale::new(0.0, 1.0, 0.0),
             caption,
             (spec.colormap, style.font_color),
         )

@@ -38,7 +38,7 @@ const CHIP_GAP: i32 = 12;
 //==================================================================================================
 // Function Name: try_get_noted_handle
 //   Description: Stamp note chips above each other at the bottom left of a finished picture.
-//     Edit Date: Dec 3rd, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn try_get_noted_handle(handle: &Handle, notes: &[&str]) -> PlotResult<Handle> {
     let Handle::Rgba {
@@ -51,6 +51,9 @@ fn try_get_noted_handle(handle: &Handle, notes: &[&str]) -> PlotResult<Handle> {
         return Err(PlotError);
     };
     let (img_width, img_height) = (*width, *height);
+    if pixels.len() != img_width as usize * img_height as usize * 4 {
+        return Err(PlotError);
+    }
 
     // Take the Colors of the Chip from the Light Theme as the Chips on the Screen Do===============
     let light = ThemeOption::Light.resolve(iced::theme::Mode::None);

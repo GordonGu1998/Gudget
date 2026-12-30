@@ -265,7 +265,7 @@ impl ModelPage {
 
         // Put the Colorbar on the Right Edge between the Switch and the Fit Button=================
         let colorbar = (!is_gear).then(|| {
-            container(Colorbar::new(HEIGHT_RANGE, self.color_map, "Height [mm]", 1.0).view())
+            container(Colorbar::new(HEIGHT_RANGE, 0.0, self.color_map, "Height [mm]", 1.0).view())
                 .width(Length::Fill)
                 .height(Length::Fill)
                 .align_x(Alignment::End)

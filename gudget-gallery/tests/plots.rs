@@ -12,7 +12,7 @@ use gudget_plot::chart::{
 use gudget_plot::colorbar::{Colorbar, get_center_shift};
 use gudget_plot::colormap::ColorMap;
 use gudget_plot::heatmap::get_heatmap_handle;
-use gudget_plot::label::{get_colorbar_ticks, get_label_text};
+use gudget_plot::label::{format_axis_value, get_colorbar_ticks, get_label_text};
 use gudget_plot::line_plot::get_line_plot_handle;
 use gudget_plot::marker::MarkerType;
 use gudget_plot::note::get_noted_handle;
@@ -215,6 +215,90 @@ fn a_heatmap_stands_without_its_colorbar_and_title() {
 }
 
 #[test]
+fn heatmap_draws_every_size_and_sign_of_value() {
+    // Expect One Color for One Value of Any Size===================================================
+    let range = 0.0..1.0;
+    let count = |handle: &Handle, share: f64| {
+        let color = ColorMap::Viridis.get_rgb(share);
+        let (_, _, pixels) = get_pixels(handle);
+        pixels.iter().filter(|pixel| **pixel == color).count()
+    };
+    for value in [0.0, 1e-5, 1001.0, 101_325.0, -5e6, 1e12] {
+        let data = Array2::from_elem((3, 3), value);
+        let handle = draw(&data, &range, ColorMap::Viridis, 600);
+        let num_pixel = count(&handle, 0.0);
+        assert!(num_pixel > 10_000, "{value} fills {num_pixel} pixels");
+    }
+
+    // Expect Tiny Differences to Show Unless They Are Noise and a Negative Factor to Turn the Sign=
+    let table = Array2::from_shape_fn((4, 4), |(i, j)| (i * 4 + j) as f64);
+    let get = |scale: f64, z_factor: f64, noise: f64| {
+        let spec = HeatmapSpec {
+            z_factor,
+            colormap: ColorMap::Viridis,
+            include: None,
+        };
+        let window = PlotWindow {
+            x_range: range.clone(),
+            y_range: range.clone(),
+        };
+        let style = ChartStyle {
+            noise,
+            ..ChartStyle::new(&Theme::Light, "Title", 600)
+        };
+        let data = table.mapv(|value| value * scale);
+        get_heatmap_handle(&data, spec, window, LABELS, Some("Caption"), style)
+    };
+    assert!(count(&get(1e-12, 1.0, 0.0), 1.0) > 1000);
+    assert!(count(&get(1e-12, 1.0, 1e-9), 1.0) < 1000);
+    assert!(get_pixels(&get(1.0, -1.0, 0.0)) == get_pixels(&get(-1.0, 1.0, 0.0)));
+}
+
+#[test]
+fn labels_of_an_axis_never_touch() {
+    // Find the Labels as Dark Columns with Wide Gaps in the Band below the Axis====================
+    for (low, high) in [
+        (0.0, 1e-10),
+        (1000.0, 1000.0001),
+        (0.0, 10.0),
+        (-3e-5, 4e-5),
+    ] {
+        let style = ChartStyle::new(&Theme::Light, "", 1000);
+        let handle = get_line_plot_handle(&[low, high], &[0.0, 1.0], MARKER, LABELS, style);
+        let (width, _, pixels) = get_pixels(&handle);
+        let width = width as usize;
+        let is_dark = |x: usize, y: usize| pixels[y * width + x][0] < 120;
+        let axis = (width / 2..width)
+            .rev()
+            .find(|&y| (200..900).all(|x| is_dark(x, y)))
+            .expect("the axis");
+        let columns: Vec<usize> = (0..width)
+            .filter(|&x| (axis + 12..axis + 34).any(|y| is_dark(x, y)))
+            .collect();
+        let gaps: Vec<usize> = columns.windows(2).map(|pair| pair[1] - pair[0]).collect();
+        let num_label = 1 + gaps.iter().filter(|gap| **gap >= 12).count();
+        assert!(num_label >= 3, "{low} to {high} has {num_label} labels");
+        assert!(
+            columns.len() / num_label < 150,
+            "{low} to {high} has labels that touch"
+        );
+    }
+
+    // Expect a Free Column between the Title of the Vertical Axis and Its Long Labels==============
+    let handle = draw(&Array2::eye(4), &(0.0..5e-6), ColorMap::Viridis, 1000);
+    let (width, _, pixels) = get_pixels(&handle);
+    let width = width as usize;
+    let is_free = |x: usize| (0..width).all(|y| pixels[y * width + x][0] > 200);
+    let title = (0..width).find(|&x| !is_free(x)).expect("the title");
+    let end = (title..width).find(|&x| is_free(x)).expect("its end");
+    let rows: Vec<usize> = (0..width)
+        .filter(|&y| (title..end).any(|x| pixels[y * width + x][0] <= 200))
+        .collect();
+    let height = rows[rows.len() - 1] - rows[0];
+    assert!(height < 100, "the title and the labels touch");
+}
+
+#[test]
 fn heatmap_reads_a_turned_table() {
     let data = Array2::from_shape_fn((40, 30), |(i, j)| (i * 3 + j * j) as f64);
     let turned = Array2::from_shape_fn((30, 40), |(j, i)| data[[i, j]]).reversed_axes();
@@ -266,11 +350,24 @@ fn labels_keep_the_ends_and_round_values() {
     );
     assert_eq!(get_label_text(-0.0001, 2), "0.00");
     assert_eq!(get_label_text(-1.5, 1), "-1.5");
+
+    // Expect Small Values to Read Apart and Usual Ones to Stay as They Are=========================
+    for (value, range, label) in [
+        (5e-6, 0.0..5e-6, "5e-6"),
+        (2.5e-6, 0.0..5e-6, "2.5e-6"),
+        (0.0, 0.0..5e-6, "0"),
+        (-1e-12, -2e-12..0.0, "-1e-12"),
+        (1.00002, 1.0..1.0001, "1.00002"),
+        (0.25, 0.0..1.0, "0.25"),
+        (300.0, 0.0..500.0, "300"),
+    ] {
+        assert_eq!(format_axis_value(value, &range), label);
+    }
 }
 
 #[test]
 fn odd_numbers_never_stop_a_plot() {
-    let values = [f64::NAN, f64::INFINITY, 0.0, -1.0, 1e300, 1e-300];
+    let values = [f64::NAN, f64::INFINITY, 0.0, -1.0, 1e300, 1e-300, 5e-324];
     let names = [String::from("A"), String::from("B")];
     let ranges = [
         0.0..1.0,
@@ -279,6 +376,7 @@ fn odd_numbers_never_stop_a_plot() {
         f64::NAN..1.0,
         0.0..f64::INFINITY,
         0.0..1e300,
+        0.0..5e-324,
     ];
     for side in [0, 299, 300, u32::MAX] {
         let style = ChartStyle::new(&Theme::Dark, "Title", side);
@@ -307,6 +405,30 @@ fn odd_numbers_never_stop_a_plot() {
                 };
                 get_graded_heatmap_handle(&data, spec, window(), LABELS, style);
             }
+        }
+
+        // Expect Two Tables of Different Sizes to Give an Empty Picture============================
+        for sizes in [[(5, 5), (2, 2)], [(2, 2), (5, 5)], [(2, 3), (3, 2)]] {
+            let [data, values] = sizes.map(Array2::zeros);
+            let spec = GradedSpec {
+                values: &values,
+                colormap: ColorMap::Jet,
+                legend: None,
+            };
+            let window = PlotWindow {
+                x_range: 0.0..1.0,
+                y_range: 0.0..1.0,
+            };
+            let handle = get_graded_heatmap_handle(&data, spec, window, LABELS, style);
+            assert_eq!(get_pixels(&handle).0, 1, "{sizes:?}");
+        }
+        for size in [i32::MIN, -1, i32::MAX] {
+            let marker = MarkerStyle {
+                marker_type: MarkerType::Circle,
+                size,
+                line_thickness: size,
+            };
+            get_line_plot_handle(&[0.0, 1.0], &[0.0, 1.0], marker, LABELS, style);
         }
         for (x, y) in values.iter().flat_map(|x| values.map(|y| (*x, y))) {
             get_line_plot_handle(&[x, 1.0], &[y, 2.0], MARKER, LABELS, style);
@@ -351,13 +473,26 @@ fn notes_stay_in_the_bottom_left_corner() {
     let noted = get_pixels(&get_noted_handle(&plain, &["First", "Second"])).2;
     let changed: Vec<usize> = (0..noted.len()).filter(|i| noted[*i] != [255; 3]).collect();
     assert!(!changed.is_empty());
+    let short = Handle::from_rgba(600, 600, vec![255; 600]);
+    get_noted_handle(&short, &["First"]);
     assert!(changed.iter().all(|i| i % 600 < 300 && i / 600 > 400));
 }
 
 #[test]
 fn colorbar_draws_every_range() {
-    for range in [(0.0, 12.0), (3.0, 3.0), (1.0, 0.0), (f64::NAN, 1.0)] {
-        let view: Element<'_, ()> = Colorbar::new(range, ColorMap::Viridis, "Height", 2.0).view();
+    for range in [
+        (0.0, 12.0),
+        (3.0, 3.0),
+        (1.0, 0.0),
+        (f64::NAN, 1.0),
+        (1e12, 1e12),
+        (-1e300, -1e300),
+        (0.0, 1e-300),
+        (-5e-324, 5e-324),
+        (-1e308, 1e308),
+    ] {
+        let view: Element<'_, ()> =
+            Colorbar::new(range, 0.0, ColorMap::Viridis, "Height", 2.0).view();
         let mut window = Simulator::with_size(Settings::default(), Size::new(300.0, 500.0), view);
         window.snapshot(&Theme::Light).expect("the picture");
     }

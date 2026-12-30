@@ -285,6 +285,38 @@ fn dialog_keeps_the_page_behind() {
 }
 
 #[test]
+fn dialog_buttons_hold_long_labels() {
+    let get_places = |labels: [&'static str; 3]| {
+        let [accept, cancel, other] = labels.map(|label| Answer {
+            label,
+            on_press: Some(Message::Pressed),
+        });
+        let answers = Answers {
+            accept,
+            cancel: Some(cancel),
+            other: Some(other),
+        };
+        let dialog = get_message_dialog("Title", String::from("Detail"), answers);
+        let mut window = open(Size::new(1200.0, 500.0), dialog);
+        labels.map(|label| window.find(label).expect(label).bounds())
+    };
+
+    // Expect One Line on Every Button Side by Side=================================================
+    let short = get_places(["Save", "Cancel", "Leave"]);
+    let long = get_places([
+        "Save and Close the Window",
+        "Go Back to the Page",
+        "Leave without Saving Anything",
+    ]);
+    assert!(long.iter().all(|place| place.height == short[0].height));
+    assert!(long[2].x + long[2].width < long[1].x && long[1].x + long[1].width < long[0].x);
+
+    // Expect the Usual Width for Short Labels======================================================
+    let step = short[0].center_x() - short[1].center_x();
+    assert!((step - 124.0).abs() < 1.0, "{step}");
+}
+
+#[test]
 fn progress_keeps_its_size() {
     let stage = |state, label, detail: &str| Stage {
         state,
@@ -563,6 +595,7 @@ fn boxes_keep_digits_and_refuse_wrong_texts() {
         validate_integer_input("x", 8_u32, 3, 24),
         (8, String::from("8"))
     );
+    assert_eq!(validate_integer_input("5", 3_u32, 10, 1).0, 1);
 }
 
 #[test]

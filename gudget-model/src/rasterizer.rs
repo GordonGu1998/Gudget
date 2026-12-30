@@ -70,12 +70,12 @@ struct ScreenTriangle {
 
 // Declare a Line in Clip Coordinates===============================================================
 #[derive(Debug, Clone, Copy)]
-pub struct ClipLine {
-    pub start: [f32; 4],
-    pub end: [f32; 4],
+pub(crate) struct ClipLine {
+    pub(crate) start: [f32; 4],
+    pub(crate) end: [f32; 4],
 
     // Define the Color of a Highlighted Line or None for a Line in the Color of the Lines==========
-    pub color: Option<[u8; 3]>,
+    pub(crate) color: Option<[u8; 3]>,
 }
 
 // Declare a Line in Pixels with Its Half Width and the Rows and Columns It Touches=================
@@ -132,7 +132,7 @@ fn get_silhouette_lines(mesh: &Mesh3D, eye: [f32; 3]) -> Vec<[u32; 2]> {
 //   Description: Collect the lines drawn on the model in clip coordinates.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
-pub fn get_clip_lines(
+pub(crate) fn get_clip_lines(
     mesh: &Mesh3D,
     matrix: &Mat4,
     eye: [f32; 3],

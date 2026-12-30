@@ -19,22 +19,24 @@ use rayon::prelude::*;
 use plotters::chart::{ChartBuilder, ChartContext};
 use plotters::coord::CoordTranslate;
 use plotters::coord::Shift;
+use plotters::coord::ranged1d::{BoldPoints, Ranged};
+use plotters::coord::types::RangedCoordf64;
 use plotters::drawing::{DrawingArea, DrawingAreaErrorKind};
 use plotters::prelude::{Circle, Cross, DrawingBackend, FontStyle, RGBColor, TriangleMarker};
 use plotters::style::text_anchor::{HPos, Pos, VPos};
-use plotters::style::{Color, FontDesc, FontFamily};
+use plotters::style::{Color, FontDesc, FontFamily, IntoTextStyle};
 
 // Import the Scale between the Sizes of Plotters and Iced Fonts====================================
 use crate::backend::SIZE_SCALE;
+
+// Import the Text of a Label from the Label Module=================================================
+use crate::label::format_axis_value;
 
 // Import the Options from the Colormap Module======================================================
 use crate::colormap::ColorMap;
 
 // Import the Options from the Marker Type Module===================================================
 use crate::marker::MarkerType;
-
-// Import the Text of a Label from the Label Module=================================================
-use crate::label::get_label_text;
 
 //==================================================================================================
 // State
@@ -47,6 +49,9 @@ pub struct ChartStyle<'a> {
     pub title: &'a str,
     pub width: u32,
     pub height: u32,
+
+    // Define the Largest Difference That Is Only Noise of the Program in the Unit Shown============
+    pub noise: f64,
 }
 
 // Declare the Labels of the Two Axes of a Chart====================================================
@@ -118,8 +123,8 @@ pub const CHART_TITLE_SIZE: f64 = 40.0;
 pub const X_LABEL_AREA_SIZE: u32 = 80;
 
 // Define the Characters of a Usual Label and the Width in Pixels of Each One beyond Them===========
-pub const USUAL_LABEL_LENGTH: usize = 5;
-pub const LABEL_DIGIT_WIDTH: u32 = 14;
+const USUAL_LABEL_LENGTH: usize = 5;
+const LABEL_DIGIT_WIDTH: u32 = 14;
 
 // Define the Pixel Sizes of the Colorbar Margins Bar Width Caption Height and the Caption Gap======
 pub const COLORBAR_MARGIN_LEFT: u32 = 15;
@@ -129,13 +134,17 @@ pub const COLORBAR_CAPTION_SIZE: u32 = 35;
 pub const COLORBAR_CAPTION_GAP: u32 = 15;
 
 // Define the Smallest and the Largest Side of a Plot in Pixels=====================================
-pub const SIDE_RANGE: (u32, u32) = (300, 16384);
+const SIDE_RANGE: (u32, u32) = (300, 16384);
 
 // Define the Narrowest Range of an Axis as a Share of Its Largest Value============================
 const MIN_SPAN_SHARE: f64 = 1.0e-9;
 
-// Define the Most Decimals an Axis Label Takes=====================================================
-pub const MAX_AXIS_DECIMALS: usize = 6;
+// Define the Most Labels of an Axis and the Smallest Gap between Two in Pixels=====================
+const MAX_LABEL_COUNT: usize = 11;
+const LABEL_GAP: u32 = 3;
+
+// Define the Largest Marker and the Thickest Line in Pixels========================================
+pub(crate) const MAX_MARK_SIZE: i32 = 1000;
 
 //==================================================================================================
 // Errors
@@ -175,6 +184,7 @@ impl<'a> ChartStyle<'a> {
             title,
             width: side,
             height: side,
+            noise: 0.0,
         }
     }
 }
@@ -213,7 +223,7 @@ pub fn get_rgba_handle(rgb_buffer: &[u8], (width, height): (u32, u32)) -> Handle
 //==================================================================================================
 // Function Name: draw_marker_series
 //   Description: Draw one marker of the chosen type at every given point of a chart.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn draw_marker_series<DB, CT>(
     chart: &mut ChartContext<'_, DB, CT>,
@@ -226,6 +236,9 @@ where
     DB: DrawingBackend,
     CT: CoordTranslate<From = (f64, f64)>,
 {
+    // Keep the Size within What a Plot Can Hold====================================================
+    let marker_size = marker_size.clamp(0, MAX_MARK_SIZE);
+
     // Match outside the Draw Series Call to Bypass the Plotters Type Requirements==================
     match marker_type {
         MarkerType::Circle => chart.draw_series(
@@ -264,21 +277,6 @@ pub fn crop_to_square<DB: DrawingBackend>(area: DrawingArea<DB, Shift>) -> Drawi
         (extra_width / 2) as i32,
         (extra_width / 2) as i32,
     )
-}
-
-//==================================================================================================
-// Function Name: format_axis_value
-//   Description: Format an axis label with only the decimals its value needs.
-//     Edit Date: Dec 26th, 2026.
-//==================================================================================================
-pub fn format_axis_value(value: &f64) -> String {
-    let decimals = (0..MAX_AXIS_DECIMALS)
-        .find(|&decimals| {
-            let scaled = value * 10.0_f64.powi(decimals as i32);
-            (scaled - scaled.round()).abs() < 1e-5
-        })
-        .unwrap_or(MAX_AXIS_DECIMALS);
-    get_label_text(*value, decimals)
 }
 
 //==================================================================================================
@@ -331,6 +329,25 @@ pub fn get_y_label_area(low_label: &str, high_label: &str) -> u32 {
 }
 
 //==================================================================================================
+// Function Name: get_heatmap_label_area
+//   Description: Get the width of the vertical label area of a heatmap by its longest label.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub(crate) fn get_heatmap_label_area(range: &Range<f64>) -> u32 {
+    let longest = RangedCoordf64::from(range.clone())
+        .key_points(BoldPoints(MAX_LABEL_COUNT))
+        .into_iter()
+        .map(|value| format_axis_value(value, range))
+        .max_by_key(String::len)
+        .unwrap_or_default();
+    if longest.len() > USUAL_LABEL_LENGTH {
+        get_y_label_area(&longest, &longest)
+    } else {
+        X_LABEL_AREA_SIZE
+    }
+}
+
+//==================================================================================================
 // Function Name: get_chart_builder
 //   Description: Get the chart builder with the margins that make the plot area square.
 //     Edit Date: Nov 20th, 2026.
@@ -353,11 +370,46 @@ pub fn get_chart_builder<'a, DB: DrawingBackend>(
 }
 
 //==================================================================================================
+// Function Name: get_x_label_count
+//   Description: Get the most labels of the horizontal axis that stand side by side.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub(crate) fn get_x_label_count<DB: DrawingBackend>(
+    area: &DrawingArea<DB, Shift>,
+    y_label_area_size: u32,
+    range: &Range<f64>,
+    get_text: impl Fn(f64) -> String,
+) -> usize {
+    let (width, _) = area.dim_in_pixel();
+    let length = width.saturating_sub(TITLE_GAP + CHART_MARGIN + y_label_area_size);
+    let span = (range.end - range.start).abs();
+    let font = get_plot_font(TICK_LABEL_SIZE, FontStyle::Normal).into_text_style(area);
+    let axis = RangedCoordf64::from(range.clone());
+    (2..=MAX_LABEL_COUNT)
+        .rev()
+        .find(|&count| {
+            let ticks = axis.key_points(BoldPoints(count));
+            let &[first, second, ..] = &ticks[..] else {
+                return true;
+            };
+            let widest = ticks
+                .iter()
+                .filter_map(|&tick| area.estimate_text_size(&get_text(tick), &font).ok())
+                .map(|(width, _)| width)
+                .max()
+                .unwrap_or(0);
+            let step = (second - first).abs() / span * f64::from(length);
+            f64::from(widest + LABEL_GAP) <= step
+        })
+        .unwrap_or(2)
+}
+
+//==================================================================================================
 // Function Name: get_rgb_color
 //   Description: Turn a color of the theme into a color of the plots.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
-pub fn get_rgb_color(color: ThemeColor) -> RGBColor {
+fn get_rgb_color(color: ThemeColor) -> RGBColor {
     let [red, green, blue] = [color.r, color.g, color.b].map(|part| (part * 255.0).round() as u8);
     RGBColor(red, green, blue)
 }

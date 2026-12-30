@@ -11,7 +11,7 @@ use rayon::prelude::*;
 use ndarray::Array2;
 
 // Import the Test of a Flat Field from the Label Module============================================
-use crate::label::is_flat_range;
+use crate::label::ColorScale;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
 use crate::chart::{
@@ -72,30 +72,24 @@ fn try_get_heatmap_handle(
         (raw_min.min(value), raw_max.max(value))
     });
 
-    // Scale the Data Values by Their Factor========================================================
-    let mut min_val = raw_min / z_factor;
-    let mut max_val = raw_max / z_factor;
-    let mut is_flat = false;
+    // Take the Range in the Unit Shown or from Zero to One without Any Value=======================
+    let (first, last) = if raw_min > raw_max {
+        (0.0, 1.0)
+    } else {
+        (raw_min / z_factor, raw_max / z_factor)
+    };
 
-    // Provide a Safety Fallback for Empty Arrays or Flat Fields====================================
-    if min_val > max_val {
-        min_val = 0.0;
-        max_val = 1.0;
-    } else if is_flat_range(min_val, max_val) {
-        is_flat = true;
-        max_val = min_val + 1e-6;
-    }
-
-    // Refuse a Range Too Large for a Number========================================================
+    // Get the Scale of the Colors Whose Ends Swap for a Negative Factor============================
+    let scale = ColorScale::new(first.min(last), first.max(last), style.noise);
+    let (min_val, max_val) = (scale.low, scale.high);
     check_range(&(min_val..max_val))?;
 
     // Calculate the Range of the Data Values=======================================================
     let val_range = max_val - min_val;
 
     // Label the Colorbar Ends and the Round Values between Them or a Flat Field Once===============
-    let colorbar = colorbar.map(|caption| {
-        ColorbarSpec::new((min_val, max_val), is_flat, caption, (colormap, font_color))
-    });
+    let colorbar =
+        colorbar.map(|caption| ColorbarSpec::new(scale, caption, (colormap, font_color)));
 
     // Color Every Cell in Parallel with a Zero Fourth Byte for a Cell without a Value==============
     let colors: Vec<[u8; 4]> = data_slice

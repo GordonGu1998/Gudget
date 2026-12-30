@@ -24,6 +24,12 @@ use crate::chart::{
 };
 
 //==================================================================================================
+// Constants
+//==================================================================================================
+// Define the Value below Which a Tick Is Written with a Power of Ten===============================
+const SMALL_TICK: f64 = 0.999e-3;
+
+//==================================================================================================
 // State
 //==================================================================================================
 // Declare a Point of the Chart with Its Name Color and Radius in Pixels============================
@@ -91,9 +97,12 @@ fn get_log_ticks(range: &Range<f64>) -> Vec<f64> {
 //==================================================================================================
 // Function Name: get_tick_text
 //   Description: Write the value of an axis mark without trailing zeros.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn get_tick_text(value: f64) -> String {
+    if value < SMALL_TICK {
+        return format!("{value:.0e}");
+    }
     let text = format!("{value:.3}");
     text.trim_end_matches('0').trim_end_matches('.').to_string()
 }
@@ -211,6 +220,7 @@ fn try_get_scatter_plot_handle(
         title,
         width: img_width,
         height: img_height,
+        ..
     } = style;
 
     // Find the Ranges of the Two Axes around the Points That Can Be Drawn==========================

@@ -15,8 +15,8 @@ use plotters::style::Color;
 // Import the Options from the Colormap Module======================================================
 use crate::colormap::ColorMap;
 
-// Import Functions from the Algorithms Heatmap Module==============================================
-use crate::label::{get_colorbar_decimals, get_colorbar_ticks, get_label_text};
+// Import the Scale of the Colors from the Label Module=============================================
+use crate::label::ColorScale;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
 use crate::chart::{
@@ -41,11 +41,8 @@ pub(crate) struct ColorbarRange {
 
 // Declare the Range the Ticks and the Caption of the Colorbar beside a Field=======================
 pub(crate) struct ColorbarSpec<'a> {
-    // Define the Smallest and the Largest Value and the Labeled Values with Their Decimals=========
-    min_val: f64,
-    max_val: f64,
-    ticks: Vec<f64>,
-    decimals: usize,
+    // Define the Range of the Values with the Labeled Ones=========================================
+    scale: ColorScale,
 
     // Define the Caption along the Bar the Color Map and the Color of the Texts====================
     caption: &'a str,
@@ -91,26 +88,12 @@ impl Ranged for ColorbarRange {
 impl<'a> ColorbarSpec<'a> {
     //==============================================================================================
     // Function Name: new
-    //   Description: Label the ends and the round values of the range or a flat field once.
-    //     Edit Date: Dec 26th, 2026.
+    //   Description: Describe the colorbar of a scale with its caption and its colors.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
-    pub(crate) fn new(
-        range: (f64, f64),
-        is_flat: bool,
-        caption: &'a str,
-        look: (ColorMap, RGBColor),
-    ) -> Self {
-        let (min_val, max_val) = range;
-        let ticks = if is_flat {
-            vec![min_val]
-        } else {
-            get_colorbar_ticks(min_val, max_val)
-        };
+    pub(crate) fn new(scale: ColorScale, caption: &'a str, look: (ColorMap, RGBColor)) -> Self {
         Self {
-            min_val,
-            max_val,
-            ticks,
-            decimals: get_colorbar_decimals(min_val, max_val, is_flat),
+            scale,
             caption,
             colormap: look.0,
             font_color: look.1,
@@ -119,11 +102,11 @@ impl<'a> ColorbarSpec<'a> {
 
     //==============================================================================================
     // Function Name: get_label
-    //   Description: Write the label of a value with the decimals of the colorbar.
-    //     Edit Date: Dec 26th, 2026.
+    //   Description: Write the label of a value between two spaces.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn get_label(&self, value: f64) -> String {
-        format!(" {} ", get_label_text(value, self.decimals))
+        format!(" {} ", self.scale.get_text(value))
     }
 }
 
@@ -131,11 +114,12 @@ impl SidePanel for ColorbarSpec<'_> {
     //==============================================================================================
     // Function Name: get_label_width
     //   Description: Get the width of the label area from the widest tick label and the caption.
-    //     Edit Date: Nov 24th, 2026.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn get_label_width<DB: DrawingBackend>(&self, root: &DrawingArea<DB, Shift>) -> u32 {
         let label_font = get_plot_font(TICK_LABEL_SIZE, FontStyle::Normal).color(&self.font_color);
         let widest_label = self
+            .scale
             .ticks
             .iter()
             .map(|&tick| {
@@ -159,7 +143,7 @@ impl SidePanel for ColorbarSpec<'_> {
         label_width: u32,
     ) -> PlotResult<()> {
         let font_color = self.font_color;
-        let (min_val, max_val) = (self.min_val, self.max_val);
+        let (min_val, max_val) = (self.scale.low, self.scale.high);
         let val_range = max_val - min_val;
 
         // Build the Colorbar Chart Area============================================================
@@ -174,7 +158,7 @@ impl SidePanel for ColorbarSpec<'_> {
                 0.0f64..1.0f64,
                 ColorbarRange {
                     axis: (min_val..max_val).into(),
-                    ticks: self.ticks.clone(),
+                    ticks: self.scale.ticks.clone(),
                 },
             )?;
 

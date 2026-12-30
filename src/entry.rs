@@ -1,7 +1,7 @@
 //==================================================================================================
 // Function Name: validate_integer_input
 //   Description: Parse and clamp an integer text input and revert to the previous value if invalid.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn validate_integer_input<T>(text: &str, previous_value: T, min: T, max: T) -> (T, String)
 where
@@ -9,7 +9,7 @@ where
 {
     match text.trim().parse::<T>() {
         Ok(parsed) => {
-            let value = parsed.clamp(min, max);
+            let value = parsed.max(min).min(max);
             (value, value.to_string())
         }
         Err(_) => (previous_value, previous_value.to_string()),

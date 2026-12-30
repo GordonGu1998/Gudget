@@ -19,8 +19,8 @@ use gudget::fonts;
 // Import the Ratio of the Plot Sizes to the Em of the Typeface=====================================
 use crate::backend::EM_RATIO;
 
-// Import the Ticks and the Decimals of the Colorbar of the Heatmaps================================
-use crate::label::{get_colorbar_decimals, get_colorbar_ticks, get_label_text, is_flat_range};
+// Import the Scale of the Colors of the Heatmaps===================================================
+use crate::label::ColorScale;
 
 // Import the Color Map from the Types==============================================================
 use crate::colormap::ColorMap;
@@ -44,21 +44,16 @@ const BLOCK_WIDTH: f32 = 216.0;
 // Define the Steps of the Gradient as in the Heatmaps==============================================
 const GRADIENT_STEPS: usize = 200;
 
-// Define the Range a Flat Field Is Given So the Colorbar Has a Length==============================
-const FLAT_RANGE: f64 = 1.0e-6;
-
 //==================================================================================================
 // State
 //==================================================================================================
 // Declare the Colorbar Drawn over a 3D View with the Range of the Colors and the Color Map=========
 pub struct Colorbar {
-    // Define the Smallest and the Largest Value of the Field in the Unit Shown=====================
-    range: (f64, f64),
+    // Define the Range of the Field in the Unit Shown with the Labeled Values======================
+    values: ColorScale,
 
-    // Define the Color Map and the Labeled Values with the Decimals of the Labels==================
+    // Define the Color Map=========================================================================
     color_map: ColorMap,
-    ticks: Vec<f64>,
-    decimals: usize,
 
     // Define the Caption Written along the Bar with the Unit=======================================
     caption: String,
@@ -70,7 +65,7 @@ pub struct Colorbar {
 // Declare What the Colorbar Was Drawn With to Draw It Again Only When It Differs===================
 #[derive(Debug, Clone, PartialEq)]
 struct DrawKey {
-    range: (f64, f64),
+    values: ColorScale,
     color_map: ColorMap,
     caption: String,
     scale: f32,
@@ -91,26 +86,21 @@ impl Colorbar {
     //==============================================================================================
     // Function Name: new
     //   Description: Prepare the colorbar of a field with the labels of the heatmaps.
-    //     Edit Date: Dec 26th, 2026.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
-    pub fn new(range: (f64, f64), color_map: ColorMap, caption: &str, scale: f32) -> Self {
+    pub fn new(
+        range: (f64, f64),
+        noise: f64,
+        color_map: ColorMap,
+        caption: &str,
+        scale: f32,
+    ) -> Self {
         // Take the Range from Zero to One When the Values Give None================================
         let is_valid = (range.1 - range.0).is_finite() && range.0 <= range.1;
-        let (low, mut high) = if is_valid { range } else { (0.0, 1.0) };
-        let is_flat = is_flat_range(low, high);
-        if is_flat {
-            high = low + FLAT_RANGE;
-        }
-        let ticks = if is_flat {
-            vec![low]
-        } else {
-            get_colorbar_ticks(low, high)
-        };
+        let (low, high) = if is_valid { range } else { (0.0, 1.0) };
         Self {
-            range: (low, high),
+            values: ColorScale::new(low, high, noise),
             color_map,
-            decimals: get_colorbar_decimals(low, high, is_flat),
-            ticks,
             caption: caption.to_string(),
             scale: scale.max(0.5),
         }
@@ -132,10 +122,10 @@ impl Colorbar {
     //==============================================================================================
     // Function Name: draw_bar
     //   Description: Draw the gradient with its axis line ticks labels and caption as heatmaps do.
-    //     Edit Date: Dec 26th, 2026.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn draw_bar(&self, frame: &mut Frame, text_color: Color, bounds: Rectangle) {
-        let (low, high) = self.range;
+        let (low, high) = (self.values.low, self.values.high);
 
         // Turn the Pixels of a Plot into Logical Pixels and Its Font Pixels into Text Sizes========
         let unit = 1.0 / self.scale;
@@ -168,7 +158,7 @@ impl Colorbar {
         );
 
         // Draw the Tick and the Label of Every Labeled Value=======================================
-        for &tick in &self.ticks {
+        for &tick in &self.values.ticks {
             let share = ((tick - low) / (high - low)).clamp(0.0, 1.0) as f32;
             let y = bottom - share * height;
             frame.stroke(
@@ -179,7 +169,7 @@ impl Colorbar {
                 line,
             );
             frame.fill_text(Text {
-                content: get_label_text(tick, self.decimals),
+                content: self.values.get_text(tick),
                 position: Point::new(right + (TICK_LENGTH + LABEL_GAP) * unit, y),
                 color: text_color,
                 size: Pixels(LABEL_SIZE * em),
@@ -229,7 +219,7 @@ impl<Message> canvas::Program<Message> for Colorbar {
     //==============================================================================================
     // Function Name: draw
     //   Description: Draw the colorbar again only when its values its colors or its caption change.
-    //     Edit Date: Nov 23rd, 2026.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn draw(
         &self,
@@ -241,14 +231,14 @@ impl<Message> canvas::Program<Message> for Colorbar {
     ) -> Vec<Geometry> {
         let text_color = theme.palette().text;
         let is_same = drawn.key.borrow().as_ref().is_some_and(|key| {
-            (key.range, key.color_map, key.scale, key.text_color)
-                == (self.range, self.color_map, self.scale, text_color)
+            (key.color_map, key.scale, key.text_color) == (self.color_map, self.scale, text_color)
+                && key.values == self.values
                 && key.caption == self.caption
         });
         if !is_same {
             drawn.cache.clear();
             *drawn.key.borrow_mut() = Some(DrawKey {
-                range: self.range,
+                values: self.values.clone(),
                 color_map: self.color_map,
                 caption: self.caption.clone(),
                 scale: self.scale,

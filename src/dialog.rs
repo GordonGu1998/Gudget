@@ -36,9 +36,10 @@ pub const DIALOG_MIN_WIDTH: f32 = 26.0 * DIALOG_TEXT_SIZE;
 const MESSAGE_SPACING: f32 = 20.0;
 const PROGRESS_SPACING: f32 = 16.0;
 
-// Define the Width the Padding and the Gap of the Buttons==========================================
-const BUTTON_WIDTH: f32 = 7.0 * DIALOG_TEXT_SIZE;
+// Define the Smallest Width the Paddings and the Gap of the Buttons================================
+const BUTTON_MIN_WIDTH: f32 = 7.0 * DIALOG_TEXT_SIZE;
 const BUTTON_PADDING: f32 = 8.0;
+const BUTTON_SIDE_PADDING: f32 = 14.0;
 const BUTTON_GAP: f32 = 12.0;
 
 // Define the Height of a Stage and the Gap between Two Lines=======================================
@@ -180,8 +181,11 @@ pub fn get_message_dialog<'a, Message: Clone + 'a>(
     let detail = text(detail)
         .size(DIALOG_TEXT_SIZE)
         .wrapping(Wrapping::WordOrGlyph);
+
+    // Widen the Dialog When Its Buttons Need More Space============================================
+    let width = DIALOG_MIN_WIDTH.max(get_answer_width(&answers));
     let content = column![detail, get_answer_row(answers)].spacing(MESSAGE_SPACING);
-    let dialog = get_dialog(title, DIALOG_MIN_WIDTH, content);
+    let dialog = get_dialog(title, width, content);
     KeyLayer::answered(dialog, on_enter, on_escape).into()
 }
 
@@ -224,10 +228,13 @@ pub fn get_progress_dialog<'a, Message: Clone + 'a>(
     .spacing(MIN_GAP);
 
     // Return the Dialog with Its Buttons at the Bottom=============================================
+    let width = progress.answers.as_ref().map_or(progress.width, |answers| {
+        progress.width.max(get_answer_width(answers))
+    });
     let content = column![stages.spacing(LINE_SPACING), bar, status]
         .push(progress.answers.map(get_answer_row))
         .spacing(PROGRESS_SPACING);
-    get_dialog(progress.title, progress.width, content)
+    get_dialog(progress.title, width, content)
 }
 
 //==================================================================================================
@@ -289,6 +296,30 @@ fn get_dialog<'a, Message: 'a>(
 }
 
 //==================================================================================================
+// Function Name: get_button_width
+//   Description: Get the width of a button which grows with a long label.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn get_button_width(label: &str) -> f32 {
+    let width = get_text_width(label, fonts::REGULAR) + 2.0 * BUTTON_SIDE_PADDING;
+    width.ceil().max(BUTTON_MIN_WIDTH)
+}
+
+//==================================================================================================
+// Function Name: get_answer_width
+//   Description: Get the width the buttons of a dialog take side by side.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn get_answer_width<Message>(answers: &Answers<'_, Message>) -> f32 {
+    [&answers.other, &answers.cancel]
+        .into_iter()
+        .flatten()
+        .map(|answer| get_button_width(answer.label) + BUTTON_GAP)
+        .sum::<f32>()
+        + get_button_width(answers.accept.label)
+}
+
+//==================================================================================================
 // Function Name: get_answer_row
 //   Description: Generate the row of buttons with the main one on the right.
 //     Edit Date: Dec 30th, 2026.
@@ -318,7 +349,7 @@ fn get_answer_button<'a, Message: Clone + 'a>(
 ) -> Element<'a, Message> {
     button(text(answer.label).size(DIALOG_TEXT_SIZE).center())
         .padding(BUTTON_PADDING)
-        .width(BUTTON_WIDTH)
+        .width(get_button_width(answer.label))
         .style(if is_main {
             button::primary
         } else {

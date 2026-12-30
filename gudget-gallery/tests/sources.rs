@@ -43,6 +43,18 @@ fn read_sources(folder: &str) -> Vec<(PathBuf, String)> {
 }
 
 //==================================================================================================
+// Function Name: read_library
+//   Description: Read the sources of every crate a program can depend on.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn read_library() -> Vec<(PathBuf, String)> {
+    ["src", "gudget-plot/src"]
+        .into_iter()
+        .flat_map(read_sources)
+        .collect()
+}
+
+//==================================================================================================
 // Function Name: get_words
 //   Description: Split a text into words of letters digits and underscores.
 //     Edit Date: Dec 29th, 2026.
@@ -90,7 +102,12 @@ fn get_comment_fault(line: &str) -> Option<&'static str> {
 #[test]
 fn sources_follow_the_format() {
     let mut faults = Vec::new();
-    for folder in ["src", "gudget-gallery/src", "gudget-gallery/tests"] {
+    for folder in [
+        "src",
+        "gudget-plot/src",
+        "gudget-gallery/src",
+        "gudget-gallery/tests",
+    ] {
         for (path, source) in read_sources(folder) {
             let mut header = None;
             for (index, line) in source.lines().enumerate() {
@@ -123,7 +140,7 @@ fn sources_follow_the_format() {
 
 #[test]
 fn library_names_no_program() {
-    for (path, source) in read_sources("src") {
+    for (path, source) in read_library() {
         for word in get_words(&source).flat_map(|word| word.split('_')) {
             let word = word.to_lowercase();
             let is_foreign = PROGRAM_WORDS.split_whitespace().any(|other| other == word);
@@ -134,7 +151,7 @@ fn library_names_no_program() {
 
 #[test]
 fn every_public_function_is_shown_or_tested() {
-    let library = read_sources("src");
+    let library = read_library();
     let mut users = read_sources("gudget-gallery/src");
     users.extend(read_sources("gudget-gallery/tests"));
     let names = library.iter().flat_map(|(_, source)| {

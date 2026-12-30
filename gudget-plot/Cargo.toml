@@ -1,0 +1,31 @@
+[package]
+name = "gudget-plot"
+version = "0.1.0"
+edition = "2024"
+description = "Heatmaps, line plots and colorbars for programs built on Iced"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/GordonGu1998/Gudget"
+keywords = ["iced", "plot", "heatmap", "colorbar"]
+categories = ["gui", "visualization"]
+publish = false
+
+[dependencies]
+ab_glyph = "0.2.32"
+gudget = { path = ".." }
+iced = { version = "0.14.0", features = ["advanced", "canvas", "image"] }
+ndarray = "0.17.2"
+plotters = { version = "0.3.7", default-features = false, features = ["ab_glyph", "bitmap_backend"] }
+plotters-backend = "0.3.7"
+rayon = "1.12.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "deny"
+expect_used = "deny"
+panic = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+todo = "deny"
+unwrap_used = "deny"

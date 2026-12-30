@@ -1,0 +1,387 @@
+//==================================================================================================
+// Import
+//==================================================================================================
+// Import Components from the Iced Library==========================================================
+use iced::widget::image::Handle;
+use iced::{Color as ThemeColor, Theme};
+
+// Import Components from the Standard Library======================================================
+use std::error::Error;
+use std::ops::Range;
+
+// Import Components from the Ndarray Library=======================================================
+use ndarray::Array2;
+
+// Import Rayon for Parallel Iteration==============================================================
+use rayon::prelude::*;
+
+// Import Components from the Plotters Library======================================================
+use plotters::chart::{ChartBuilder, ChartContext};
+use plotters::coord::CoordTranslate;
+use plotters::coord::Shift;
+use plotters::drawing::{DrawingArea, DrawingAreaErrorKind};
+use plotters::prelude::{Circle, Cross, DrawingBackend, FontStyle, RGBColor, TriangleMarker};
+use plotters::style::text_anchor::{HPos, Pos, VPos};
+use plotters::style::{Color, FontDesc, FontFamily};
+
+// Import the Scale between the Sizes of Plotters and Iced Fonts====================================
+use crate::backend::SIZE_SCALE;
+
+// Import the Options from the Colormap Module======================================================
+use crate::colormap::ColorMap;
+
+// Import the Options from the Marker Type Module===================================================
+use crate::marker::MarkerType;
+
+// Import the Text of a Label from the Label Module=================================================
+use crate::label::get_label_text;
+
+//==================================================================================================
+// State
+//==================================================================================================
+// Declare the Colors Title and Size Every Chart Is Drawn With======================================
+#[derive(Debug, Clone, Copy)]
+pub struct ChartStyle<'a> {
+    pub background_color: RGBColor,
+    pub font_color: RGBColor,
+    pub title: &'a str,
+    pub width: u32,
+    pub height: u32,
+}
+
+// Declare the Labels of the Two Axes of a Chart====================================================
+#[derive(Debug, Clone, Copy)]
+pub struct AxisLabels<'a> {
+    pub x_label: &'a str,
+    pub y_label: &'a str,
+}
+
+// Declare the Shape the Size and the Line Thickness of the Markers of a Chart======================
+#[derive(Debug, Clone, Copy)]
+pub struct MarkerStyle {
+    pub marker_type: MarkerType,
+    pub size: i32,
+    pub line_thickness: i32,
+}
+
+// Declare the Plotted Ranges of the Two Axes=======================================================
+#[derive(Debug, Clone)]
+pub struct PlotWindow {
+    pub x_range: Range<f64>,
+    pub y_range: Range<f64>,
+}
+
+// Declare the Scale the Color Map and the Value Kept in the Range of a Heatmap=====================
+#[derive(Debug, Clone, Copy)]
+pub struct HeatmapSpec {
+    pub z_factor: f64,
+    pub colormap: ColorMap,
+    pub include: Option<f64>,
+}
+
+// Declare the Names the Colormap and the Highlight of the Categories of a Discrete Field===========
+#[derive(Debug, Clone, Copy)]
+pub struct CategorySpec<'a> {
+    pub names: &'a [String],
+    pub colormap: ColorMap,
+    pub highlight: Option<usize>,
+    pub caption: &'a str,
+}
+
+// Declare the Values from Zero to One That Grade the Color of One Category=========================
+#[derive(Debug, Clone, Copy)]
+pub struct GradedSpec<'a> {
+    pub values: &'a Array2<f64>,
+    pub colormap: ColorMap,
+    pub caption: &'a str,
+}
+
+//==================================================================================================
+// Constants
+//==================================================================================================
+// Define the Margin Shared by Every Chart Title Bottom and Side Layout in This File================
+pub const CHART_MARGIN: u32 = 45;
+
+// Define the Gap between the Title Text and the Chart below It Shared by Every Chart===============
+pub const TITLE_GAP: u32 = 45;
+
+// Define the Axis Title Size in Pixels Shared by Every Chart=======================================
+pub const AXIS_TITLE_SIZE: f64 = 35.0;
+
+// Define the Tick Label Size in Pixels Shared by Every Chart=======================================
+pub const TICK_LABEL_SIZE: f64 = 25.0;
+
+// Define the Chart Title Size in Pixels Where the Plot Em Is This over the Ratio===================
+pub const CHART_TITLE_SIZE: f64 = 40.0;
+
+// Define the Axis Label Band Size Shared by Every Chart in This File===============================
+pub const X_LABEL_AREA_SIZE: u32 = 80;
+
+// Define the Characters of a Usual Label and the Width in Pixels of Each One beyond Them===========
+pub const USUAL_LABEL_LENGTH: usize = 5;
+pub const LABEL_DIGIT_WIDTH: u32 = 14;
+
+// Define the Pixel Sizes of the Colorbar Margins Bar Width Caption Height and the Caption Gap======
+pub const COLORBAR_MARGIN_LEFT: u32 = 15;
+pub const COLORBAR_MARGIN_RIGHT: u32 = 20;
+pub const COLORBAR_BAR_WIDTH: u32 = 40;
+pub const COLORBAR_CAPTION_SIZE: u32 = 35;
+pub const COLORBAR_CAPTION_GAP: u32 = 15;
+
+// Define the Smallest and the Largest Side of a Plot in Pixels=====================================
+pub const SIDE_RANGE: (u32, u32) = (300, 16384);
+
+// Define the Narrowest Range of an Axis as a Share of Its Largest Value============================
+const MIN_SPAN_SHARE: f64 = 1.0e-9;
+
+// Define the Most Decimals an Axis Label Takes=====================================================
+pub const MAX_AXIS_DECIMALS: usize = 6;
+
+//==================================================================================================
+// Errors
+//==================================================================================================
+// Declare the Error of a Plot That Could Not Be Drawn==============================================
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlotError;
+
+// Declare the Result of Drawing a Part of a Plot===================================================
+pub type PlotResult<T> = Result<T, PlotError>;
+
+// Define the Conversion from the Error of the Drawing Backend======================================
+impl<E: Error + Send + Sync> From<DrawingAreaErrorKind<E>> for PlotError {
+    //==============================================================================================
+    // Function Name: from
+    //   Description: Drop the detail of the backend error as a plot either succeeds or fails.
+    //     Edit Date: Oct 22nd, 2026.
+    //==============================================================================================
+    fn from(_: DrawingAreaErrorKind<E>) -> Self {
+        Self
+    }
+}
+
+//==================================================================================================
+// Implementation
+//==================================================================================================
+impl<'a> ChartStyle<'a> {
+    //==============================================================================================
+    // Function Name: new
+    //   Description: Get the style of a square chart in the colors of the cards of a theme.
+    //     Edit Date: Dec 30th, 2026.
+    //==============================================================================================
+    pub fn new(theme: &Theme, title: &'a str, side: u32) -> Self {
+        Self {
+            background_color: get_rgb_color(theme.extended_palette().background.weakest.color),
+            font_color: get_rgb_color(theme.palette().text),
+            title,
+            width: side,
+            height: side,
+        }
+    }
+}
+
+//==================================================================================================
+// Function Name: get_plot_font
+//   Description: Build the font of a text of a plot in the typeface of the application.
+//     Edit Date: Oct 11th, 2026.
+//==================================================================================================
+pub fn get_plot_font(size: f64, style: FontStyle) -> FontDesc<'static> {
+    FontDesc::new(FontFamily::SansSerif, size * SIZE_SCALE, style)
+}
+
+//==================================================================================================
+// Function Name: empty_handle
+//   Description: Build a trivial fully transparent placeholder image handle with no render cost.
+//     Edit Date: Oct 11th, 2026.
+//==================================================================================================
+pub fn empty_handle() -> Handle {
+    Handle::from_rgba(1, 1, vec![0, 0, 0, 0])
+}
+
+//==================================================================================================
+// Function Name: get_rgba_handle
+//   Description: Turn an RGB buffer into an image handle with every pixel opaque.
+//     Edit Date: Nov 23rd, 2026.
+//==================================================================================================
+pub fn get_rgba_handle(rgb_buffer: &[u8], (width, height): (u32, u32)) -> Handle {
+    let rgba_buffer: Vec<u8> = rgb_buffer
+        .par_chunks_exact(3)
+        .flat_map_iter(|rgb| [rgb[0], rgb[1], rgb[2], 255])
+        .collect();
+    Handle::from_rgba(width, height, rgba_buffer)
+}
+
+//==================================================================================================
+// Function Name: draw_marker_series
+//   Description: Draw one marker of the chosen type at every given point of a chart.
+//     Edit Date: Oct 11th, 2026.
+//==================================================================================================
+pub fn draw_marker_series<DB, CT>(
+    chart: &mut ChartContext<'_, DB, CT>,
+    points: impl IntoIterator<Item = (f64, f64)>,
+    marker_type: MarkerType,
+    marker_size: i32,
+    color: RGBColor,
+) -> PlotResult<()>
+where
+    DB: DrawingBackend,
+    CT: CoordTranslate<From = (f64, f64)>,
+{
+    // Match outside the Draw Series Call to Bypass the Plotters Type Requirements==================
+    match marker_type {
+        MarkerType::Circle => chart.draw_series(
+            points
+                .into_iter()
+                .map(|point| Circle::new(point, marker_size, color.filled())),
+        )?,
+        MarkerType::Cross => chart.draw_series(
+            points
+                .into_iter()
+                .map(|point| Cross::new(point, marker_size, color.stroke_width(2))),
+        )?,
+        MarkerType::Triangle => chart.draw_series(
+            points
+                .into_iter()
+                .map(|point| TriangleMarker::new(point, marker_size, color.filled())),
+        )?,
+    };
+    Ok(())
+}
+
+//==================================================================================================
+// Function Name: crop_to_square
+//   Description: Crop a drawing area to its largest centered square.
+//     Edit Date: Oct 11th, 2026.
+//==================================================================================================
+pub fn crop_to_square<DB: DrawingBackend>(area: DrawingArea<DB, Shift>) -> DrawingArea<DB, Shift> {
+    let (area_width, area_height) = area.dim_in_pixel();
+    let square_side = area_width.min(area_height);
+    let extra_width = area_width - square_side;
+    let extra_height = area_height - square_side;
+
+    area.margin(
+        (extra_height / 2) as i32,
+        (extra_height / 2) as i32,
+        (extra_width / 2) as i32,
+        (extra_width / 2) as i32,
+    )
+}
+
+//==================================================================================================
+// Function Name: format_axis_value
+//   Description: Format an axis label with only the decimals its value needs.
+//     Edit Date: Dec 26th, 2026.
+//==================================================================================================
+pub fn format_axis_value(value: &f64) -> String {
+    let decimals = (0..MAX_AXIS_DECIMALS)
+        .find(|&decimals| {
+            let scaled = value * 10.0_f64.powi(decimals as i32);
+            (scaled - scaled.round()).abs() < 1e-5
+        })
+        .unwrap_or(MAX_AXIS_DECIMALS);
+    get_label_text(*value, decimals)
+}
+
+//==================================================================================================
+// Function Name: split_off_title
+//   Description: Draw the title of a chart at the top and give the area below it.
+//     Edit Date: Nov 20th, 2026.
+//==================================================================================================
+pub fn split_off_title<DB: DrawingBackend>(
+    root: &DrawingArea<DB, Shift>,
+    title: &str,
+    font_color: RGBColor,
+    anchor: VPos,
+) -> PlotResult<DrawingArea<DB, Shift>> {
+    // Define the Title Font and Style==============================================================
+    let font = get_plot_font(CHART_TITLE_SIZE, FontStyle::Bold)
+        .color(&font_color)
+        .pos(Pos::new(HPos::Center, anchor));
+
+    // Estimate the Text Size and Split the Root Area to Allocate Space for the Title===============
+    let text_size = root.estimate_text_size(title, &font).unwrap_or((300, 48));
+    let (width, _) = root.dim_in_pixel();
+    let (title_area, bottom_area) = root.split_vertically(CHART_MARGIN + text_size.1);
+
+    // Draw the Title Centered So Its Top Edge Lands at the Margin Matching the Bottom Gap==========
+    title_area.draw_text(
+        title,
+        &font,
+        (
+            width as i32 / 2,
+            CHART_MARGIN as i32 + text_size.1 as i32 / 2,
+        ),
+    )?;
+    Ok(bottom_area)
+}
+
+//==================================================================================================
+// Function Name: get_y_label_area
+//   Description: Get the width of the vertical label area which grows when an end label is long.
+//     Edit Date: Dec 29th, 2026.
+//==================================================================================================
+pub fn get_y_label_area(low_label: &str, high_label: &str) -> u32 {
+    let label_length = low_label.len().max(high_label.len());
+    let extra_length = label_length.saturating_sub(USUAL_LABEL_LENGTH) as u32;
+    X_LABEL_AREA_SIZE + 20 + extra_length * LABEL_DIGIT_WIDTH
+}
+
+//==================================================================================================
+// Function Name: get_chart_builder
+//   Description: Get the chart builder with the margins that make the plot area square.
+//     Edit Date: Nov 20th, 2026.
+//==================================================================================================
+pub fn get_chart_builder<'a, DB: DrawingBackend>(
+    area: &'a DrawingArea<DB, Shift>,
+    y_label_area_size: u32,
+) -> ChartBuilder<'a, 'a, DB> {
+    // Derive the Side Margins So Both Directions Lose the Same Length==============================
+    let side_margin = (TITLE_GAP + CHART_MARGIN) / 2;
+    let mut builder = ChartBuilder::on(area);
+    builder
+        .margin_top(TITLE_GAP)
+        .margin_bottom(CHART_MARGIN)
+        .margin_left(side_margin)
+        .margin_right(side_margin)
+        .x_label_area_size(X_LABEL_AREA_SIZE)
+        .y_label_area_size(y_label_area_size);
+    builder
+}
+
+//==================================================================================================
+// Function Name: get_rgb_color
+//   Description: Turn a color of the theme into a color of the plots.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_rgb_color(color: ThemeColor) -> RGBColor {
+    let [red, green, blue] = [color.r, color.g, color.b].map(|part| (part * 255.0).round() as u8);
+    RGBColor(red, green, blue)
+}
+
+//==================================================================================================
+// Function Name: get_rgb_buffer
+//   Description: Get the buffer of a plot or an error for a side that cannot hold one.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_rgb_buffer((width, height): (u32, u32)) -> PlotResult<Vec<u8>> {
+    let is_fit = |side: u32| (SIDE_RANGE.0..=SIDE_RANGE.1).contains(&side);
+    if is_fit(width) && is_fit(height) {
+        Ok(vec![0; width as usize * height as usize * 3])
+    } else {
+        Err(PlotError)
+    }
+}
+
+//==================================================================================================
+// Function Name: check_range
+//   Description: Return an error for a range whose ends are not finite or fall together.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn check_range(range: &Range<f64>) -> PlotResult<()> {
+    let span = (range.end - range.start).abs();
+    let largest = range.start.abs().max(range.end.abs());
+    if span.is_finite() && span > MIN_SPAN_SHARE * largest {
+        Ok(())
+    } else {
+        Err(PlotError)
+    }
+}

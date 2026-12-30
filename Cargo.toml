@@ -11,8 +11,8 @@ categories = ["gui"]
 publish = false
 
 [workspace]
-members = ["gudget-gallery"]
-default-members = [".", "gudget-gallery"]
+members = ["gudget-gallery", "gudget-plot"]
+default-members = [".", "gudget-gallery", "gudget-plot"]
 
 [dependencies]
 iced = { version = "0.14.0", features = ["advanced"] }

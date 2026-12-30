@@ -1,6 +1,12 @@
 //! The example of Gudget: a made-up bearing program that shows every widget and computes nothing.
 
 //==================================================================================================
+// Declaration
+//==================================================================================================
+// Declare the Plots of the Example=================================================================
+pub mod plots;
+
+//==================================================================================================
 // Import
 //==================================================================================================
 // Import the Display Trait=========================================================================
@@ -10,6 +16,7 @@ use std::fmt::{self, Display};
 use std::time::Duration;
 
 // Import Components from the Iced Library==========================================================
+use iced::widget::image::Handle;
 use iced::widget::{Row, column, container, row, rule, stack, text};
 use iced::{Alignment, Element, Length, Subscription, keyboard};
 
@@ -64,6 +71,14 @@ use gudget::pill::{
 };
 use gudget::table::{TableColumn, TableRow, get_numbered_table};
 use gudget::tile::get_tile_selector;
+
+// Import the Color Maps and the Image of a Plot====================================================
+use gudget_plot::allocated_image::AllocatedImage;
+use gudget_plot::chart::empty_handle;
+use gudget_plot::colormap::ColorMap;
+
+// Import the Plots of the Example==================================================================
+use crate::plots::{PlotKind, get_plot_handle};
 
 //==================================================================================================
 // Constants
@@ -206,6 +221,11 @@ pub struct Gallery {
 
     // Define Whether the Operation in Work Is Paused===============================================
     pub work: Option<bool>,
+
+    // Define the Plot of the Outputs with Its Color Map and the Image Drawn When They Change=======
+    pub plot: PlotKind,
+    pub color_map: ColorMap,
+    pub image: Option<Handle>,
 }
 
 impl Default for Gallery {
@@ -239,6 +259,9 @@ impl Default for Gallery {
             is_second: false,
             is_asking: false,
             work: None,
+            plot: PlotKind::Heatmap,
+            color_map: ColorMap::Viridis,
+            image: None,
         }
     }
 }
@@ -290,6 +313,10 @@ pub enum Message {
     WorkPaused(bool),
     WorkCancelled,
 
+    // Define the Messages of the Plots=============================================================
+    PlotSelected(PlotKind),
+    ColorMapSelected(ColorMap),
+
     // Define the Message of a Button That Only Shows Its Look======================================
     Pressed,
 }
@@ -302,6 +329,9 @@ impl Gallery {
     // Update Logic
     //==============================================================================================
     pub fn update(&mut self, message: Message) {
+        // Remember What the Plot on the Screen Was Drawn With======================================
+        let key = (self.plot, self.color_map, self.theme());
+        let is_same_plot = |now: &Self| key == (now.plot, now.color_map, now.theme());
         match message {
             Message::ThemeSelected(theme) => self.theme = theme,
             Message::SystemModeChanged(mode) => self.system_mode = mode,
@@ -360,7 +390,17 @@ impl Gallery {
             Message::WorkStarted => (self.is_asking, self.work) = (false, Some(false)),
             Message::WorkPaused(is_paused) => self.work = Some(is_paused),
             Message::WorkCancelled => self.work = None,
+            Message::PlotSelected(plot) => self.plot = plot,
+            Message::ColorMapSelected(color_map) => self.color_map = color_map,
             Message::Pressed => {}
+        }
+
+        // Draw the Plot Again Only When It Changes and Only While It Is Shown======================
+        if !is_same_plot(self) {
+            self.image = None;
+        }
+        if self.part == Part::Outputs && self.image.is_none() {
+            self.image = Some(get_plot_handle(self.plot, self.color_map, &self.theme()));
         }
     }
 
@@ -410,9 +450,17 @@ impl Gallery {
                 self.domain,
                 Message::DomainSelected,
             ),
-            Part::Outputs => {
-                get_top_bar(&[((), Icon::ChartLine, "Plot")], (), |()| Message::Pressed)
-            }
+            Part::Outputs => get_top_bar(
+                &[
+                    (PlotKind::Heatmap, Icon::Grid3x3, "Heatmap"),
+                    (PlotKind::Categories, Icon::Layers, "Categories"),
+                    (PlotKind::Graded, Icon::Blend, "Graded"),
+                    (PlotKind::Line, Icon::ChartLine, "Line"),
+                    (PlotKind::Scatter, Icon::ChartScatter, "Scatter"),
+                ],
+                self.plot,
+                Message::PlotSelected,
+            ),
         };
 
         // Define the Sidebar of the Bearing========================================================
@@ -888,11 +936,31 @@ impl Gallery {
 
     //==============================================================================================
     // Function Name: get_outputs_page
-    //   Description: Show a plot alone in the middle of the page.
-    //     Edit Date: Dec 29th, 2026.
+    //   Description: Show a drawn plot alone with the menu of its color map in a corner.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn get_outputs_page(&self) -> Element<'_, Message> {
-        container(self.get_plot()).center(Length::Fill).into()
+        let handle = self.image.clone().unwrap_or_else(empty_handle);
+        let menu = get_corner_menu(
+            &ColorMap::ALL[..],
+            self.color_map,
+            Message::ColorMapSelected,
+        );
+        let has_colors = matches!(
+            self.plot,
+            PlotKind::Heatmap | PlotKind::Categories | PlotKind::Graded
+        );
+        let plot = stack![AllocatedImage::new(handle).square()].push(has_colors.then(|| {
+            container(menu)
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .padding(PLOT_INSET)
+                .align_x(Alignment::End)
+                .align_y(Alignment::End)
+        }));
+        container(get_plot_card(plot.into()))
+            .center(Length::Fill)
+            .into()
     }
 }
 

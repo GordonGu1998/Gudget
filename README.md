@@ -22,7 +22,18 @@ library never knows what a program computes, so no solver or model belongs here.
 | `help`, `pill`, `tile` | Tooltips and messages, floating plot controls and chips, tiles |
 | `entry` | Reading and writing the number of a text box |
 
-The plots and the 3D view are not here yet.
+The plots are in the crate `gudget-plot`, so a program without plots does not carry them:
+
+| Module | Content |
+|---|---|
+| `heatmap`, `category_heatmap` | Heatmap of a table with a colorbar, of named categories, and of one category graded by its values |
+| `line_plot`, `scatter_plot` | Line with markers, named dots on log axes with lines of constant ratio |
+| `colormap` | Inferno, Plasma and Viridis from the original tables, and Jet |
+| `chart`, `label`, `backend` | Titles, axes, fonts and labels for charts of your own, drawn with [plotters](https://github.com/plotters-rs/plotters) |
+| `colorbar`, `note`, `allocated_image` | Colorbar over another view, notes on a picture, an image without flicker |
+
+A plot is drawn once when its data change. A value that is not a number leaves its cell empty, and a
+plot that cannot be drawn becomes an empty image. The 3D view is not here yet.
 
 ## Use
 

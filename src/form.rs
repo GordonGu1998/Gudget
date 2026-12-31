@@ -14,13 +14,16 @@ use lucide_icons::Icon;
 // Import the Icon Font=============================================================================
 use crate::fonts;
 
+// Import the Dropdown==============================================================================
+use crate::dropdown::get_dropdown;
+
 // Import the Mark of a Hint and the Room of a Sign=================================================
 use crate::focus::HINT_MARK;
 use crate::sign::SIGN_ROOM;
 
 // Import the Styles of the Controls from the Style Module==========================================
 use crate::style::{
-    CONTROL_BORDER_WIDTH, get_dropdown_style, get_stepper_frame_style, get_stepper_style,
+    CONTROL_BORDER_WIDTH, get_search_list_style, get_stepper_frame_style, get_stepper_style,
     get_text_area_style, get_text_box_style,
 };
 
@@ -463,7 +466,7 @@ where
 //==================================================================================================
 // Function Name: get_unit_dropdown
 //   Description: Generate the one dropdown of every form with the width of its longest option.
-//     Edit Date: Dec 3rd, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A dropdown as wide as its longest option.
 pub fn get_unit_dropdown<'a, Message, T>(
@@ -475,17 +478,20 @@ where
     Message: Clone + 'a,
     T: ToString + PartialEq + Clone + 'a,
 {
-    pick_list(options, selected, on_selected)
-        .width(Length::Shrink)
-        .padding(FORM_TEXT_PADDING)
-        .style(get_dropdown_style)
-        .into()
+    let look = (None, FORM_TEXT_PADDING.into());
+    get_dropdown(
+        options,
+        selected,
+        on_selected,
+        look,
+        pick_list::Handle::default(),
+    )
 }
 
 //==================================================================================================
 // Function Name: get_search_dropdown
 //   Description: Generate a dropdown which shows only the options with the text typed into it.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A dropdown for a long list, which shows only the options with the typed text.
 pub fn get_search_dropdown<'a, Message, T>(
@@ -503,6 +509,7 @@ where
         .size(FORM_TEXT_SIZE)
         .width(Length::Fixed(FORM_SLIDER_WIDTH))
         .input_style(get_text_box_style)
+        .menu_style(get_search_list_style)
 }
 
 //==================================================================================================

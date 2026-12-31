@@ -1,24 +1,44 @@
 //==================================================================================================
 // Import
 //==================================================================================================
+// Import the Counts of Colors======================================================================
+use std::collections::HashMap;
+
 // Import the Widgets under Test====================================================================
 use gudget::choice::{get_radio_group, get_switch};
 use gudget::color::{ColorEvent, ColorPicker};
 use gudget::date::{Date, DateEvent, DatePicker};
 use gudget::form::{
     FORM_ROW_HEIGHT, FieldText, SliderScale, get_decimal_slider_group, get_form,
-    get_search_dropdown, get_text_area,
+    get_search_dropdown, get_text_area, get_unit_dropdown,
 };
+use gudget::pill::get_corner_menu;
 use gudget::progress::get_progress_bar;
+use gudget::theme::{Accent, ThemeOption};
 use gudget::{Icon, fonts};
 
 // Import Components from the Iced Library==========================================================
+use iced::advanced::renderer;
 use iced::keyboard::key::Named;
-use iced::widget::{column, combo_box, container, text, text_editor};
-use iced::{Element, Event, Length, Point, Rectangle, Settings, Size, mouse};
+use iced::widget::{Space, column, combo_box, container, text, text_editor};
+use iced::{
+    Color, Element, Event, Length, Point, Rectangle, Settings, Size, Theme, Vector, mouse,
+    theme::Mode,
+};
 
 // Import the Window without a Screen===============================================================
 use iced_test::Simulator;
+use iced_test::core::{clipboard, renderer::Headless};
+use iced_test::futures::futures::executor::block_on;
+use iced_test::runtime::{UserInterface, user_interface::Cache};
+use iced_test::simulator::click;
+
+//==================================================================================================
+// Constants
+//==================================================================================================
+// Define the Options of the Lists and a Place on the Box Which Opens Them==========================
+const METALS: [&str; 3] = ["Steel", "Titanium", "Bronze"];
+const LIST_BOX: Point = Point::new(40.0, 16.0);
 
 //==================================================================================================
 // Helper Functions
@@ -66,6 +86,33 @@ fn point<Message>(window: &mut Simulator<'_, Message>, place: Point, event: mous
         Event::Mouse(mouse::Event::CursorMoved { position: place }),
         Event::Mouse(event),
     ]);
+}
+
+//==================================================================================================
+// Function Name: get_row_colors
+//   Description: Draw an open list and get the colors in the row of its first option.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+fn get_row_colors(view: Element<'_, &'static str>, theme: &Theme) -> Vec<[u8; 3]> {
+    let size = Size::new(300.0, 300.0);
+    let renderer = <iced::Renderer as Headless>::new(fonts::REGULAR, 16.into(), None);
+    let mut renderer = block_on(renderer).expect("the renderer");
+    let mut window = UserInterface::build(view, size, Cache::new(), &mut renderer);
+    let cursor = mouse::Cursor::Available(LIST_BOX);
+    let clipboard = &mut clipboard::Null;
+    for event in click() {
+        let _ = window.update(&[event], cursor, &mut renderer, clipboard, &mut Vec::new());
+    }
+    let style = renderer::Style {
+        text_color: theme.palette().text,
+    };
+    window.draw(&mut renderer, theme, &style, cursor);
+    let background = theme.palette().background;
+    let picture = renderer.screenshot(Size::new(600, 600), 2.0, background);
+    (90..118)
+        .flat_map(|y| (24..110).map(move |x| (y * 600 + x) * 4))
+        .map(|start| [picture[start], picture[start + 1], picture[start + 2]])
+        .collect()
 }
 
 //==================================================================================================
@@ -376,6 +423,106 @@ fn search_finds_an_option() {
     window.typewrite("tit");
     let _ = window.tap_key(Named::Enter);
     assert_eq!(window.into_messages().collect::<Vec<_>>(), ["Titanium"]);
+}
+
+#[test]
+fn a_list_closes_with_a_choice_or_without_one() {
+    // Open the Two Kinds of Lists at a Known Place=================================================
+    let makers: [fn() -> Element<'static, &'static str>; 2] = [
+        || get_unit_dropdown(&METALS[..], Some("Bronze"), |name| name),
+        || get_corner_menu(&METALS[..], "Bronze", |name| name),
+    ];
+    let left = mouse::Button::Left;
+    let press = mouse::Event::ButtonPressed(left);
+    for get_list in makers {
+        let mut window = open((300.0, 300.0), get_list());
+        assert!(window.find("Steel").is_err(), "it starts closed");
+
+        // Close without a Message by Escape and Presses Elsewhere and When the Window Is Left======
+        let leave = Event::Window(iced::window::Event::Unfocused);
+        for way in 0..4 {
+            point(&mut window, LIST_BOX, press);
+            let box_edge = 33.4;
+            assert!(find(&mut window, "Steel").y > box_edge, "it opens below");
+            match way {
+                0 => drop(window.tap_key(Named::Escape)),
+                1 => point(&mut window, Point::new(280.0, 280.0), press),
+                2 => point(&mut window, LIST_BOX, press),
+                _ => drop(window.simulate([leave.clone()])),
+            }
+            assert!(window.find("Steel").is_err(), "way {way} closes it");
+        }
+
+        // Close with the Message of the Option=====================================================
+        point(&mut window, LIST_BOX, press);
+        let place = find(&mut window, "Titanium").center();
+        point(&mut window, place, press);
+        point(&mut window, place, mouse::Event::ButtonReleased(left));
+        assert!(window.find("Steel").is_err(), "the choice closes it");
+        assert_eq!(window.into_messages().collect::<Vec<_>>(), ["Titanium"]);
+    }
+}
+
+#[test]
+fn a_long_list_stays_in_a_low_window() {
+    let names: Vec<String> = (0..40).map(|number| format!("Option {number}")).collect();
+    let press = mouse::Event::ButtonPressed(mouse::Button::Left);
+    for top in [0.0, 80.0, 160.0] {
+        // Open the List below or above the Box on the Side with More Room==========================
+        let list = get_unit_dropdown(&names[..], None, |name| name);
+        let view = column![Space::new().height(top), list];
+        let mut window = open((300.0, 200.0), view.into());
+        point(&mut window, LIST_BOX + Vector::new(0.0, top), press);
+        let first = find(&mut window, "Option 0");
+        let is_above = top > 100.0;
+        assert_eq!(first.y < top, is_above, "from {top}");
+        assert!(first.y >= 0.0 && first.y + first.height <= 200.0);
+
+        // Reach the Last Option with the Wheel=====================================================
+        let delta = mouse::ScrollDelta::Pixels { x: 0.0, y: -5e3 };
+        let wheel = mouse::Event::WheelScrolled { delta };
+        point(&mut window, first.center(), wheel);
+        let last = window.find("Option 39").expect("the last option");
+        let last = last.visible_bounds().expect("the wheel shows it");
+        assert!(last.y >= 0.0 && last.y + last.height <= 200.0);
+        let release = mouse::Event::ButtonReleased(mouse::Button::Left);
+        for event in [press, release] {
+            point(&mut window, last.center(), event);
+        }
+        assert_eq!(window.into_messages().collect::<Vec<_>>(), ["Option 39"]);
+    }
+}
+
+#[test]
+fn the_chosen_option_is_readable() {
+    let options = combo_box::State::new(METALS.to_vec());
+    for theme in [ThemeOption::Light, ThemeOption::Dark] {
+        for accent in [Accent::Blue, Accent::Purple] {
+            let theme = theme.resolve_with(accent, Mode::None);
+            let list = get_unit_dropdown(&METALS[..], Some("Steel"), |name| name);
+            let search = get_search_dropdown(&options, "", Some(&"Steel"), |name| name);
+            for view in [list, search.into()] {
+                // Read the Row of the First Option from a Picture==================================
+                let row = get_row_colors(view, &theme);
+                let mut counts = HashMap::new();
+                for color in &row {
+                    *counts.entry(*color).or_insert(0) += 1;
+                }
+                let get_color = |[red, green, blue]: [u8; 3]| Color::from_rgb8(red, green, blue);
+                let (fill, _) = counts
+                    .iter()
+                    .max_by_key(|(_, count)| **count)
+                    .expect("a row");
+                let fill = get_color(*fill);
+                assert_ne!(fill, theme.palette().background, "the row is tinted");
+                let best = row
+                    .iter()
+                    .map(|color| get_color(*color).relative_contrast(fill))
+                    .fold(0.0, f32::max);
+                assert!(best >= 4.5, "{theme} has {best}");
+            }
+        }
+    }
 }
 
 #[test]

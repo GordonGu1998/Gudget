@@ -2,6 +2,7 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
+use iced::overlay::menu;
 use iced::widget::{
     button, container, pick_list, progress_bar, radio, rule, scrollable, text, text_editor,
     text_input, toggler,
@@ -343,6 +344,22 @@ pub fn get_dropdown_style(theme: &Theme, status: pick_list::Status) -> pick_list
 }
 
 //==================================================================================================
+// Function Name: get_closed_dropdown_style
+//   Description: Get the style of a dropdown in a box which the popover draws.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+pub(crate) fn get_closed_dropdown_style(
+    theme: &Theme,
+    status: pick_list::Status,
+) -> pick_list::Style {
+    pick_list::Style {
+        background: Background::Color(Color::TRANSPARENT),
+        border: Border::default(),
+        ..get_dropdown_style(theme, status)
+    }
+}
+
+//==================================================================================================
 // Function Name: get_toggle_button_style
 //   Description: Get the style of a button tinted while on and outlined like a text box while off.
 //     Edit Date: Dec 30th, 2026.
@@ -639,6 +656,40 @@ pub fn get_menu_item_style(theme: &Theme, status: button::Status) -> button::Sty
         },
         border: border::rounded(CONTROL_RADIUS),
         ..get_nav_button_style(false)(theme, status)
+    }
+}
+
+//==================================================================================================
+// Function Name: get_list_item_style
+//   Description: Get the style of an option of an open list tinted when it is the chosen one.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+pub(crate) fn get_list_item_style(
+    is_chosen: bool,
+) -> impl Fn(&Theme, button::Status) -> button::Style {
+    move |theme, status| {
+        if is_chosen {
+            get_nav_button_style(true)(theme, status)
+        } else {
+            get_menu_item_style(theme, status)
+        }
+    }
+}
+
+//==================================================================================================
+// Function Name: get_search_list_style
+//   Description: Get the style of the open list of a search in the colors of a menu.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+pub(crate) fn get_search_list_style(theme: &Theme) -> menu::Style {
+    let card = get_menu_style(theme);
+    menu::Style {
+        background: Background::Color(theme.palette().background),
+        border: card.border,
+        text_color: theme.palette().text,
+        selected_text_color: get_accent_text(theme),
+        selected_background: Background::Color(get_tint(theme, 1.0)),
+        shadow: card.shadow,
     }
 }
 

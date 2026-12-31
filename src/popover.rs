@@ -32,6 +32,9 @@ pub enum Closing<Message> {
     // Close on Every Choice and on a Shortcut or When the Window Is Left===========================
     Menu,
 
+    // Close Like a Menu and Be as Wide as the Trigger and as High as the Window Allows=============
+    List,
+
     // Close Only on the Messages Which End the Choice==============================================
     Picker(fn(&Message) -> bool),
 }
@@ -40,7 +43,7 @@ impl<Message> Clone for Closing<Message> {
     //==============================================================================================
     // Function Name: clone
     //   Description: Copy the rule for any message.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn clone(&self) -> Self {
         *self
@@ -48,6 +51,12 @@ impl<Message> Clone for Closing<Message> {
 }
 
 impl<Message> Copy for Closing<Message> {}
+
+//==================================================================================================
+// Types
+//==================================================================================================
+// Define How a Card Confirms Its Open Text Box When the Program Asks for It========================
+type Answer<Message> = fn(&mut Edit, &mut Part<'_, '_, Message>, &mut dyn Operation);
 
 //==================================================================================================
 // State
@@ -62,6 +71,9 @@ pub struct Popover<'a, Message> {
 
     // Define When the Card Closes==================================================================
     closing: Closing<Message>,
+
+    // Define How the Card Confirms a Text Box If It Has One========================================
+    answer: Option<Answer<Message>>,
 }
 
 // Declare What the Trigger Remembers between Two Views=============================================
@@ -85,6 +97,9 @@ struct OpenCard<'a, 'b, Message> {
     is_open: &'b mut bool,
     closing: Closing<Message>,
 
+    // Define How the Card Confirms a Text Box If It Has One========================================
+    answer: Option<Answer<Message>>,
+
     // Define What the User Changes in a Text Box of the Card=======================================
     edit: &'b mut Edit,
 
@@ -98,7 +113,7 @@ struct OpenCard<'a, 'b, Message> {
 //==================================================================================================
 // Implementation
 //==================================================================================================
-impl<'a, Message> Popover<'a, Message> {
+impl<'a, Message: 'static> Popover<'a, Message> {
     //==============================================================================================
     // New Structure
     //==============================================================================================
@@ -112,6 +127,27 @@ impl<'a, Message> Popover<'a, Message> {
             children: [trigger, content],
             get_style,
             closing,
+            answer: Some(Edit::answer),
+        }
+    }
+}
+
+impl<'a, Message> Popover<'a, Message> {
+    //==============================================================================================
+    // Function Name: new_list
+    //   Description: Open a list of options which has no text box to confirm.
+    //     Edit Date: Dec 31st, 2026.
+    //==============================================================================================
+    pub fn new_list(
+        trigger: Element<'a, Message>,
+        content: Element<'a, Message>,
+        get_style: fn(&Theme, button::Status, bool) -> button::Style,
+    ) -> Self {
+        Self {
+            children: [trigger, content],
+            get_style,
+            closing: Closing::List,
+            answer: None,
         }
     }
 }
@@ -119,7 +155,7 @@ impl<'a, Message> Popover<'a, Message> {
 //==================================================================================================
 // Widget Logic
 //==================================================================================================
-impl<Message: 'static> Widget<Message, Theme, Renderer> for Popover<'_, Message> {
+impl<'a, Message: 'a> Widget<Message, Theme, Renderer> for Popover<'a, Message> {
     //==============================================================================================
     // Function Name: tag
     //   Description: Mark the state as the one of a popover.
@@ -205,7 +241,7 @@ impl<Message: 'static> Widget<Message, Theme, Renderer> for Popover<'_, Message>
     //==============================================================================================
     // Function Name: update
     //   Description: Open or close the card on a press and redraw when the cursor comes or goes.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn update(
         &mut self,
@@ -213,11 +249,28 @@ impl<Message: 'static> Widget<Message, Theme, Renderer> for Popover<'_, Message>
         event: &Event,
         layout: Layout<'_>,
         cursor: mouse::Cursor,
-        _renderer: &Renderer,
-        _clipboard: &mut dyn Clipboard,
+        renderer: &Renderer,
+        clipboard: &mut dyn Clipboard,
         shell: &mut Shell<'_, Message>,
-        _viewport: &Rectangle,
+        viewport: &Rectangle,
     ) {
+        // Pass Every Event Except a Press to the Trigger===========================================
+        if !is_press(event) {
+            for (trigger, part) in self.children.iter_mut().zip(layout.children()) {
+                trigger.as_widget_mut().update(
+                    &mut tree.children[0],
+                    event,
+                    part,
+                    cursor,
+                    renderer,
+                    clipboard,
+                    shell,
+                    viewport,
+                );
+            }
+        }
+
+        // Open or Close the Card on a Press========================================================
         let state = tree.state.downcast_mut::<PopoverState>();
         let is_hovered = cursor.is_over(layout.bounds());
         if is_hovered != state.is_hovered {
@@ -301,7 +354,7 @@ impl<Message: 'static> Widget<Message, Theme, Renderer> for Popover<'_, Message>
     //==============================================================================================
     // Function Name: overlay
     //   Description: Float the card above the page while it is open.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn overlay<'b>(
         &'b mut self,
@@ -322,6 +375,7 @@ impl<Message: 'static> Widget<Message, Theme, Renderer> for Popover<'_, Message>
             is_open: &mut state.is_open,
             trigger: layout.bounds() + translation,
             closing: self.closing,
+            answer: self.answer,
             edit: &mut state.edit,
             window: &mut state.window,
         })))
@@ -331,15 +385,22 @@ impl<Message: 'static> Widget<Message, Theme, Renderer> for Popover<'_, Message>
 //==================================================================================================
 // Overlay Logic
 //==================================================================================================
-impl<Message: 'static> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Message> {
+impl<Message> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Message> {
     //==============================================================================================
     // Function Name: layout
     //   Description: Place the card below the trigger or above it where the window ends.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn layout(&mut self, renderer: &Renderer, bounds: Size) -> layout::Node {
         *self.window = bounds;
-        let limits = layout::Limits::new(Size::ZERO, bounds);
+        let mut limits = layout::Limits::new(Size::ZERO, bounds);
+        if matches!(self.closing, Closing::List) {
+            let above = self.trigger.y;
+            let below = bounds.height - above - self.trigger.height;
+            limits = limits
+                .max_width(self.trigger.width)
+                .max_height((above.max(below) - CARD_GAP * 2.0).max(0.0));
+        }
         let node = self
             .content
             .as_widget_mut()
@@ -359,7 +420,7 @@ impl<Message: 'static> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Me
     //==============================================================================================
     // Function Name: operate
     //   Description: Pass an operation to the card.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn operate(&mut self, layout: Layout<'_>, renderer: &Renderer, operation: &mut dyn Operation) {
         self.content
@@ -371,13 +432,15 @@ impl<Message: 'static> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Me
             layout,
             renderer,
         };
-        self.edit.answer(&mut part, operation);
+        if let Some(answer) = self.answer {
+            answer(self.edit, &mut part, operation);
+        }
     }
 
     //==============================================================================================
     // Function Name: update
     //   Description: Pass an event to the card and close it when it is done.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn update(
         &mut self,
@@ -419,7 +482,7 @@ impl<Message: 'static> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Me
         let is_chosen = Cell::new(false);
         shell.merge(inner, |message| {
             let is_last = match closing {
-                Closing::Menu => true,
+                Closing::Menu | Closing::List => true,
                 Closing::Picker(is_last) => is_last(&message),
             };
             is_chosen.set(is_chosen.get() || is_last);
@@ -440,7 +503,7 @@ impl<Message: 'static> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Me
         }
 
         // Close on Escape or a Press Elsewhere and a Menu on a Shortcut or Another Window Too======
-        let is_menu = matches!(closing, Closing::Menu);
+        let is_menu = matches!(closing, Closing::Menu | Closing::List);
         let is_left = match event {
             Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) => match key {
                 Key::Named(Named::Escape) => {

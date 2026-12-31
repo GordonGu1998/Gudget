@@ -19,7 +19,7 @@ use gudget::menu::{Menu, MenuItem, get_menu_bar};
 use gudget::page::{Frame, get_frame, get_page_row};
 use gudget::pill::get_segmented_pill;
 use gudget::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP};
-use gudget::style::{get_nav_button_style, get_primary_button_style};
+use gudget::style::{get_menu_style, get_nav_button_style, get_primary_button_style};
 use gudget::theme::{Accent, ThemeOption, get_accent_text, get_window_color};
 use gudget::{Icon, fonts, style};
 use gudget_gallery::Gallery;
@@ -572,7 +572,8 @@ fn a_switch_fits_its_longest_label() {
 
 #[test]
 fn a_tooltip_fits_its_text() {
-    // Measure the Box by the Pixels That Change When the Mouse Rests on the Center=================
+    // Measure the Box between the Borders Which Are Darker Than the Shadow=========================
+    let border = get_menu_style(&Theme::Light).border.color.into_rgba8()[0];
     let (width, height) = (900, 400);
     let size = Size::new(width as f32, height as f32);
     let get_box = |get_view: &dyn Fn() -> Element<'static, Message>| {
@@ -597,7 +598,7 @@ fn a_tooltip_fits_its_text() {
         let hovered = draw(mouse::Cursor::Available(Point::new(450.0, 200.0)));
         let (mut columns, mut rows) = (Vec::new(), Vec::new());
         for (index, (a, b)) in resting.chunks(4).zip(hovered.chunks(4)).enumerate() {
-            if a != b {
+            if a != b && b[0] <= border + 16 {
                 columns.push(index % width as usize);
                 rows.push(index / width as usize);
             }

@@ -15,6 +15,9 @@ use crate::fonts;
 // Import Components from the Form Module===========================================================
 use crate::form::{FORM_GAP, FORM_TEXT_SIZE};
 
+// Import the Card of an Open Menu==================================================================
+use crate::style::get_menu_style;
+
 //==================================================================================================
 // Constants
 //==================================================================================================
@@ -58,7 +61,7 @@ pub fn get_tip<'a, Message: 'a>(
 //==================================================================================================
 // Function Name: get_tip_at
 //   Description: Show a short sentence in a tooltip on a given side of an element.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// Shows a short sentence on a chosen side of an element while the mouse is over it.
 pub fn get_tip_at<'a, Message: 'a>(
@@ -69,7 +72,7 @@ pub fn get_tip_at<'a, Message: 'a>(
     let tip = container(text(tip).size(TIP_TEXT_SIZE))
         .padding(FORM_GAP)
         .max_width(TIP_WIDTH)
-        .style(container::rounded_box);
+        .style(get_menu_style);
 
     tooltip(content, tip, position).into()
 }
@@ -77,7 +80,7 @@ pub fn get_tip_at<'a, Message: 'a>(
 //==================================================================================================
 // Function Name: get_info_icon
 //   Description: Generate an information icon that explains a term in a tooltip.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// An information icon that explains a term with a title and paragraphs.
 pub fn get_info_icon<'a, Message: 'a>(
@@ -100,7 +103,7 @@ pub fn get_info_icon<'a, Message: 'a>(
     let tip = container(body)
         .padding(FORM_GAP)
         .max_width(INFO_TIP_WIDTH)
-        .style(container::rounded_box);
+        .style(get_menu_style);
 
     tooltip(icon, tip, Position::Bottom).into()
 }

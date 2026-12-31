@@ -13,10 +13,11 @@ use lucide_icons::Icon;
 // Import the Icon Font=============================================================================
 use crate::fonts;
 
+// Import the Dropdown==============================================================================
+use crate::dropdown::get_dropdown;
+
 // Import the Styles of the Controls from the Style Module==========================================
-use crate::style::{
-    TRACK_PADDING, get_dropdown_style, get_float_button_style, get_segment_style, get_track_style,
-};
+use crate::style::{TRACK_PADDING, get_float_button_style, get_segment_style, get_track_style};
 
 // Import the Row of Equal Segments=================================================================
 use crate::equal_row::EqualRow;
@@ -83,7 +84,7 @@ where
 //==================================================================================================
 // Function Name: get_corner_menu
 //   Description: Generate a small dropdown for a choice floating in the corner of a plot.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A small dropdown for the corner of a plot.
 pub fn get_corner_menu<'a, Message, T>(
@@ -103,13 +104,11 @@ where
         line_height: LineHeight::default(),
         shaping: Shaping::Basic,
     });
-    pick_list(options, Some(selected), on_selected)
-        .width(Length::Shrink)
-        .text_size(PILL_TEXT_SIZE)
-        .padding([PILL_PADDING, PILL_PADDING * 2.0])
-        .handle(handle)
-        .style(get_dropdown_style)
-        .into()
+    let look = (
+        Some(PILL_TEXT_SIZE),
+        [PILL_PADDING, PILL_PADDING * 2.0].into(),
+    );
+    get_dropdown(options, Some(selected), on_selected, look, handle)
 }
 
 //==================================================================================================

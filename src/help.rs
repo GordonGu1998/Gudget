@@ -18,7 +18,7 @@ use crate::form::{FORM_GAP, FORM_TEXT_SIZE};
 //==================================================================================================
 // Constants
 //==================================================================================================
-// Define the Width of a Short Tooltip and of a Tooltip with a Title and Several Paragraphs=========
+// Define the Widest Short Tooltip and the Widest Tooltip with a Title and Several Paragraphs=======
 const TIP_WIDTH: f32 = FORM_TEXT_SIZE * 16.0;
 const INFO_TIP_WIDTH: f32 = FORM_TEXT_SIZE * 24.0;
 
@@ -54,7 +54,7 @@ pub fn get_tip<'a, Message: 'a>(
 //==================================================================================================
 // Function Name: get_tip_at
 //   Description: Show a short sentence in a tooltip on a given side of an element.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_tip_at<'a, Message: 'a>(
     content: Element<'a, Message>,
@@ -63,7 +63,7 @@ pub fn get_tip_at<'a, Message: 'a>(
 ) -> Element<'a, Message> {
     let tip = container(text(tip).size(TIP_TEXT_SIZE))
         .padding(FORM_GAP)
-        .width(Length::Fixed(TIP_WIDTH))
+        .max_width(TIP_WIDTH)
         .style(container::rounded_box);
 
     tooltip(content, tip, position).into()
@@ -72,7 +72,7 @@ pub fn get_tip_at<'a, Message: 'a>(
 //==================================================================================================
 // Function Name: get_info_icon
 //   Description: Generate an information icon that explains a term in a tooltip.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_info_icon<'a, Message: 'a>(
     title: &'a str,
@@ -93,7 +93,7 @@ pub fn get_info_icon<'a, Message: 'a>(
     }
     let tip = container(body)
         .padding(FORM_GAP)
-        .width(Length::Fixed(INFO_TIP_WIDTH))
+        .max_width(INFO_TIP_WIDTH)
         .style(container::rounded_box);
 
     tooltip(icon, tip, Position::Bottom).into()

@@ -12,6 +12,8 @@ use gudget::entry::{
     validate_float_range, validate_fraction, validate_integer_input, validate_non_negative_float,
     validate_positive_float,
 };
+use gudget::form::FORM_GAP;
+use gudget::help::{get_info_icon, get_tip};
 use gudget::menu::{Menu, MenuItem, get_menu_bar};
 use gudget::page::{Frame, get_frame, get_page_row};
 use gudget::pill::get_segmented_pill;
@@ -25,13 +27,13 @@ use iced::advanced::widget::{Id, Operation, operation::Scrollable};
 use iced::keyboard::key::Named;
 use iced::widget::{button, column, container, text};
 use iced::{
-    Element, Event, Length, Point, Rectangle, Settings, Size, Vector, keyboard, mouse, theme::Mode,
-    window,
+    Color, Element, Event, Length, Point, Rectangle, Settings, Size, Theme, Vector, keyboard,
+    mouse, theme::Mode, window,
 };
 
 // Import the Window without a Screen===============================================================
 use iced_test::Simulator;
-use iced_test::core::{clipboard, event, renderer::Headless};
+use iced_test::core::{clipboard, event, renderer, renderer::Headless};
 use iced_test::runtime::{UserInterface, user_interface::Cache};
 use iced_test::simulator::{click as get_click, tap_key};
 
@@ -563,6 +565,72 @@ fn a_switch_fits_its_longest_label() {
         assert!((10.0..11.0).contains(&margin), "{labels:?} has {margin}");
         assert!((second.x - first.x - first.width).abs() < 0.1, "{labels:?}");
     }
+}
+
+#[test]
+fn a_tooltip_fits_its_text() {
+    // Measure the Box by the Pixels That Change When the Mouse Rests on the Center=================
+    let (width, height) = (900, 400);
+    let size = Size::new(width as f32, height as f32);
+    let get_box = |get_view: &dyn Fn() -> Element<'static, Message>| {
+        let mut renderer = iced_test::futures::futures::executor::block_on(
+            <iced::Renderer as Headless>::new(fonts::REGULAR, 16.into(), Some("tiny-skia")),
+        )
+        .expect("the renderer");
+        let mut draw = |cursor: mouse::Cursor| {
+            let view = container(get_view()).center(Length::Fill);
+            let mut window = UserInterface::build(view, size, Cache::new(), &mut renderer);
+            let position = Point::ORIGIN;
+            let event = Event::Mouse(mouse::Event::CursorMoved { position });
+            let clipboard = &mut clipboard::Null;
+            let _ = window.update(&[event], cursor, &mut renderer, clipboard, &mut Vec::new());
+            let style = renderer::Style {
+                text_color: Color::BLACK,
+            };
+            window.draw(&mut renderer, &Theme::Light, &style, cursor);
+            renderer.screenshot(Size::new(width, height), 1.0, Color::WHITE)
+        };
+        let resting = draw(mouse::Cursor::Unavailable);
+        let hovered = draw(mouse::Cursor::Available(Point::new(450.0, 200.0)));
+        let (mut columns, mut rows) = (Vec::new(), Vec::new());
+        for (index, (a, b)) in resting.chunks(4).zip(hovered.chunks(4)).enumerate() {
+            if a != b {
+                columns.push(index % width as usize);
+                rows.push(index / width as usize);
+            }
+        }
+        let get_length = |places: Vec<usize>| {
+            let last = places.iter().max().expect("the tooltip opens");
+            (last - places.iter().min().expect("the tooltip opens") + 1) as f32
+        };
+        (get_length(columns), get_length(rows))
+    };
+    let get_text_width = |sentence: &'static str| {
+        let view = text(sentence).size(14.4).font(fonts::REGULAR);
+        let mut window = open(size, view.into());
+        window.find(sentence).expect("the text").bounds().width
+    };
+
+    // Leave Only the Margin beside a Short Sentence================================================
+    for sentence in ["Undo", "Fit the model to the view."] {
+        let expected = get_text_width(sentence) + 2.0 * FORM_GAP;
+        for (found, _) in [
+            get_box(&|| get_tip(text("Here").into(), sentence)),
+            get_box(&|| get_info_icon("A", vec![sentence.to_owned()])),
+        ] {
+            assert!((found - expected).abs() < 2.0, "{sentence} {found}");
+        }
+    }
+
+    // Wrap a Long Sentence at the Widest Box=======================================================
+    let sentence = "Reset every value of this card to its first value, \
+                    and keep the values of every other card in the program.";
+    let short = get_box(&|| get_tip(text("Here").into(), "Undo"));
+    let long = get_box(&|| get_tip(text("Here").into(), sentence));
+    let info = get_box(&|| get_info_icon("A", vec![sentence.to_owned()]));
+    assert!((230.0..=289.0).contains(&long.0), "{long:?}");
+    assert!((340.0..=433.0).contains(&info.0), "{info:?}");
+    assert!(long.1 > short.1 + 30.0, "the sentence wraps");
 }
 
 #[test]

@@ -729,6 +729,25 @@ fn hover_never_hides_the_selection() {
 }
 
 #[test]
+fn messages_are_readable_in_both_themes() {
+    for option in [ThemeOption::Light, ThemeOption::Dark] {
+        let theme = option.resolve(Mode::None);
+        let palette = theme.extended_palette();
+        let card = palette.background.base.color;
+        let notice = palette.danger.weak;
+        for (name, text, surface) in [
+            ("error", palette.danger.base.color, card),
+            ("red text", theme.palette().danger, card),
+            ("warning", palette.warning.strong.color, card),
+            ("red notice", notice.text, notice.color),
+        ] {
+            let contrast = text.relative_contrast(surface);
+            assert!(contrast >= 4.5, "{name} in {option:?}: {contrast}");
+        }
+    }
+}
+
+#[test]
 fn system_theme_follows_the_system() {
     let get_window = |option: ThemeOption| get_window_color(&option.resolve(Mode::None));
     assert_ne!(

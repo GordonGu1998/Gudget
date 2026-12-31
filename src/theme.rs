@@ -6,12 +6,18 @@ use std::sync::LazyLock;
 
 // Import Components from the Iced Library==========================================================
 use iced::theme::Palette;
-use iced::theme::palette::Extended;
+use iced::theme::palette::{Danger, Extended};
 use iced::{Color, color};
 
 //==================================================================================================
 // Constants
 //==================================================================================================
+// Define the Red of the Light Theme Which Also Fills the Surfaces of the Dark One==================
+const DEEP_RED: Color = color!(0xC3423F);
+
+// Define the Red of Texts and Borders on the Dark Cards============================================
+const BRIGHT_RED: Color = color!(0xF87171);
+
 // Define the Palette of the Light Theme with White Cards and a Blue Accent=========================
 const LIGHT_PALETTE: Palette = Palette {
     background: color!(0xFFFFFF),
@@ -19,7 +25,7 @@ const LIGHT_PALETTE: Palette = Palette {
     primary: color!(0x2563EB),
     success: color!(0x12664F),
     warning: color!(0xB77E33),
-    danger: color!(0xC3423F),
+    danger: DEEP_RED,
 };
 
 // Define the Palette of the Dark Theme with Gray Cards and a Blue Accent===========================
@@ -29,7 +35,7 @@ const DARK_PALETTE: Palette = Palette {
     primary: color!(0x2F67D8),
     success: color!(0x12664F),
     warning: color!(0xFFC14E),
-    danger: color!(0xC3423F),
+    danger: BRIGHT_RED,
 };
 
 // Define the Tinted Window behind the Cards in Each Theme==========================================
@@ -67,7 +73,7 @@ const LIGHT_SIGNS: SignColors = SignColors {
 const DARK_SIGNS: SignColors = SignColors {
     waiting: color!(0xFBBF24),
     confirmed: color!(0x34D399),
-    refused: color!(0xF87171),
+    refused: BRIGHT_RED,
 };
 
 // Define the Veil That Dims the Window behind a Dialog=============================================
@@ -135,12 +141,16 @@ impl ThemeOption {
 
 //==================================================================================================
 // Function Name: get_extended_palette
-//   Description: Extend a palette so cards share the surface of the input boxes.
-//     Edit Date: Dec 3rd, 2026.
+//   Description: Extend a palette with the surfaces of the cards and of red notices.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 fn get_extended_palette(palette: Palette) -> Extended {
     let mut extended = Extended::generate(palette);
     extended.background.weakest = extended.background.base;
+
+    // Fill Surfaces with the Deep Red in Both Themes So a White Text Stays Readable on Them========
+    let filled = Danger::generate(DEEP_RED, palette.background, palette.text);
+    extended.danger.weak = filled.weak;
     extended
 }
 

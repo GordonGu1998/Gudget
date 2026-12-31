@@ -59,12 +59,25 @@ const MIN_FREE_SHARE: f64 = 0.25;
 // Declare What the Image of the Model Was Last Drawn with to Draw It Again Only When It Differs====
 #[derive(Debug, Clone, PartialEq)]
 struct ModelKey {
+    // Define the Version of the Model==============================================================
     mesh_version: u64,
+
+    // Define the Camera That Looks at It===========================================================
     camera: Camera,
+
+    // Define the Side Length of the Picture in Pixels==============================================
     side: usize,
+
+    // Define Whether the Picture Is Drawn Larger First=============================================
     supersample: bool,
+
+    // Define the Colors of the Model===============================================================
     colors: ModelColors,
+
+    // Define the Width of the Lines================================================================
     line_thickness: i32,
+
+    // Define the Faces Edges and Solids in Other Colors============================================
     highlights: Highlights,
 }
 
@@ -82,6 +95,8 @@ pub struct ViewParts<'a, Message> {
     // Define Whether the Icon Explaining the Mouse and the Triad of the Axes Are Shown=============
     /// Whether an icon explains what the mouse does.
     pub has_help: bool,
+
+    // Define Whether the Axes Are Shown in the Corner==============================================
     /// Whether the X, Y and Z axes are shown in the lower left corner.
     pub has_axes: bool,
 
@@ -105,8 +120,12 @@ pub struct ModelDisplay {
     // Define the Background Color the Line Thickness and the Side of the Plot in Pixels============
     /// The color behind the model, as red, green and blue.
     pub background: [u8; 3],
+
+    // Define the Thickness of the Lines============================================================
     /// Thickness of the lines, where 1 is thin.
     pub line_thickness: i32,
+
+    // Define the Side of the View in Pixels========================================================
     /// Side of the view in pixels.
     pub resolution: u32,
 
@@ -124,7 +143,11 @@ pub struct ModelDisplay {
 pub struct ModelView {
     // Define the Model with the Number of the Object It Shows and the Camera Looking at It=========
     mesh: Arc<Mesh3D>,
+
+    // Define the Number of the Model in View=======================================================
     object: Option<u32>,
+
+    // Define the Camera That Looks at It===========================================================
     camera: Camera,
 
     // Define Whether the Mouse Is Dragging the Model Which Makes the Frames Smaller and Faster=====
@@ -132,8 +155,14 @@ pub struct ModelView {
 
     // Define How the Model Is Drawn and with What Colors and Line Thickness========================
     backend: RenderBackend,
+
+    // Define the Colors of the Model===============================================================
     colors: ModelColors,
+
+    // Define the Width of the Lines================================================================
     line_thickness: i32,
+
+    // Define the Pixels of the Screen per Point====================================================
     scale_factor: f32,
 
     // Define the Faces and Edges Drawn in a Color of Their Own and the Solids beside the Model=====
@@ -144,7 +173,11 @@ pub struct ModelView {
 
     // Define the Model Image on the Processor and Its Drawing Key==================================
     model_handle: Handle,
+
+    // Define the Values of the Picture Drawn Last==================================================
     model_key: Option<ModelKey>,
+
+    // Define the Empty Picture before the First One================================================
     placeholder: Handle,
 }
 

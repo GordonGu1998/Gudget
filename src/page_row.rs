@@ -12,7 +12,7 @@ use iced::{Element, Event, Length, Rectangle, Size, Vector, mouse};
 use crate::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP, PAGE_PADDING, PAGE_PORTION, SIDEBAR_PORTION};
 
 // Import the Search for the Room a Form Can Give Up================================================
-use crate::whole::get_spare_width;
+use crate::whole::{get_spare_width, measure};
 
 //==================================================================================================
 // Constants
@@ -133,7 +133,7 @@ where
         let [form, _] = &mut self.children;
         let tree = &mut tree.children[0];
         let limits = layout::Limits::new(Size::ZERO, Size::new(FORM_MIN_WIDTH, room.height));
-        let node = form.as_widget_mut().layout(tree, renderer, &limits);
+        let node = measure(|| form.as_widget_mut().layout(tree, renderer, &limits));
         let spare = get_spare_width(form, tree, &node, renderer);
         let needed = (FORM_MIN_WIDTH - spare).clamp(FORM_LEAST_WIDTH, FORM_MIN_WIDTH);
         rest.clamp(needed, FORM_MIN_WIDTH)
@@ -259,7 +259,7 @@ where
     //==============================================================================================
     // Function Name: size
     //   Description: Take the whole page or for two controls only their own width.
-    //     Edit Date: Dec 29th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn size(&self) -> Size<Length> {
         match self.split {
@@ -276,7 +276,7 @@ where
     //==============================================================================================
     // Function Name: layout
     //   Description: Place the two parts side by side in the whole page.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn layout(
         &mut self,

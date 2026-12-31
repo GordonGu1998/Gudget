@@ -21,8 +21,13 @@ const SECONDS_IN_DAY: u64 = 86_400;
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the First Day=========================================================================
     pub start: DatePicker,
+
+    // Define the Last Day==========================================================================
     pub end: DatePicker,
+
+    // Define the Number of Days between Them=======================================================
     pub length: String,
 }
 
@@ -48,7 +53,10 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the First Day=========================================================
     StartChanged(DateEvent),
+
+    // Define the Message for the Last Day==========================================================
     EndChanged(DateEvent),
 }
 

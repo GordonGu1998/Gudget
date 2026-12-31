@@ -14,12 +14,19 @@ use crate::colormap_data::{INFERNO, PLASMA, VIRIDIS};
 /// The color maps. Inferno, Plasma and Viridis use the color tables of Matplotlib.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ColorMap {
+    // Go from Black over Red to Light Yellow=======================================================
     /// From black over red to light yellow.
     Inferno,
+
+    // Go from Dark Blue over Green to Dark Red=====================================================
     /// From dark blue over green to dark red.
     Jet,
+
+    // Go from Dark Blue over Pink to Yellow========================================================
     /// From dark blue over pink to yellow.
     Plasma,
+
+    // Go from Purple over Green to Yellow==========================================================
     /// From purple over green to yellow.
     Viridis,
 }

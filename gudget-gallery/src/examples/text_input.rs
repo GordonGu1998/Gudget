@@ -26,7 +26,10 @@ const NOTES_HEIGHT: f32 = 84.0;
 //==================================================================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LengthUnit {
+    // Define the Metric Unit=======================================================================
     Millimeter,
+
+    // Define the Imperial Unit=====================================================================
     Inch,
 }
 
@@ -55,12 +58,19 @@ impl Display for LengthUnit {
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Text in the Box of the Name=======================================================
     pub name: String,
 
     // Store the Length in Meters and Show It in the Chosen Unit====================================
     pub length: f64,
+
+    // Define the Text in the Box of the Length=====================================================
     pub length_text: String,
+
+    // Define the Unit of the Length================================================================
     pub unit: LengthUnit,
+
+    // Define the Text in the Area of the Notes=====================================================
     pub notes: text_editor::Content,
 }
 
@@ -84,11 +94,22 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Typed Name========================================================
     NameChanged(String),
+
+    // Define the Message for the Typed Length======================================================
     LengthChanged(String),
+
+    // Define the Message for the Confirmed Length==================================================
     LengthSubmitted,
+
+    // Define the Message for the Unit of the Length================================================
     UnitSelected(LengthUnit),
+
+    // Define the Message for the Typed Notes=======================================================
     NotesEdited(text_editor::Action),
+
+    // Define the Message for the Confirmed Name====================================================
     Submitted,
 }
 

@@ -17,7 +17,10 @@ use gudget::style::get_accent_text_style;
 //==================================================================================================
 #[derive(Default)]
 pub struct Example {
+    // Define the Number of Items===================================================================
     pub count: u32,
+
+    // Define Whether the Grid Is On================================================================
     pub has_grid: bool,
 }
 
@@ -26,8 +29,13 @@ pub struct Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Add Button========================================================
     AddPressed,
+
+    // Define the Message for the Clear Button======================================================
     ClearPressed,
+
+    // Define the Message for the Grid Button=======================================================
     GridPressed,
 }
 

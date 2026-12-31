@@ -12,7 +12,10 @@ use gudget::table::{TableColumn, TableRow, get_numbered_table};
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Texts of Every Row================================================================
     pub gears: Vec<[String; 2]>,
+
+    // Define the Pressed Row=======================================================================
     pub selected: Option<usize>,
 }
 
@@ -34,9 +37,16 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for a Typed Cell==========================================================
     CellChanged(usize, usize, String),
+
+    // Define the Message for a Pressed Row=========================================================
     RowPressed(usize),
+
+    // Define the Message for a Deleted Row=========================================================
     RowDeleted(usize),
+
+    // Define the Message for an Added Row==========================================================
     RowAdded,
 }
 

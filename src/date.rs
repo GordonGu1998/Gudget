@@ -14,8 +14,8 @@ use lucide_icons::Icon;
 // Import the Typefaces=============================================================================
 use crate::fonts;
 
-// Import the Sizes of a Form=======================================================================
-use crate::form::{FORM_GAP, FORM_ROW_HEIGHT, FORM_TEXT_PADDING, FORM_TEXT_SIZE};
+// Import the Shared Sizes==========================================================================
+use crate::sizes::{FORM_GAP, FORM_ROW_HEIGHT, FORM_TEXT_PADDING, FORM_TEXT_SIZE};
 
 // Import the Card Floating above the Page==========================================================
 use crate::popover::{Closing, Popover};
@@ -81,8 +81,13 @@ const DATE_BOX_WIDTH: f32 = FORM_TEXT_SIZE * 10.0;
 /// It is written as `2026-12-30`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Date {
+    // Define the Year==============================================================================
     year: i32,
+
+    // Define the Month from 1 to 12================================================================
     month: u8,
+
+    // Define the Day from 1========================================================================
     day: u8,
 }
 
@@ -95,6 +100,8 @@ pub struct Date {
 pub struct DatePicker {
     // Define the Chosen Date and the Outlined Day of Today=========================================
     date: Option<Date>,
+
+    // Define the Day the Calendar Marks as Today===================================================
     today: Date,
 
     // Define the First Day of the Month Shown======================================================
@@ -107,6 +114,7 @@ pub struct DatePicker {
 //==================================================================================================
 // Messages
 //==================================================================================================
+// Declare the Events of a Date Picker==============================================================
 /// What the user did in the calendar of a [`DatePicker`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DateEvent {

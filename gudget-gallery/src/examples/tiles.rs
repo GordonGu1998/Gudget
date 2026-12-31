@@ -14,6 +14,7 @@ use gudget::{Icon, fonts};
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Chosen Theme======================================================================
     pub theme: ThemeOption,
 }
 
@@ -33,6 +34,7 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Theme=============================================================
     ThemeSelected(ThemeOption),
 }
 

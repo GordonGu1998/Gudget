@@ -52,6 +52,8 @@ pub struct Camera {
     // Define the Center and the Radius of the Sphere around the Model in Meters====================
     /// Center of the sphere around the model, in meters.
     pub center: [f64; 3],
+
+    // Define the Radius of the Sphere around the Model=============================================
     /// Radius of the sphere around the model, in meters.
     pub radius: f64,
 

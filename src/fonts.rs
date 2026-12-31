@@ -17,8 +17,10 @@ use lucide_icons::LUCIDE_FONT_BYTES;
 //==================================================================================================
 // Define the Typeface of Every Program Inter Embedded Unmodified===================================
 const FAMILY: &str = "Inter";
+// Define the Font File of Inter Regular------------------------------------------------------------
 /// The font file of Inter Regular.
 pub const REGULAR_BYTES: &[u8] = include_bytes!("../assets/fonts/Inter/Inter-Regular.ttf");
+// Define the Font File of Inter Bold---------------------------------------------------------------
 /// The font file of Inter Bold.
 pub const BOLD_BYTES: &[u8] = include_bytes!("../assets/fonts/Inter/Inter-Bold.ttf");
 

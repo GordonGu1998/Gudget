@@ -3,6 +3,7 @@
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
 use iced::overlay::menu;
+use iced::widget::scrollable::{Direction, Scrollbar};
 use iced::widget::{
     button, container, pick_list, progress_bar, radio, rule, scrollable, text, text_editor,
     text_input, toggler,
@@ -36,6 +37,9 @@ pub const CONTROL_BORDER_WIDTH: f32 = 1.0;
 // Define the Width of a Scrollbar and of Its Scroller==============================================
 /// Width of a scrollbar.
 pub const SCROLLBAR_WIDTH: f32 = 6.0;
+
+// Define the Gap between a Column of Cards and Its Scrollbar=======================================
+const SCROLLBAR_GAP: f32 = 10.0;
 
 // Define the Opacity of the Accent behind a Selected Label in Each Theme===========================
 const LIGHT_TINT_OPACITY: f32 = 0.12;
@@ -321,8 +325,7 @@ pub fn get_text_box_style(theme: &Theme, status: text_input::Status) -> text_inp
 //   Description: Get the style of a dropdown with the border of a text box in every state.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
-/// The style of a dropdown, with the border of a text box.
-pub fn get_dropdown_style(theme: &Theme, status: pick_list::Status) -> pick_list::Style {
+fn get_dropdown_style(theme: &Theme, status: pick_list::Status) -> pick_list::Style {
     let palette = theme.extended_palette();
 
     // Darken the Border on Hover and Outline It in the Accent While Open===========================
@@ -578,6 +581,23 @@ pub fn get_stepper_style(is_first: bool) -> impl Fn(&Theme, button::Status) -> b
             ..button::Style::default()
         }
     }
+}
+
+//==================================================================================================
+// Function Name: get_thin_scrollbar
+//   Description: Get the thin vertical scrollbar of a column of cards set apart from the cards.
+//     Edit Date: Dec 3rd, 2026.
+//==================================================================================================
+/// The thin vertical scrollbar of a column of cards.
+///
+/// Use it with [`get_scrollbar_style`].
+pub fn get_thin_scrollbar() -> Direction {
+    Direction::Vertical(
+        Scrollbar::new()
+            .width(SCROLLBAR_WIDTH)
+            .scroller_width(SCROLLBAR_WIDTH)
+            .spacing(SCROLLBAR_GAP),
+    )
 }
 
 //==================================================================================================

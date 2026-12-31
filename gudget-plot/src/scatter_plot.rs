@@ -4,30 +4,33 @@
 // Import Components from the Iced Library==========================================================
 use iced::widget::image::Handle;
 
-// Import Components from the Standard Library======================================================
-use std::ops::Range;
-
 // Import Components from the Plotters Library======================================================
 use plotters::drawing::IntoDrawingArea;
-use plotters::prelude::{Circle, FontStyle, IntoLogRange, PathElement, RGBColor, Text};
+use plotters::prelude::{Circle, FontStyle, PathElement, RGBColor, Text};
 use plotters::style::Color;
 use plotters::style::text_anchor::{HPos, Pos, VPos};
+
+// Import the Logarithmic Axis with Its Labels======================================================
+use crate::axes::{draw_axes, get_axis_label_area};
+use crate::axis::{Axis, Scale, get_power_text};
 
 // Import the Bitmap Backend That Draws the Text with the Corrected Glyph Placement=================
 use crate::backend::PlotBackend;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
 use crate::chart::{
-    AXIS_TITLE_SIZE, AxisLabels, ChartStyle, PlotError, PlotResult, TICK_LABEL_SIZE,
-    X_LABEL_AREA_SIZE, check_range, empty_handle, get_chart_builder, get_plot_font, get_rgb_buffer,
-    get_rgba_handle, split_off_title,
+    AxisLabels, ChartStyle, PlotError, PlotResult, check_range, empty_handle, get_chart_builder,
+    get_plot_font, get_rgb_buffer, get_rgba_handle, split_off_title,
 };
 
 //==================================================================================================
 // Constants
 //==================================================================================================
-// Define the Value below Which a Tick Is Written with a Power of Ten===============================
-const SMALL_TICK: f64 = 0.999e-3;
+// Define the Smallest Power of Ten Written with Decimals===========================================
+const SMALLEST_POWER: i32 = -3;
+
+// Define the Fewest Decades of an Axis before the Space around the Points==========================
+const MIN_DECADES: f64 = 0.5;
 
 //==================================================================================================
 // State
@@ -36,16 +39,27 @@ const SMALL_TICK: f64 = 0.999e-3;
 /// One point of a scatter plot.
 #[derive(Debug, Clone, Copy)]
 pub struct ScatterPoint<'a> {
+    // Define the X Value===========================================================================
     /// The X value, which must be above zero.
     pub x: f64,
+
+    // Define the Y Value===========================================================================
     /// The Y value, which must be above zero.
     pub y: f64,
+
+    // Define the Name Written beside the Point=====================================================
     /// The name written beside the point.
     pub label: &'a str,
+
+    // Define the Color=============================================================================
     /// The color, as red, green and blue.
     pub color: [u8; 3],
+
+    // Define the Radius in Pixels==================================================================
     /// Radius in pixels.
     pub radius: u32,
+
+    // Define Whether the Point Stands Out with an Outline and a Bold Name==========================
     /// Whether the point stands out with an outline and a bold name.
     pub is_chosen: bool,
 }
@@ -54,73 +68,61 @@ pub struct ScatterPoint<'a> {
 /// The points of a scatter plot.
 #[derive(Debug, Clone, Copy)]
 pub struct ScatterPlotData<'a> {
+    // Define the Points============================================================================
     /// The points.
     pub points: &'a [ScatterPoint<'a>],
+
+    // Define the Symbol of the Ratio of Y to X=====================================================
     /// The symbol of the ratio Y/X. With one, lines of constant ratio are drawn and labeled.
     pub ratio_symbol: Option<&'a str>,
 }
 
 //==================================================================================================
-// Function Name: get_log_range
-//   Description: Get the range of a logarithmic axis around positive values.
-//     Edit Date: Oct 11th, 2026.
+// Function Name: get_log_axis
+//   Description: Get a logarithmic axis with some space around positive values.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
-fn get_log_range(values: impl Iterator<Item = f64>) -> Range<f64> {
+fn get_log_axis(values: impl Iterator<Item = f64>) -> Axis {
     let (low, high) = values.fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), value| {
         (low.min(value.log10()), high.max(value.log10()))
     });
-    if low > high {
-        return 1.0..10.0;
-    }
-    let span = (high - low).max(0.5);
-    let middle = 0.5 * (low + high);
-    let half = 0.5 * span * (1.0 + 2.0 / 7.0);
-    10.0_f64.powf(middle - half)..10.0_f64.powf(middle + half)
-}
-
-//==================================================================================================
-// Function Name: get_log_ticks
-//   Description: Get the values where a logarithmic axis is marked.
-//     Edit Date: Oct 11th, 2026.
-//==================================================================================================
-fn get_log_ticks(range: &Range<f64>) -> Vec<f64> {
-    let span = (range.end / range.start).log10();
-    let multiples: &[f64] = if span > 2.5 {
-        &[1.0]
-    } else if span > 1.2 {
-        &[1.0, 2.0, 5.0]
+    let range = if low > high {
+        1.0..10.0
     } else {
-        &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]
+        let span = (high - low).max(MIN_DECADES);
+        let middle = 0.5 * (low + high);
+        let half = 0.5 * span * (1.0 + 2.0 / 7.0);
+        10.0_f64.powf(middle - half)..10.0_f64.powf(middle + half)
     };
-    let first = range.start.log10().floor() as i32;
-    let last = range.end.log10().ceil() as i32;
-    (first..=last)
-        .flat_map(|power| {
-            multiples
-                .iter()
-                .map(move |multiple| multiple * 10.0_f64.powi(power))
-        })
-        .filter(|value| *value >= range.start * 0.999 && *value <= range.end * 1.001)
-        .collect()
+    Axis {
+        range,
+        scale: Scale::Logarithmic,
+    }
 }
 
 //==================================================================================================
-// Function Name: get_tick_text
-//   Description: Write the value of an axis mark without trailing zeros.
-//     Edit Date: Dec 30th, 2026.
+// Function Name: get_ratio_text
+//   Description: Write a multiple of a power of ten without trailing zeros.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
-fn get_tick_text(value: f64) -> String {
-    if value < SMALL_TICK {
-        return format!("{value:.0e}");
+fn get_ratio_text(multiple: f64, power: i32) -> String {
+    match (power, multiple == 1.0) {
+        (SMALLEST_POWER.., _) => {
+            let text = format!("{:.3}", multiple * 10.0_f64.powi(power));
+            text.trim_end_matches('0').trim_end_matches('.').to_string()
+        }
+        (_, true) => get_power_text(power),
+        (_, false) => format!("{multiple:.0}·{}", get_power_text(power)),
     }
-    let text = format!("{value:.3}");
-    text.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
 // Declare a Box of the Image in Pixels from Its Upper Left Corner to Its Lower Right One===========
 #[derive(Debug, Clone, Copy)]
 struct Box2D {
+    // Define the Corner at the Upper Left==========================================================
     low: (i32, i32),
+
+    // Define the Corner at the Lower Right=========================================================
     high: (i32, i32),
 }
 
@@ -153,9 +155,16 @@ impl Box2D {
 // Declare the Name Place of a Dot and How Its Text Hangs from the Point============================
 #[derive(Clone, Copy)]
 struct LabelPlace {
+    // Define the Area the Label Covers=============================================================
     area: Box2D,
+
+    // Define the Point the Label Is Drawn From=====================================================
     anchor: (i32, i32),
+
+    // Define the Side of the Label at the Point====================================================
     horizontal: HPos,
+
+    // Define the Height of the Label at the Point==================================================
     vertical: VPos,
 }
 
@@ -216,14 +225,13 @@ fn get_label_places(center: (i32, i32), radius: i32, size: (i32, i32)) -> Vec<La
 //==================================================================================================
 // Function Name: try_get_scatter_plot_handle
 //   Description: Generate the image of named dots on log axes.
-//     Edit Date: Nov 23rd, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 fn try_get_scatter_plot_handle(
     data: ScatterPlotData<'_>,
     labels: AxisLabels<'_>,
     style: ChartStyle<'_>,
 ) -> PlotResult<Handle> {
-    let AxisLabels { x_label, y_label } = labels;
     let ChartStyle {
         background_color,
         font_color,
@@ -239,10 +247,11 @@ fn try_get_scatter_plot_handle(
         .iter()
         .filter(|point| [point.x, point.y].iter().all(|v| v.is_finite() && *v > 0.0))
         .collect();
-    let x_range = get_log_range(points.iter().map(|point| point.x));
-    let y_range = get_log_range(points.iter().map(|point| point.y));
-    check_range(&x_range)?;
-    check_range(&y_range)?;
+    let x_axis = get_log_axis(points.iter().map(|point| point.x));
+    let y_axis = get_log_axis(points.iter().map(|point| point.y));
+    let [x_range, y_range] = [&x_axis.range, &y_axis.range];
+    check_range(x_range)?;
+    check_range(y_range)?;
     if !(x_range.start.is_normal() && y_range.start.is_normal()) {
         return Err(PlotError);
     }
@@ -262,55 +271,11 @@ fn try_get_scatter_plot_handle(
         let plot_area = split_off_title(&root, title, font_color, VPos::Center)?;
 
         // Build the Chart with a Logarithmic Axis on Both Sides====================================
-        let mut chart = get_chart_builder(&plot_area, X_LABEL_AREA_SIZE + 20).build_cartesian_2d(
-            (x_range.start..x_range.end).log_scale(),
-            (y_range.start..y_range.end).log_scale(),
-        )?;
-
-        // Draw the Frame and the Names of the Axes Leaving the Marks to Be Drawn below=============
-        chart
-            .configure_mesh()
-            .x_desc(x_label)
-            .y_desc(y_label)
-            .axis_desc_style(get_plot_font(AXIS_TITLE_SIZE, FontStyle::Normal).color(&font_color))
-            .x_label_formatter(&|_: &f64| String::new())
-            .y_label_formatter(&|_: &f64| String::new())
-            .axis_style(font_color)
-            .disable_mesh()
-            .draw()?;
-
-        // Draw a Line and a Value at Every Mark of Both Axes the Powers of Ten Stronger============
-        let mark_font = get_plot_font(TICK_LABEL_SIZE, FontStyle::Normal).color(&font_color);
+        let mut builder = get_chart_builder(&plot_area, get_axis_label_area(&y_axis));
+        let axes = [&x_axis, &y_axis];
+        let mut chart = draw_axes(&plot_area, &mut builder, axes, labels, font_color)?;
         let bottom_left = chart.backend_coord(&(x_range.start, y_range.start));
         let top_right = chart.backend_coord(&(x_range.end, y_range.end));
-        for value in get_log_ticks(&x_range) {
-            let is_power =
-                (value.log10().fract().abs() < 1e-9) || (1.0 - value.log10().fract() < 1e-9);
-            chart.draw_series(std::iter::once(PathElement::new(
-                [(value, y_range.start), (value, y_range.end)],
-                font_color.mix(if is_power { 0.25 } else { 0.08 }),
-            )))?;
-            let place = chart.backend_coord(&(value, y_range.start));
-            root.draw_text(
-                &get_tick_text(value),
-                &mark_font.clone().pos(Pos::new(HPos::Center, VPos::Top)),
-                (place.0, bottom_left.1 + 10),
-            )?;
-        }
-        for value in get_log_ticks(&y_range) {
-            let is_power =
-                (value.log10().fract().abs() < 1e-9) || (1.0 - value.log10().fract() < 1e-9);
-            chart.draw_series(std::iter::once(PathElement::new(
-                [(x_range.start, value), (x_range.end, value)],
-                font_color.mix(if is_power { 0.25 } else { 0.08 }),
-            )))?;
-            let place = chart.backend_coord(&(x_range.start, value));
-            root.draw_text(
-                &get_tick_text(value),
-                &mark_font.clone().pos(Pos::new(HPos::Right, VPos::Center)),
-                (bottom_left.0 - 12, place.1),
-            )?;
-        }
 
         // Draw the Lines of Constant Ratio at 1 and 3 Times Each Power of Ten======================
         if let Some(symbol) = data.ratio_symbol {
@@ -339,7 +304,7 @@ fn try_get_scatter_plot_handle(
                     (HPos::Right, VPos::Bottom)
                 };
                 chart.draw_series(std::iter::once(Text::new(
-                    format!("{symbol} = {}", get_tick_text(ratio)),
+                    format!("{symbol} = {}", get_ratio_text(multiple, power)),
                     (x_high, ratio * x_high),
                     line_font.clone().pos(Pos::new(side, edge)),
                 )))?;

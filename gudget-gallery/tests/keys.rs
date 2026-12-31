@@ -6,10 +6,9 @@ use gudget::button::get_primary_button;
 use gudget::color::{ColorEvent, ColorPicker};
 use gudget::date::{Date, DatePicker};
 use gudget::dialog::{Answer, Answers, get_dialog_layers, get_message_dialog};
-use gudget::entry::confirm_text;
 use gudget::fonts;
 use gudget::form::{get_text_area, get_text_box};
-use gudget::page::{Frame, get_frame};
+use gudget::page::{Frame, confirm_text, get_frame};
 
 // Import Components from the Iced Library==========================================================
 use iced::advanced::widget::operation::{Operation, Outcome, focusable::focus_next};

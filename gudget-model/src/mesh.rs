@@ -36,6 +36,8 @@ pub struct Mesh3D {
     // Define the Corner Points and Their Unit Normals in the Global Coordinates X Y Z in Meters====
     /// The corner points, in meters.
     pub positions: Vec<[f32; 3]>,
+
+    // Define the Unit Normal of Every Corner Point=================================================
     /// The unit normal of every corner point.
     pub normals: Vec<[f32; 3]>,
 
@@ -54,6 +56,8 @@ pub struct Mesh3D {
     // Define the Feature Lines and the Edge Number of Each Line====================================
     /// The two ends of every line, as indices of corner points.
     pub edges: Vec<[u32; 2]>,
+
+    // Define the Number of Every Line==============================================================
     /// The number of every line.
     pub edge_ids: Vec<u32>,
 

@@ -50,6 +50,8 @@ pub(crate) struct ChartData {
 
     // Define the Two Axes with Their Names and Units===============================================
     pub(crate) axes: [Axis; 2],
+
+    // Define the Names of the Horizontal and the Vertical Axis=====================================
     pub(crate) names: [Name; 2],
 
     // Define What the Plot Shows===================================================================
@@ -58,20 +60,31 @@ pub(crate) struct ChartData {
 
 // Declare a Name with Its Unit=====================================================================
 pub(crate) struct Name {
+    // Define the Words of the Name=================================================================
     text: String,
+
+    // Define the Unit without Its Brackets=========================================================
     unit: String,
 }
 
 // Declare the Content of a Plot====================================================================
 pub(crate) enum Content {
+    // Define the Lines of a Plot===================================================================
     Lines(Vec<LineValues>),
+
+    // Define the Cells of a Heatmap================================================================
     Table(TableValues),
 }
 
 // Declare the Points of a Line in the Order of the Horizontal Axis=================================
 pub(crate) struct LineValues {
+    // Define the Name of the Line==================================================================
     name: String,
+
+    // Define the Color of the Line=================================================================
     color: Color,
+
+    // Define the Points from Left to Right=========================================================
     points: Vec<LinePoint>,
 
     // Define Whether the Line Never Turns Back So It Has One Value at Every Place==================
@@ -81,15 +94,25 @@ pub(crate) struct LineValues {
 // Declare a Point with Its Places on the Axes and Its Values=======================================
 #[derive(Clone, Copy)]
 struct LinePoint {
+    // Define the Place on the Plot from 0 to 1=====================================================
     place: [f64; 2],
+
+    // Define the Values of the Point===============================================================
     value: [f64; 2],
 }
 
 // Declare the Cells of a Heatmap in the Unit Shown=================================================
 pub(crate) struct TableValues {
+    // Define the Value of Every Cell===============================================================
     pub(crate) values: Array2<f64>,
+
+    // Define the Name of the Values================================================================
     pub(crate) name: Name,
+
+    // Define the Colors of the Values==============================================================
     pub(crate) colormap: ColorMap,
+
+    // Define the Lowest and the Highest Value======================================================
     pub(crate) scale: ColorScale,
 }
 
@@ -118,10 +141,15 @@ pub struct Reading {
 /// One value with its name.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ReadingRow {
+    // Define the Name of the Value=================================================================
     /// The name of the value.
     pub name: String,
+
+    // Define the Value as a Text===================================================================
     /// The value as a text, with its unit.
     pub value: String,
+
+    // Define the Color and the Place of the Value in the Plot======================================
     /// The color and the place of the value in the plot.
     pub mark: Option<Mark>,
 }
@@ -130,8 +158,11 @@ pub struct ReadingRow {
 /// The color and the place of a value.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Mark {
+    // Define the Color of the Line or the Cell=====================================================
     /// The color of the line or the cell.
     pub color: Color,
+
+    // Define the Place of the Value on the Plot====================================================
     /// The place, as shares of the plot area from its left and its bottom.
     pub place: [f64; 2],
 }

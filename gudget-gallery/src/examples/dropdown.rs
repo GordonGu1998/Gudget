@@ -30,10 +30,13 @@ const MATERIALS: [&str; 8] = [
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Chosen Color Map==================================================================
     pub color_map: ColorMap,
 
     // Keep the Options with the Text Typed into the Dropdown=======================================
     pub materials: combo_box::State<&'static str>,
+
+    // Define the Chosen Material===================================================================
     pub material: Option<&'static str>,
 }
 
@@ -55,7 +58,10 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Color Map=========================================================
     ColorMapSelected(ColorMap),
+
+    // Define the Message for the Material==========================================================
     MaterialSelected(&'static str),
 }
 

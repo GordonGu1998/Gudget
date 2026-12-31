@@ -21,13 +21,23 @@ pub enum Group {
 
     // Define the Groups of the Essential Widgets===================================================
     Buttons,
+
+    // Define the Examples Which Take an Input======================================================
     Inputs,
+
+    // Define the Examples Which Lead through a Program=============================================
     Navigation,
+
+    // Define the Examples Which Answer the User====================================================
     Feedback,
+
+    // Define the Examples Which Arrange a Page=====================================================
     Layout,
 
     // Define the Groups with a Part of the Window of Their Own=====================================
     Plots,
+
+    // Define the Examples in 3D====================================================================
     Models,
 }
 

@@ -28,6 +28,7 @@ const MIN_POWER_DECADES: f64 = 2.0;
 const END_TOLERANCE: f64 = 1.0e-9;
 
 // Define the Steps within a Decade with a Label and with a Line of the Grid========================
+const SHORT_LABEL_STEPS: [f64; 5] = [1.0, 2.0, 3.0, 5.0, 7.0];
 const LABEL_STEPS: [f64; 3] = [1.0, 2.0, 5.0];
 const GRID_STEPS: [f64; 9] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0];
 
@@ -54,7 +55,10 @@ pub enum Scale {
 // Declare the Range and the Scale of an Axis=======================================================
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Axis {
+    // Define the First and the Last Value==========================================================
     pub(crate) range: Range<f64>,
+
+    // Define the Scale between Them================================================================
     pub(crate) scale: Scale,
 }
 
@@ -240,7 +244,7 @@ impl Ranged for Axis {
     //==============================================================================================
     // Function Name: key_points
     //   Description: Get the values with a label or with a line of the grid.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn key_points<Hint: KeyPointHint>(&self, hint: Hint) -> Vec<f64> {
         if self.is_even() {
@@ -253,6 +257,7 @@ impl Ranged for Axis {
         match hint.weight() {
             KeyPointWeight::Any if every == 1 => self.get_steps(&GRID_STEPS, 1),
             KeyPointWeight::Any => self.get_steps(&[1.0], 1),
+            KeyPointWeight::Bold if decades < 1.0 => self.get_steps(&SHORT_LABEL_STEPS, 1),
             KeyPointWeight::Bold if decades < MIN_POWER_DECADES => self.get_steps(&LABEL_STEPS, 1),
             KeyPointWeight::Bold => self.get_steps(&[1.0], every),
         }
@@ -276,7 +281,7 @@ impl Ranged for Axis {
 //   Description: Write a power of ten with a raised exponent.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
-fn get_power_text(exponent: i32) -> String {
+pub(crate) fn get_power_text(exponent: i32) -> String {
     let mut text = String::from("10");
     text.extend(exponent.to_string().chars().map(|digit| match digit {
         '-' => '⁻',

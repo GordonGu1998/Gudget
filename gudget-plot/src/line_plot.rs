@@ -22,16 +22,16 @@ use gudget::theme::get_line_colors;
 use crate::backend::PlotBackend;
 
 // Import the Axes and Their Labels=================================================================
-use crate::axis::{Axis, MAX_LABEL_COUNT, Scale};
+use crate::axes::{draw_axes, get_axis_label_area};
+use crate::axis::{Axis, Scale};
 use crate::label::{get_flat_margin, is_flat_range};
 use crate::marker::MarkerType;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
 use crate::chart::{
-    AXIS_TITLE_SIZE, AxisLabels, CHART_MARGIN, ChartStyle, MAX_MARK_SIZE, MarkerStyle, PlotResult,
-    TICK_LABEL_SIZE, TITLE_GAP, check_range, draw_marker_series, get_area_shares,
-    get_chart_builder, get_plot_font, get_rgb_buffer, get_rgb_color, get_rgba_handle,
-    get_x_label_count, get_y_label_area, split_off_title,
+    AxisLabels, CHART_MARGIN, ChartStyle, MAX_MARK_SIZE, MarkerStyle, PlotResult, TICK_LABEL_SIZE,
+    TITLE_GAP, check_range, draw_marker_series, get_area_shares, get_chart_builder, get_plot_font,
+    get_rgb_buffer, get_rgb_color, get_rgba_handle, split_off_title,
 };
 
 // Import the Values behind a Drawn Plot============================================================
@@ -42,6 +42,12 @@ use crate::reading::{Chart, ChartData, Content, LineValues, Name};
 //==================================================================================================
 // Define the Space above and below the Lines as a Share of Their Range=============================
 const Y_PAD_SHARE: f64 = 0.05;
+
+// Define the Most Pixels a Line Goes Up and Down before Only Its Ends per Column Are Drawn=========
+const MOST_TRAVEL: f64 = 1.0e6;
+
+// Define How Many Half Strokes the Inner Edge of a Corner May Reach================================
+const LONGEST_CORNER: f64 = 2.0;
 
 // Define the Decades below and above the Only Value of a Logarithmic Axis==========================
 const FLAT_DECADES: f64 = 0.5;
@@ -79,6 +85,8 @@ pub struct Line<'a> {
     // Define the Points============================================================================
     /// The X values of the points.
     pub x: &'a [f64],
+
+    // Define the Y Values of the Points============================================================
     /// The Y values of the points.
     pub y: &'a [f64],
 
@@ -93,12 +101,19 @@ pub struct Line<'a> {
 /// Use `..LinesSpec::default()` for the parts you do not set.
 #[derive(Debug, Clone, Copy)]
 pub struct LinesSpec<'a> {
+    // Define the Lines=============================================================================
     /// The lines.
     pub lines: &'a [Line<'a>],
+
+    // Define the Look of the Points and the Lines==================================================
     /// The look of the points and the lines.
     pub marker: MarkerStyle,
+
+    // Define the Scale of the Horizontal Axis======================================================
     /// The scale of the horizontal axis.
     pub x_scale: Scale,
+
+    // Define the Scale of the Vertical Axis========================================================
     /// The scale of the vertical axis.
     pub y_scale: Scale,
 
@@ -109,14 +124,22 @@ pub struct LinesSpec<'a> {
 
 // Declare a Line Ready to Draw with Only the Points That Have a Place==============================
 struct DrawnLine<'a> {
+    // Define the Name in the Legend================================================================
     name: &'a str,
+
+    // Define the Color of the Line=================================================================
     color: RGBColor,
+
+    // Define the Points Which Have a Place on the Axes=============================================
     points: Vec<(f64, f64)>,
 }
 
 // Declare a Row of the Legend with the Width of All Names and of Each One==========================
 struct LegendRow<'a> {
+    // Define the Width of the Row in Pixels========================================================
     width: i32,
+
+    // Define the Lines with the Widths of Their Names==============================================
     names: Vec<(&'a DrawnLine<'a>, i32)>,
 }
 
@@ -249,6 +272,92 @@ fn get_flat_axis_range(value: f64, scale: Scale, noise: f64) -> Range<f64> {
 }
 
 //==================================================================================================
+// Function Name: get_drawn_points
+//   Description: Get the points to draw which are the ends of every column of a jumping line.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+fn get_drawn_points(
+    points: &[(f64, f64)],
+    [x_axis, y_axis]: [&Axis; 2],
+    (width, height): (u32, u32),
+) -> Vec<(f64, f64)> {
+    // Draw Every Point of a Line Which Goes Up and Down Little=====================================
+    let travel: f64 = points
+        .windows(2)
+        .map(|pair| (y_axis.get_place(pair[1].1) - y_axis.get_place(pair[0].1)).abs())
+        .sum();
+    if travel * f64::from(height) <= MOST_TRAVEL {
+        return points.to_vec();
+    }
+
+    // Keep the Lowest and the Highest Point of Every Column of Pixels in Their Order===============
+    let get_column = |point: &(f64, f64)| (x_axis.get_place(point.0) * f64::from(width)) as i64;
+    points
+        .chunk_by(|first, second| get_column(first) == get_column(second))
+        .flat_map(|column| {
+            let mut ends = [column[0]; 2];
+            let mut is_rising = true;
+            for &point in column {
+                if point.1 < ends[0].1 {
+                    ends[0] = point;
+                    is_rising = false;
+                }
+                if point.1 > ends[1].1 {
+                    ends[1] = point;
+                    is_rising = true;
+                }
+            }
+            let [low, high] = ends;
+            let ordered = if is_rising { [low, high] } else { [high, low] };
+            ordered.into_iter().take(column.len())
+        })
+        .collect()
+}
+
+//==================================================================================================
+// Function Name: split_at_spikes
+//   Description: Split a line at each corner too sharp for the drawing library to join.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+fn split_at_spikes(
+    points: &[(f64, f64)],
+    pixels: &[(i32, i32)],
+    radius: f64,
+) -> Vec<Vec<(f64, f64)>> {
+    let mut pieces = vec![Vec::with_capacity(points.len())];
+    let mut corner: [Option<(i32, i32)>; 2] = [None; 2];
+    for (index, (&point, &pixel)) in points.iter().zip(pixels).enumerate() {
+        // Start a New Piece at the Corner before This Point========================================
+        if corner[1] != Some(pixel) {
+            if let [Some(before), Some(at)] = corner
+                && is_spike(before, at, pixel, radius)
+            {
+                pieces.push(vec![points[index - 1]]);
+            }
+            corner = [corner[1], Some(pixel)];
+        }
+        if let Some(piece) = pieces.last_mut() {
+            piece.push(point);
+        }
+    }
+    pieces
+}
+
+//==================================================================================================
+// Function Name: is_spike
+//   Description: Check whether the inner edge of a corner reaches past one of its two sides.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+fn is_spike(before: (i32, i32), at: (i32, i32), after: (i32, i32), radius: f64) -> bool {
+    let get_side = |end: (i32, i32)| [f64::from(end.0 - at.0), f64::from(end.1 - at.1)];
+    let [first, second] = [get_side(before), get_side(after)];
+    let [length, other] = [first, second].map(|side| side[0].hypot(side[1]));
+    let cosine = (first[0] * second[0] + first[1] * second[1]) / (length * other);
+    let reach = radius / (0.5 * (1.0 - cosine)).max(0.0).sqrt();
+    reach > LONGEST_CORNER * radius && reach > length.min(other)
+}
+
+//==================================================================================================
 // Function Name: draw_legend
 //   Description: Draw the names in centered rows and give the area below them.
 //     Edit Date: Dec 30th, 2026.
@@ -306,7 +415,7 @@ fn draw_legend<DB: DrawingBackend>(
 //==================================================================================================
 // Function Name: try_get_lines_chart
 //   Description: Draw lines over two axes and keep their values.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 fn try_get_lines_chart(
     spec: LinesSpec<'_>,
@@ -344,13 +453,7 @@ fn try_get_lines_chart(
     }
 
     // Widen the Label Area When the Labels Are Longer Than Usual===================================
-    let y_label_area = match y_axis.scale {
-        Scale::Linear => {
-            let [low, high] = [y_axis.range.start, y_axis.range.end];
-            get_y_label_area(&y_axis.get_label(low), &y_axis.get_label(high))
-        }
-        Scale::Logarithmic => get_y_label_area(&y_axis.get_longest_label(), ""),
-    };
+    let y_label_area = get_axis_label_area(&y_axis);
 
     // Declare a Mutable Buffer to Store the RGB Values for the Image===============================
     let mut rgb_buffer = get_rgb_buffer(size)?;
@@ -369,44 +472,27 @@ fn try_get_lines_chart(
             plot_area = draw_legend(&plot_area, &lines, y_label_area, font_color)?;
         }
 
-        // Take Fewer Labels When Long Ones Would Touch=============================================
-        let num_label = if x_axis.is_even() {
-            get_x_label_count(&plot_area, y_label_area, &x_axis.range, |value| {
-                x_axis.get_label(value)
-            })
-        } else {
-            MAX_LABEL_COUNT
-        };
-
-        // Build the Cartesian Chart================================================================
+        // Build the Chart with Its Axes============================================================
         let mut builder = get_chart_builder(&plot_area, y_label_area);
         if has_legend {
             builder.margin_top(LEGEND_GAP);
         }
-        let mut chart = builder.build_cartesian_2d(x_axis.clone(), y_axis.clone())?;
-
-        // Configure and Draw the Mesh==============================================================
-        chart
-            .configure_mesh()
-            .x_desc(labels.x_label)
-            .y_desc(labels.y_label)
-            .axis_desc_style(get_plot_font(AXIS_TITLE_SIZE, FontStyle::Normal).color(&font_color))
-            .label_style(get_plot_font(TICK_LABEL_SIZE, FontStyle::Normal).color(&font_color))
-            .x_labels(num_label)
-            .x_label_formatter(&|value: &f64| x_axis.get_label(*value))
-            .y_label_formatter(&|value: &f64| y_axis.get_label(*value))
-            .axis_style(font_color)
-            .bold_line_style(font_color.mix(0.25))
-            .light_line_style(font_color.mix(0.08))
-            .draw()?;
+        let axes = [&x_axis, &y_axis];
+        let mut chart = draw_axes(&plot_area, &mut builder, axes, labels, font_color)?;
 
         // Draw Each Line through Its Points and the Markers over It================================
         let thickness = spec.marker.line_thickness.clamp(0, MAX_MARK_SIZE) * 2;
+        let plot_size = chart.plotting_area().dim_in_pixel();
         for line in &lines {
-            chart.draw_series(std::iter::once(PathElement::new(
-                line.points.clone(),
-                line.color.stroke_width(thickness as u32),
-            )))?;
+            let points = get_drawn_points(&line.points, axes, plot_size);
+            let pixels: Vec<_> = points.iter().map(|p| chart.backend_coord(p)).collect();
+            let stroke = line.color.stroke_width(thickness as u32);
+            let pieces = split_at_spikes(&points, &pixels, 0.5 * f64::from(thickness));
+            chart.draw_series(
+                pieces
+                    .into_iter()
+                    .map(|piece| PathElement::new(piece, stroke)),
+            )?;
             draw_marker_series(
                 &mut chart,
                 line.points.iter().copied(),

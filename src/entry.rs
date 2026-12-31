@@ -1,14 +1,4 @@
 //==================================================================================================
-// Import
-//==================================================================================================
-// Import Components from the Iced Library==========================================================
-use iced::Task;
-use iced::advanced::widget::operate;
-
-// Import the Question to the Box with the Cursor===================================================
-use crate::focus::Confirm;
-
-//==================================================================================================
 // Constants
 //==================================================================================================
 // Define the Fewest Decimals of a Text and the Most Before It Turns into a Power of Ten============
@@ -80,7 +70,7 @@ fn get_exact_text(
 //==================================================================================================
 // Function Name: get_unit_text
 //   Description: Write an SI value in the unit of its text box with every digit it needs.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// Writes a value in the unit of its text box.
 ///
@@ -144,7 +134,7 @@ pub fn validate_non_negative_float(
 //==================================================================================================
 // Function Name: validate_si_float
 //   Description: Parse a float and keep the stored value unless a new valid text is entered.
-//     Edit Date: Nov 27th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// Reads a number in the unit of its box and accepts it when `is_valid` does.
 ///
@@ -209,24 +199,4 @@ pub fn validate_float_range(
         |v| v,
         |v| v > lower_exclusive && v <= upper_inclusive && v.is_finite(),
     )
-}
-
-//==================================================================================================
-// Function Name: confirm_text
-//   Description: Get the task which confirms the text of the box with the cursor.
-//     Edit Date: Dec 30th, 2026.
-//==================================================================================================
-/// Confirms the number the user is still typing, as Enter does.
-///
-/// Return it before saving or running from a menu or a shortcut, where the user may never leave
-/// the box: `confirm_text().chain(Task::done(Message::Save))`. It does nothing without a changed
-/// text. The window has to come from [`get_frame`](crate::page::get_frame) or
-/// [`get_dialog_layers`](crate::dialog::get_dialog_layers), and `Message` is the type of its
-/// messages there.
-pub fn confirm_text<Message: Clone + Send + 'static>() -> Task<Message> {
-    operate(Confirm { messages: None }).then(|messages: Vec<Message>| {
-        messages.into_iter().fold(Task::none(), |task, message| {
-            task.chain(Task::done(message))
-        })
-    })
 }

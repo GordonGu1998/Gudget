@@ -6,16 +6,13 @@ use iced::widget::text::Wrapping;
 use iced::widget::{button, column, container, pick_list, scrollable, text};
 use iced::{Element, Length, Padding};
 
-// Import the Thin Scrollbar========================================================================
-use crate::card::get_thin_scrollbar;
-
 // Import the Card Floating above the Page==========================================================
 use crate::popover::Popover;
 
 // Import the Style of the Box and of the Open List=================================================
 use crate::style::{
     get_closed_dropdown_style, get_field_button_style, get_list_item_style, get_menu_style,
-    get_scrollbar_style,
+    get_scrollbar_style, get_thin_scrollbar,
 };
 
 //==================================================================================================

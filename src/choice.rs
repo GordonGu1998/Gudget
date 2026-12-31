@@ -5,8 +5,8 @@
 use iced::widget::{Column, container, radio, toggler};
 use iced::{Alignment, Element, Length};
 
-// Import the Sizes of a Form=======================================================================
-use crate::form::{FORM_ROW_HEIGHT, FORM_TEXT_SIZE};
+// Import the Shared Sizes==========================================================================
+use crate::sizes::{FORM_ROW_HEIGHT, FORM_TEXT_SIZE};
 
 // Import the Styles of the Controls from the Style Module==========================================
 use crate::style::{get_radio_style, get_switch_style};

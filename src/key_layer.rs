@@ -25,6 +25,8 @@ pub struct KeyLayer<'a, Message> {
 
     // Define the Messages of the Enter Key and of the Escape Key===================================
     on_enter: Option<Message>,
+
+    // Define the Message Sent by the Escape Key====================================================
     on_escape: Option<Message>,
 }
 
@@ -133,7 +135,7 @@ impl<Message: Clone + 'static> Widget<Message, Theme, Renderer> for KeyLayer<'_,
     //==============================================================================================
     // Function Name: operate
     //   Description: Pass an operation to the content.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn operate(
         &mut self,
@@ -165,7 +167,7 @@ impl<Message: Clone + 'static> Widget<Message, Theme, Renderer> for KeyLayer<'_,
     //==============================================================================================
     // Function Name: update
     //   Description: Keep the keys from a covered layer and act on Tab Enter and Escape.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn update(
         &mut self,
@@ -245,7 +247,7 @@ impl<Message: Clone + 'static> Widget<Message, Theme, Renderer> for KeyLayer<'_,
     //==============================================================================================
     // Function Name: draw
     //   Description: Draw the content.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn draw(
         &self,

@@ -16,7 +16,7 @@ use lucide_icons::Icon;
 
 // Import the Typeface the Sizes of a Form and the Style of What Opens from a Control===============
 use crate::fonts;
-use crate::form::{FORM_GAP, FORM_TEXT_PADDING, FORM_TEXT_SIZE};
+use crate::sizes::{FORM_GAP, FORM_TEXT_PADDING, FORM_TEXT_SIZE};
 use crate::style::{CONTROL_BORDER_WIDTH, get_menu_style, get_sign_border};
 use crate::theme::{SignColors, get_sign_colors};
 
@@ -65,10 +65,19 @@ pub enum Sign {
 //==================================================================================================
 // Declare a Sign on the Screen with the Visible Part of Its Box====================================
 pub struct Mark {
+    // Define the Sign to Draw======================================================================
     pub sign: Sign,
+
+    // Define the Place of the Box==================================================================
     pub bounds: Rectangle,
+
+    // Define the Part of the Box in Sight==========================================================
     pub clip: Rectangle,
+
+    // Define the Width of the Typed Text===========================================================
     pub text_width: f32,
+
+    // Define the Opacity from 0 to 1===============================================================
     pub opacity: f32,
 }
 

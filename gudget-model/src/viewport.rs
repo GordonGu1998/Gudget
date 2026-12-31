@@ -45,12 +45,16 @@ pub enum ViewportEvent {
     // Define a Drag in Pixels over a Viewport of a Given Height Which Pans or Orbits===============
     /// The mouse moved with a button held.
     Dragged {
+        // Define the Pixels to the Right after the Last Event--------------------------------------
         /// Pixels to the right since the last event.
         dx: f64,
+        // Define the Pixels Down after the Last Event----------------------------------------------
         /// Pixels down since the last event.
         dy: f64,
+        // Define Whether the Drag Moves the Model Instead of Turning It----------------------------
         /// Whether the drag moves the model instead of turning it.
         pan: bool,
+        // Define the Height of the View in Pixels--------------------------------------------------
         /// Height of the view in pixels.
         height: f64,
     },
@@ -62,23 +66,33 @@ pub enum ViewportEvent {
     // Define the Click Position in Normalized Viewport Coordinates=================================
     /// The mouse moved without a button held. It is sent only when picking is on.
     Hovered {
+        // Define the Position across the View------------------------------------------------------
         /// Position across the view.
         x: f64,
+        // Define the Position Up the View----------------------------------------------------------
         /// Position up the view.
         y: f64,
+        // Define the Width of the View Divided by Its Height---------------------------------------
         /// Width of the view divided by its height.
         aspect: f64,
+        // Define the Height of the View in Pixels--------------------------------------------------
         /// Height of the view in pixels.
         height: f64,
     },
+
+    // Tell That the Left Button Was Clicked without a Drag=========================================
     /// The left button was clicked without a drag. It is sent only when picking is on.
     Clicked {
+        // Define the Position across the View------------------------------------------------------
         /// Position across the view.
         x: f64,
+        // Define the Position Up the View----------------------------------------------------------
         /// Position up the view.
         y: f64,
+        // Define the Width of the View Divided by Its Height---------------------------------------
         /// Width of the view divided by its height.
         aspect: f64,
+        // Define the Height of the View in Pixels--------------------------------------------------
         /// Height of the view in pixels.
         height: f64,
     },
@@ -86,12 +100,16 @@ pub enum ViewportEvent {
     // Define the Wheel Step Count Positive for Zooming In==========================================
     /// The wheel was turned over the view.
     Zoomed {
+        // Define the Steps of the Wheel------------------------------------------------------------
         /// Steps of the wheel, positive to zoom in.
         steps: f64,
+        // Define the Position across the View------------------------------------------------------
         /// Position across the view.
         x: f64,
+        // Define the Position Up the View----------------------------------------------------------
         /// Position up the view.
         y: f64,
+        // Define the Width of the View Divided by Its Height---------------------------------------
         /// Width of the view divided by its height.
         aspect: f64,
     },
@@ -123,10 +141,19 @@ pub struct Viewport3D<'a, Message> {
 /// What the layer remembers between two events of the mouse.
 #[derive(Debug, Default)]
 pub struct ViewportState {
+    // Define the Mouse Button Held Down============================================================
     held: Option<Button>,
+
+    // Define the Last Place of the Mouse===========================================================
     last: Option<Point>,
+
+    // Define the Place Where the Button Went Down==================================================
     pressed_at: Option<Point>,
+
+    // Define Whether the Mouse Moved with the Button Down==========================================
     moved: bool,
+
+    // Define Whether the Shift Key Is Held Down====================================================
     shift: bool,
 }
 

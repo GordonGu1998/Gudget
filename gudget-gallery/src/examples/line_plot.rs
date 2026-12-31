@@ -26,7 +26,10 @@ const RESOLUTION: u32 = 1200;
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Scale of Both Axes================================================================
     pub scale: Scale,
+
+    // Define the Chart with the Choices It Is Drawn With===========================================
     pub chart: Option<(Scale, Theme, Chart)>,
 }
 
@@ -47,6 +50,7 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Scale=============================================================
     ScaleSelected(Scale),
 }
 

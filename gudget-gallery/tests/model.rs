@@ -181,7 +181,10 @@ fn send(view: &ModelView, pick: bool, events: &[(Point, Event)]) -> Vec<Viewport
 
 // Declare a Window without a Screen with the Renderer of a Name====================================
 struct Window {
+    // Define the Renderer without a Screen=========================================================
     renderer: iced::Renderer,
+
+    // Define the State Kept between Frames=========================================================
     cache: Cache,
 }
 

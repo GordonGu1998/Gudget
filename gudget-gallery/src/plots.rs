@@ -55,11 +55,22 @@ const MATERIALS: [(&str, f64, f64, [u8; 3], u32); 6] = [
 // Declare the Plots of the Example=================================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlotKind {
+    // Define the Heatmap of a Table of Values======================================================
     Heatmap,
+
+    // Define the Heatmap of Named Areas============================================================
     Categories,
+
+    // Define the Heatmap of Named Areas with Values================================================
     Graded,
+
+    // Define the Plot of Several Lines=============================================================
     Line,
+
+    // Define the Plot of Named Points==============================================================
     Scatter,
+
+    // Define the Plot in 3D========================================================================
     Model,
 }
 

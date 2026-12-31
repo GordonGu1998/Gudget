@@ -16,8 +16,13 @@ use gudget::pill::get_segmented_pill;
 //==================================================================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Detail {
+    // Define the Fewest Points=====================================================================
     Coarse,
+
+    // Define the Usual Number of Points============================================================
     Medium,
+
+    // Define the Most Points=======================================================================
     Fine,
 }
 
@@ -25,10 +30,19 @@ pub enum Detail {
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Chosen Number of Points===========================================================
     pub detail: Detail,
+
+    // Define Whether the Grid Is Shown=============================================================
     pub has_grid: bool,
+
+    // Define Whether the Wave Moves================================================================
     pub is_moving: bool,
+
+    // Define Whether the View Is in 3D=============================================================
     pub is_3d: bool,
+
+    // Define Whether the Wave Is Shown=============================================================
     pub is_shown: bool,
 }
 
@@ -52,10 +66,19 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Number of Points==================================================
     DetailSelected(Detail),
+
+    // Define the Message for the Grid==============================================================
     GridToggled(bool),
+
+    // Define the Message for the Movement==========================================================
     MovingToggled(bool),
+
+    // Define the Message for the 2D and the 3D View================================================
     ViewSelected(bool),
+
+    // Define the Message for the Wave==============================================================
     ShownToggled(bool),
 }
 

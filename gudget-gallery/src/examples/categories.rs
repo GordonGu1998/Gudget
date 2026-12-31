@@ -26,6 +26,7 @@ const RESOLUTION: u32 = 1200;
 //==================================================================================================
 #[derive(Default)]
 pub struct Example {
+    // Define the Picture with the Theme It Is Drawn In=============================================
     pub image: Option<(Theme, Handle)>,
 }
 

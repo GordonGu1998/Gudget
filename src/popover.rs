@@ -79,8 +79,13 @@ pub struct Popover<'a, Message> {
 // Declare What the Trigger Remembers between Two Views=============================================
 #[derive(Default)]
 struct PopoverState {
+    // Define Whether the Card Is Open==============================================================
     is_open: bool,
+
+    // Define Whether the Mouse Is over the Button==================================================
     is_hovered: bool,
+
+    // Define the Text Being Typed in the Card======================================================
     edit: Edit,
 
     // Define the Size of the Window around an Open Card============================================
@@ -91,10 +96,14 @@ struct PopoverState {
 struct OpenCard<'a, 'b, Message> {
     // Define the Content with Its State============================================================
     content: &'b mut Element<'a, Message>,
+
+    // Define the State of the Content==============================================================
     tree: &'b mut Tree,
 
     // Define Whether the Card Is Still Open and When It Closes=====================================
     is_open: &'b mut bool,
+
+    // Define the Ways to Close the Card============================================================
     closing: Closing<Message>,
 
     // Define How the Card Confirms a Text Box If It Has One========================================

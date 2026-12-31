@@ -43,10 +43,13 @@ const COLORBAR_ROOM: f32 = 72.0;
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Chosen Color Map==================================================================
     pub color_map: ColorMap,
 
     // Build the Wave When It Is First Shown========================================================
     pub wave: Option<(ColorMap, Arc<Mesh3D>)>,
+
+    // Define the View of the Wave==================================================================
     pub view: ModelView,
 }
 
@@ -68,8 +71,13 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Color Map=========================================================
     ColorMapSelected(ColorMap),
+
+    // Define the Message for the Mouse over the View===============================================
     ViewportChanged(ViewportEvent),
+
+    // Define the Message for the Fit Button========================================================
     FitPressed,
 }
 

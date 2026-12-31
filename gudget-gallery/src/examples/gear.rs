@@ -31,8 +31,13 @@ const PICKED_COLOR: [u8; 3] = [255, 150, 40];
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Model of the Gear=================================================================
     pub gear: Arc<Mesh3D>,
+
+    // Define the Face under the Mouse==============================================================
     pub picked: Option<u32>,
+
+    // Define the View of the Gear==================================================================
     pub view: ModelView,
 }
 
@@ -54,7 +59,10 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Mouse over the View===============================================
     ViewportChanged(ViewportEvent),
+
+    // Define the Message for the Fit Button========================================================
     FitPressed,
 }
 

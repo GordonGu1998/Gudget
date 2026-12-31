@@ -30,7 +30,10 @@ const RESOLUTION: u32 = 1200;
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Chosen Color Map==================================================================
     pub color_map: ColorMap,
+
+    // Define the Chart with the Choices It Is Drawn With===========================================
     pub chart: Option<(ColorMap, Theme, Chart)>,
 }
 
@@ -51,6 +54,7 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Color Map=========================================================
     ColorMapSelected(ColorMap),
 }
 

@@ -14,7 +14,7 @@ use iced::{Size, window};
 //==================================================================================================
 // Function Name: main
 //   Description: Show every widget of the library in one window.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn main() -> iced::Result {
     // Give the Plots Their Typeface before the First One Is Drawn==================================

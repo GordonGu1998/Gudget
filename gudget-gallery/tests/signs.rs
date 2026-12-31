@@ -4,10 +4,9 @@
 // Import the Widgets under Test====================================================================
 use gudget::color::{ColorEvent, ColorPicker};
 use gudget::dialog::get_dialog_layers;
-use gudget::entry::confirm_text;
 use gudget::fonts;
 use gudget::form::{FORM_TEXT_SIZE, get_text_box};
-use gudget::page::{Frame, get_frame};
+use gudget::page::{Frame, confirm_text, get_frame};
 use gudget::style::get_menu_style;
 use gudget::theme::{ThemeOption, get_window_style};
 
@@ -51,9 +50,16 @@ const REFUSED: [[u8; 3]; 2] = [[0xDC, 0x26, 0x26], [0xF8, 0x71, 0x71]];
 // Declare What the Widgets of the Test Window Send=================================================
 #[derive(Debug, Clone, PartialEq)]
 enum Sent {
+    // Tell Which Box Holds Which Text==============================================================
     Typed(usize, String),
+
+    // Tell Which Box Is Confirmed==================================================================
     Confirmed(usize),
+
+    // Tell What the Color Picker Sends=============================================================
     Mixed(ColorEvent),
+
+    // Tell That the Theme Changes==================================================================
     Turned,
 }
 
@@ -78,16 +84,31 @@ enum Page {
 
 // Declare a Program Which Takes Numbers from Zero to a Hundred=====================================
 struct Program {
+    // Define the Page with the Boxes===============================================================
     page: Page,
+
+    // Define the Texts in the Boxes================================================================
     texts: [String; 3],
+
+    // Define the Values the Program Keeps==========================================================
     kept: [String; 3],
+
+    // Define the Color Picker under Test===========================================================
     color: ColorPicker,
 
     // Define the Window with Its Time and the Place of the Mouse===================================
     renderer: iced::Renderer,
+
+    // Define the State Kept between Frames=========================================================
     cache: Option<Cache>,
+
+    // Define the Time of the Test==================================================================
     now: Instant,
+
+    // Define the Place of the Mouse================================================================
     mouse: Point,
+
+    // Define Whether the Theme Is Dark=============================================================
     is_dark: bool,
 }
 

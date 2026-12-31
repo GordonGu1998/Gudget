@@ -30,6 +30,7 @@ use crate::help::get_tip_at;
 //==================================================================================================
 // Define the Size of the Text and the Narrowest Width and Padding of a Segment=====================
 const PILL_TEXT_SIZE: f32 = 16.0;
+// Define the Width of the Narrowest Segment of a Switch--------------------------------------------
 /// Width of the narrowest segment of a switch.
 pub const PILL_SEGMENT_WIDTH: f32 = 44.0;
 const PILL_PADDING: f32 = 5.0;

@@ -42,10 +42,19 @@ const COMMENT_OPACITY: f32 = 0.65;
 // Declare the Kinds of a Piece of Code=============================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Token {
+    // Mark Text without a Special Meaning==========================================================
     Plain,
+
+    // Mark a Word of the Language==================================================================
     Keyword,
+
+    // Mark a Text in Quotes========================================================================
     Text,
+
+    // Mark a Number================================================================================
     Number,
+
+    // Mark a Comment===============================================================================
     Comment,
 }
 

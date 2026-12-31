@@ -14,12 +14,16 @@ pub struct Solids {
     // Define the Corner Points and Their Unit Normals in the Global Coordinates X Y Z in Meters====
     /// The corner points, in meters.
     pub positions: Vec<[f32; 3]>,
+
+    // Define the Unit Normal of Every Corner Point=================================================
     /// The unit normal of every corner point.
     pub normals: Vec<[f32; 3]>,
 
     // Define the Triangles Wound Counterclockwise Seen from outside and the Color of Each==========
     /// The corners of every triangle, counterclockwise seen from outside.
     pub triangles: Vec<[u32; 3]>,
+
+    // Define the Color of Every Triangle===========================================================
     /// The color of every triangle, as red, green and blue.
     pub colors: Vec<[u8; 3]>,
 }
@@ -28,10 +32,15 @@ pub struct Solids {
 /// What stands out in a model.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Highlights {
+    // Define the Face Numbers with Their Colors====================================================
     /// Face numbers with their colors. The last entry of a face counts.
     pub faces: Vec<(u32, [u8; 3])>,
+
+    // Define the Line Numbers with Their Colors====================================================
     /// Line numbers with their colors. The last entry of a line counts.
     pub edges: Vec<(u32, [u8; 3])>,
+
+    // Define the Solids Drawn beside the Model=====================================================
     /// The solids drawn beside the model.
     pub solids: Arc<Solids>,
 }
@@ -73,8 +82,12 @@ pub struct ModelColors {
     // Define the Background Body and Lines Colors==================================================
     /// The color behind the model.
     pub background: [u8; 3],
+
+    // Define the Color of the Faces================================================================
     /// The color of the faces.
     pub body: [u8; 3],
+
+    // Define the Color of the Lines================================================================
     /// The color of the lines.
     pub line: [u8; 3],
 }

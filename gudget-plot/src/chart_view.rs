@@ -69,13 +69,17 @@ const CROSS_EDGE: Color = Color {
 ///
 /// A line plot lists the value of every line, and a heatmap shows the value of the cell.
 pub struct ChartView {
+    // Define the Chart to Show=====================================================================
     chart: Chart,
+
+    // Define the Picture of the Chart==============================================================
     image: AllocatedImage,
 }
 
 // Declare Whether the Values Were Shown at the Last Move of the Mouse==============================
 #[derive(Default)]
 struct HoverState {
+    // Define Whether the Mouse Is over the Plot====================================================
     is_hovered: bool,
 }
 
@@ -428,9 +432,33 @@ fn get_box_bounds(
 }
 
 //==================================================================================================
+// Function Name: get_box_rows
+//   Description: Get the rows that fit and the number left out keeping those next to the mouse.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+fn get_box_rows(rows: &[ReadingRow], up: f64, most: usize) -> (Vec<&ReadingRow>, usize) {
+    if rows.len() <= most {
+        return (rows.iter().collect(), 0);
+    }
+
+    // Keep One Row for the Number of Values Left Out===============================================
+    let get_distance = |index: usize| {
+        let mark = rows[index].mark;
+        mark.map_or(f64::INFINITY, |mark| (mark.place[1] - up).abs())
+    };
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    order.sort_by(|&first, &second| get_distance(first).total_cmp(&get_distance(second)));
+    order.truncate(most.saturating_sub(1).max(1));
+    order.sort_unstable();
+    let kept: Vec<_> = order.into_iter().map(|index| &rows[index]).collect();
+    let num_left = rows.len() - kept.len();
+    (kept, num_left)
+}
+
+//==================================================================================================
 // Function Name: draw_box
 //   Description: Draw the names and the values in a box beside the mouse.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 fn draw_box<Renderer: text::Renderer<Font = Font>>(
     renderer: &mut Renderer,
@@ -439,25 +467,32 @@ fn draw_box<Renderer: text::Renderer<Font = Font>>(
     position: Point,
     reading: &Reading,
 ) {
-    // Fit the Box to Its Longest Name and Its Longest Value========================================
+    // Keep the Rows Which Fit between the Top of the Plot and the Bottom of the Picture============
     let [side, end] = BOX_PADDING;
+    let (bounds, plot) = areas;
+    let title = reading.title.as_deref();
+    let num_title = usize::from(title.is_some());
+    let room = bounds.y + bounds.height - plot.y - 2.0 * (EDGE_GAP + end);
+    let most = ((room / ROW_HEIGHT) as usize).saturating_sub(num_title);
+    let up = 1.0 - f64::from((position.y - plot.y) / plot.height);
+    let (rows, num_left) = get_box_rows(&reading.rows, up, most);
+    let rest = (num_left > 0).then(|| format!("{num_left} more"));
+
+    // Fit the Box to Its Longest Name and Its Longest Value========================================
     let get_longest = |get: fn(&ReadingRow) -> &str, font| {
-        reading
-            .rows
-            .iter()
+        rows.iter()
             .map(|row| get_width::<Renderer>(get(row), font))
             .fold(0.0, f32::max)
     };
     let names = get_longest(|row| &row.name, REGULAR);
     let values = get_longest(|row| &row.value, BOLD);
-    let title = reading.title.as_deref();
     let title_width = title.map_or(0.0, |title| get_width::<Renderer>(title, REGULAR));
-    let num_row = reading.rows.len() + usize::from(title.is_some());
+    let num_row = rows.len() + num_title + usize::from(rest.is_some());
     let size = Size::new(
         (KEY_WIDTH + names + VALUE_GAP + values).max(title_width) + 2.0 * side,
         num_row as f32 * ROW_HEIGHT + 2.0 * end,
     );
-    let across = get_point(areas.1, reading.place).x;
+    let across = get_point(plot, reading.place).x;
     let bounds = get_box_bounds(areas, size, across, position.y);
 
     // Raise the Box above the Card in the Dark Theme Too===========================================
@@ -486,7 +521,7 @@ fn draw_box<Renderer: text::Renderer<Font = Font>>(
         renderer.fill_text(line, Point::new(left, middle), quiet, bounds);
         middle += ROW_HEIGHT;
     }
-    for row in &reading.rows {
+    for row in rows {
         if let Some(mark) = row.mark {
             let size = if reading.is_cell {
                 CELL_SIZE
@@ -508,5 +543,9 @@ fn draw_box<Renderer: text::Renderer<Font = Font>>(
         let value = get_text(row.value.clone(), BOLD);
         renderer.fill_text(value, Point::new(start, middle), ink, bounds);
         middle += ROW_HEIGHT;
+    }
+    if let Some(rest) = rest {
+        let line = get_text(rest, REGULAR);
+        renderer.fill_text(line, Point::new(left + KEY_WIDTH, middle), quiet, bounds);
     }
 }

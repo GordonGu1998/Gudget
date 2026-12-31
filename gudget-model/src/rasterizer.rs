@@ -19,14 +19,19 @@ use crate::mesh::Mesh3D;
 // Define the Studio Light Fixed to the Screen with the Base Sky and Key Fill Weights===============
 /// Share of the light that reaches every face.
 pub const LIGHT_AMBIENT: f32 = 0.30;
+// Define the Share of the Light from above---------------------------------------------------------
 /// Share of the light from above.
 pub const LIGHT_SKY: f32 = 0.10;
+// Define the Share of the Main Light---------------------------------------------------------------
 /// Share of the main light.
 pub const LIGHT_KEY: f32 = 0.55;
+// Define the Share of the Light That Brightens the Shadows-----------------------------------------
 /// Share of the light that brightens the shadows.
 pub const LIGHT_FILL: f32 = 0.18;
+// Define the Direction to the Main Light-----------------------------------------------------------
 /// Direction to the main light, to the right, up and toward the user.
 pub const KEY_DIRECTION: [f32; 3] = [-0.4009, 0.5513, 0.7317];
+// Define the Direction to the Light That Brightens the Shadows-------------------------------------
 /// Direction to the light that brightens the shadows, to the right, up and toward the user.
 pub const FILL_DIRECTION: [f32; 3] = [0.6524, -0.1506, 0.7428];
 
@@ -40,6 +45,7 @@ pub const COLOR_SHADE_SHARE: f32 = 0.25;
 // Define the Highlight Share of a Face and the Width Factor of a Highlighted Line==================
 /// Share of its own color in a face that stands out.
 pub const TINT_SHARE: f32 = 0.7;
+// Define How Many Times Wider a Line That Stands Out Is Drawn--------------------------------------
 /// How many times wider a line that stands out is drawn.
 pub const EMPHASIS_WIDTH: f32 = 2.0;
 
@@ -49,38 +55,70 @@ pub const EMPHASIS_WIDTH: f32 = 2.0;
 // Declare Triangles by Their Corner Positions and Normals and the Corners of Each==================
 #[derive(Debug, Clone, Copy)]
 struct TriangleSet<'a> {
+    // Define the Place of Every Corner=============================================================
     positions: &'a [[f32; 3]],
+
+    // Define the Direction of the Surface at Every Corner==========================================
     normals: &'a [[f32; 3]],
+
+    // Define the Color of Every Corner=============================================================
     colors: &'a [[f32; 3]],
+
+    // Define the Corners of Every Triangle=========================================================
     triangles: &'a [[u32; 3]],
 }
 
 // Declare a Corner of a Triangle in Clip Coordinates with the Light It Gets========================
 #[derive(Debug, Clone, Copy)]
 struct ClipCorner {
+    // Define the Place before the Perspective======================================================
     position: [f32; 4],
+
+    // Define the Brightness from 0 to 1============================================================
     light: f32,
+
+    // Define the Color from 0 to 1=================================================================
     color: [f32; 3],
 }
 
 // Declare a Triangle in Pixels with What Is Needed to Draw It======================================
 #[derive(Debug, Clone, Copy)]
 struct ScreenTriangle {
+    // Define the One Color of the Triangle=========================================================
     color: [u8; 3],
+
+    // Define the Columns of the Corners============================================================
     x: [f32; 3],
+
+    // Define the Rows of the Corners===============================================================
     y: [f32; 3],
+
+    // Define the Depths of the Corners=============================================================
     depth: [f32; 3],
+
+    // Define the Perspective of the Corners========================================================
     inverse_w: [f32; 3],
+
+    // Define the Brightness with the Perspective===================================================
     light_over_w: [f32; 3],
+
+    // Define the Colors with the Perspective=======================================================
     color_over_w: Option<[[f32; 3]; 3]>,
+
+    // Define the First Row It Covers===============================================================
     first_row: usize,
+
+    // Define the Last Row It Covers================================================================
     last_row: usize,
 }
 
 // Declare a Line in Clip Coordinates===============================================================
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct ClipLine {
+    // Define the Start before the Perspective======================================================
     pub(crate) start: [f32; 4],
+
+    // Define the End before the Perspective========================================================
     pub(crate) end: [f32; 4],
 
     // Define the Color of a Highlighted Line or None for a Line in the Color of the Lines==========
@@ -90,13 +128,28 @@ pub(crate) struct ClipLine {
 // Declare a Line in Pixels with Its Half Width and the Rows and Columns It Touches=================
 #[derive(Debug, Clone, Copy)]
 struct ScreenLine {
+    // Define the Color When It Is Not the Usual One================================================
     color: Option<[u8; 3]>,
+
+    // Define the Start with Its Depth==============================================================
     start: (f32, f32, f32),
+
+    // Define the End with Its Depth================================================================
     end: (f32, f32, f32),
+
+    // Define the Half of the Width=================================================================
     half_width: f32,
+
+    // Define the First Row It Covers===============================================================
     first_row: usize,
+
+    // Define the Last Row It Covers================================================================
     last_row: usize,
+
+    // Define the First Column It Covers============================================================
     first_column: usize,
+
+    // Define the Last Column It Covers=============================================================
     last_column: usize,
 }
 

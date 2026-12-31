@@ -64,6 +64,8 @@ pub struct MenuItem<'a, Message> {
     // Define the Label with the Text of the Shortcut the Program Handles===========================
     /// The text of the item.
     pub label: &'a str,
+
+    // Define the Keyboard Shortcut to Show=========================================================
     /// The keyboard shortcut to show. The program handles the keys itself.
     pub keys: String,
 
@@ -118,7 +120,7 @@ fn get_menu_list<'a, Message: Clone + 'a>(
 //==================================================================================================
 // Function Name: get_menu_bar
 //   Description: Generate the menu bar in the window for a system without a native one.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// The menu bar for Windows and Linux, where a program has no native one.
 ///

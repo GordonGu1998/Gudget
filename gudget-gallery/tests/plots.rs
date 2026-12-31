@@ -32,8 +32,9 @@ use iced_test::core::{clipboard, renderer, renderer::Headless};
 use iced_test::runtime::UserInterface;
 use iced_test::runtime::user_interface::{Cache, State};
 
-// Import the Range of an Axis======================================================================
+// Import the Range of an Axis and a Clock==========================================================
 use std::ops::Range;
+use std::time::Instant;
 
 //==================================================================================================
 // Constants
@@ -173,6 +174,49 @@ fn find_rows(chart: &Chart, color: Color) -> Vec<usize> {
 }
 
 //==================================================================================================
+// Function Name: get_frames
+//   Description: Get the picture at every place of the mouse and whether a new one is asked for.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+fn get_frames(
+    chart: &Chart,
+    (width, height): (u32, u32),
+    places: &[(f32, f32)],
+) -> Vec<(bool, Vec<u8>)> {
+    let mut renderer = iced_test::futures::futures::executor::block_on(
+        <iced::Renderer as Headless>::new(gudget::fonts::REGULAR, 16.into(), Some("tiny-skia")),
+    )
+    .expect("the renderer");
+    let mut cache = Cache::new();
+    let mut frames = Vec::new();
+    for &(left, top) in places {
+        let view: Element<'_, ()> = ChartView::new(chart).into();
+        let view = container(view).center(Length::Fill);
+        let space = Size::new(width as f32, height as f32);
+        let mut window = UserInterface::build(view, space, cache, &mut renderer);
+        let position = Point::new(left, top);
+        let cursor = mouse::Cursor::Available(position);
+        let event = Event::Mouse(mouse::Event::CursorMoved { position });
+        let clipboard = &mut clipboard::Null;
+        let (state, _) = window.update(&[event], cursor, &mut renderer, clipboard, &mut Vec::new());
+        let State::Updated { redraw_request, .. } = state else {
+            panic!("the window is up to date");
+        };
+        let style = renderer::Style {
+            text_color: Color::BLACK,
+        };
+        window.draw(&mut renderer, &Theme::Light, &style, cursor);
+        cache = window.into_cache();
+        let picture = renderer.screenshot(Size::new(width, height), 1.0, Color::WHITE);
+        frames.push((
+            redraw_request == iced::window::RedrawRequest::NextFrame,
+            picture,
+        ));
+    }
+    frames
+}
+
+//==================================================================================================
 // Tests
 //==================================================================================================
 #[test]
@@ -208,7 +252,7 @@ fn heatmap_puts_each_value_in_its_cell() {
 
 #[test]
 fn a_heatmap_stands_without_its_colorbar_and_title() {
-    // Draw the Three Kinds of Heatmaps in the Lowest Color with and without Their Legend
+    // Draw the Three Kinds of Heatmaps in the Lowest Color with and without Their Legend===========
     let data = Array2::zeros((4, 4));
     let window = || PlotWindow {
         x_range: 0.0..1.0,
@@ -586,7 +630,7 @@ fn program_draws_a_plot_again_only_when_it_changes() {
 
 #[test]
 fn lines_stand_at_equal_steps_of_their_scale() {
-    // Draw Three Flat Lines a Factor of Ten Apart
+    // Draw Three Flat Lines a Factor of Ten Apart==================================================
     let x = [1.0, 10.0, 100.0];
     let colors = [[255, 0, 0], [0, 128, 0], [0, 0, 255]].map(|[r, g, b]| Color::from_rgb8(r, g, b));
     for (scale, share) in [(Scale::Logarithmic, 0.5), (Scale::Linear, 9.0 / 99.0)] {
@@ -594,7 +638,7 @@ fn lines_stand_at_equal_steps_of_their_scale() {
         let lines = [0, 1, 2].map(|k| Line::new("Line", &x, &values[k]).color(colors[k]));
         let chart = draw_lines(&lines, scale);
 
-        // Leave Out the Stroke of the Legend above the Plot
+        // Leave Out the Stroke of the Legend above the Plot========================================
         let get_middle = |color| {
             let rows = find_rows(&chart, color);
             let rows: Vec<usize> = rows.into_iter().filter(|row| *row > 190).collect();
@@ -604,7 +648,7 @@ fn lines_stand_at_equal_steps_of_their_scale() {
         let found = (low - middle) / (low - high);
         assert!((found - share).abs() < 0.005, "{scale} {found}");
 
-        // Read the Same Places
+        // Read the Same Places=====================================================================
         let reading = chart.read([share, 0.5]).expect("a reading");
         let mark = reading.rows[1].mark.expect("a mark");
         let expected = 0.05 / 1.1 + share / 1.1;
@@ -618,7 +662,7 @@ fn lines_stand_at_equal_steps_of_their_scale() {
 
 #[test]
 fn a_reading_follows_every_line() {
-    // Read a Fine Line at Its Point and a Coarse One between Two Points
+    // Read a Fine Line at Its Point and a Coarse One between Two Points============================
     let fine = [0.0, 1.0, 2.0, 3.0, 4.0];
     let squares = fine.map(|x| x * x);
     let coarse = Line::new("Coarse", &[4.0, 0.0], &[40.0, 0.0]);
@@ -639,14 +683,14 @@ fn a_reading_follows_every_line() {
         assert_eq!(chart.read(place), None);
     }
 
-    // Follow the Drawn Straight Line on Logarithmic Axes and Skip a Value without a Place
+    // Follow the Drawn Straight Line on Logarithmic Axes and Skip a Value without a Place==========
     let steep = Line::new("Steep", &[1.0, 100.0], &[1.0, 1.0e4]);
     let points = Line::new("Points", &[0.0, 10.0, 100.0], &[5.0, 5.0, -1.0]);
     let chart = draw_lines(&[steep, points], Scale::Logarithmic);
     let expected = "Time 10.00 s, Steep=100.0 mm, Points=5.000 mm";
     assert_eq!(get_values(chart.read([0.45, 0.5])), expected);
 
-    // Show Only Real Points of a Line That Turns Back
+    // Show Only Real Points of a Line That Turns Back==============================================
     let x = [0.0, 10.0, 0.2, 9.0];
     let round = Line::new("Round", &x, &[1.0, 2.0, 3.0, 4.0]);
     let chart = draw_lines(&[round, Line::new("Middle", &[5.0], &[1.0])], Scale::Linear);
@@ -658,7 +702,7 @@ fn a_reading_follows_every_line() {
 
 #[test]
 fn a_reading_finds_the_cell_of_a_heatmap() {
-    // Give Every Cell Its Own Value in Another Unit and Leave One Empty
+    // Give Every Cell Its Own Value in Another Unit and Leave One Empty============================
     let mut data = Array2::from_shape_fn((4, 2), |(i, j)| (10 * i + j) as f64);
     data[[3, 1]] = f64::NAN;
     let spec = HeatmapSpec {
@@ -696,7 +740,7 @@ fn a_reading_finds_the_cell_of_a_heatmap() {
 
 #[test]
 fn a_legend_names_two_or_more_lines() {
-    // Find the Strokes above the Plot in the Fixed Colors
+    // Find the Strokes above the Plot in the Fixed Colors==========================================
     let (x, y) = ([0.0, 1.0], [0.0, 1.0]);
     let blue = Color::from_rgb8(0x25, 0x63, 0xEB);
     let orange = Color::from_rgb8(0xDD, 0x5A, 0x0C);
@@ -721,7 +765,7 @@ fn a_legend_names_two_or_more_lines() {
     let bare = get_lines_chart(spec, LABELS, ChartStyle::new(&Theme::Light, "Title", 1000));
     assert_eq!(get_strokes(&bare, orange), []);
 
-    // Start a New Row for a Long Name and Keep Most of the Picture for the Plot
+    // Start a New Row for a Long Name and Keep Most of the Picture for the Plot====================
     let name = "A name that takes more than half of the row";
     let long = [Line::new(name, &x, &y); 2];
     let strokes = get_strokes(&draw_lines(&long, Scale::Linear), orange);
@@ -742,13 +786,13 @@ fn a_chart_never_fails_on_strange_lines() {
     let is_drawn =
         |lines: &[Line<'_>], scale| get_pixels(&draw_lines(lines, scale).get_handle()).0 > 1;
     for scale in Scale::ALL {
-        // Draw Nothing without a Point That Has a Place
+        // Draw Nothing without a Point That Has a Place============================================
         assert!(!is_drawn(&[], scale));
         assert!(!is_drawn(&[Line::new("None", &[], &[])], scale));
         assert!(!is_drawn(&[Line::new("None", &x, &[f64::NAN; 3])], scale));
         assert!(draw_lines(&[], scale).read([0.5, 0.5]).is_none());
 
-        // Draw a Single Point a Flat Line an Empty One beside Another and Any Size of Value
+        // Draw a Single Point a Flat Line an Empty One beside Another and Any Size of Value========
         assert!(is_drawn(&[Line::new("Point", &[2.0], &[2.0])], scale));
         assert!(is_drawn(&[Line::new("Flat", &x, &[5.0; 3])], scale));
         let lines = [Line::new("None", &[], &[]), Line::new("Up", &x, &up)];
@@ -771,47 +815,21 @@ fn a_chart_never_fails_on_strange_lines() {
 
 #[test]
 fn a_chart_shows_its_values_only_under_the_mouse() {
-    // Move the Mouse from a Corner over the Plot and Away Again
+    // Move the Mouse from a Corner over the Plot and Away Again====================================
     let x = [0.0, 1.0, 2.0];
     let chart = draw_lines(&[Line::new("One", &x, &x)], Scale::Linear);
-    let size = Size::new(500, 400);
-    let mut renderer = iced_test::futures::futures::executor::block_on(
-        <iced::Renderer as Headless>::new(gudget::fonts::REGULAR, 16.into(), Some("tiny-skia")),
-    )
-    .expect("the renderer");
-    let mut cache = Cache::new();
-    let mut frames = Vec::new();
-    for (left, top) in [(60.0, 10.0), (250.0, 200.0), (60.0, 10.0), (5.0, 5.0)] {
-        let view: Element<'_, ()> = ChartView::new(&chart).into();
-        let view = container(view).center(Length::Fill);
-        let space = Size::new(500.0, 400.0);
-        let mut window = UserInterface::build(view, space, cache, &mut renderer);
-        let position = Point::new(left, top);
-        let cursor = mouse::Cursor::Available(position);
-        let event = Event::Mouse(mouse::Event::CursorMoved { position });
-        let clipboard = &mut clipboard::Null;
-        let (state, _) = window.update(&[event], cursor, &mut renderer, clipboard, &mut Vec::new());
-        let State::Updated { redraw_request, .. } = state else {
-            panic!("the window is up to date");
-        };
-        let style = renderer::Style {
-            text_color: Color::BLACK,
-        };
-        window.draw(&mut renderer, &Theme::Light, &style, cursor);
-        cache = window.into_cache();
-        let picture = renderer.screenshot(size, 1.0, Color::WHITE);
-        frames.push((
-            redraw_request == iced::window::RedrawRequest::NextFrame,
-            picture,
-        ));
-    }
+    let frames = get_frames(
+        &chart,
+        (500, 400),
+        &[(60.0, 10.0), (250.0, 200.0), (60.0, 10.0), (5.0, 5.0)],
+    );
 
-    // Ask for a Frame over the Plot and Once More to Clear It
+    // Ask for a Frame over the Plot and Once More to Clear It======================================
     let requests: Vec<bool> = frames.iter().map(|(is_asked, _)| *is_asked).collect();
     assert_eq!(requests, [false, true, true, false]);
     assert!(frames[0].1 == frames[2].1, "the values are gone");
 
-    // Expect the Rule at the Middle and the Box beside It within the Picture
+    // Expect the Rule at the Middle and the Box beside It within the Picture=======================
     let changed: Vec<(usize, usize)> = (0..200_000)
         .filter(|k| frames[0].1[4 * k..4 * k + 4] != frames[1].1[4 * k..4 * k + 4])
         .map(|k| (k % 500, k / 500))
@@ -825,4 +843,106 @@ fn a_chart_shows_its_values_only_under_the_mouse() {
         (225..280).contains(&left) && (350..450).contains(&right),
         "{left} {right}"
     );
+}
+
+#[test]
+fn a_jumping_line_stays_inside_its_plot() {
+    // Draw Noise with One Point High above and One Far below All Others============================
+    let num_point = 300_000;
+    let x: Vec<f64> = (0..num_point).map(f64::from).collect();
+    let mut y: Vec<f64> = x.iter().map(|x| (x * x).sin()).collect();
+    y[num_point as usize / 2 + 77] = 9.0;
+    y[num_point as usize / 2 - 77] = -9.0;
+    let mut times = Vec::new();
+    for count in [600, num_point as usize] {
+        let (x, y) = (&x[x.len() / 2 - count / 2..], &y[y.len() / 2 - count / 2..]);
+        let color = Color::from_rgb8(255, 0, 0);
+        let line = Line::new("Noise", &x[..count], &y[..count]).color(color);
+        let start = Instant::now();
+        let chart = draw_lines(&[line], Scale::Linear);
+        times.push(start.elapsed().as_secs_f64());
+
+        // Find the Line from Its Peak to Its Lowest Point and Nowhere Else=========================
+        let (width, _, pixels) = get_pixels(&chart.get_handle());
+        let is_red = |pixel: &[u8; 3]| *pixel == [255, 0, 0];
+        let rows = pixels.chunks(width as usize);
+        let counts: Vec<usize> = rows
+            .map(|row| row.iter().filter(|pixel| is_red(pixel)).count())
+            .collect();
+        let drawn: Vec<usize> = (0..counts.len()).filter(|row| counts[*row] > 0).collect();
+        let [top, bottom] = [drawn[0], drawn[drawn.len() - 1]];
+        let height = (bottom - top) as f64;
+        assert!(
+            (height - 754.0 / 1.1).abs() < 8.0,
+            "{count}: {top} {bottom}"
+        );
+        for row in [top + 20, bottom - 20] {
+            assert!((2..9).contains(&counts[row]), "{count}: one point");
+        }
+    }
+
+    // Expect Far Less Time Than Drawing Every Point Takes==========================================
+    assert!(times[1] < 40.0 * times[0], "{times:?}");
+}
+
+#[test]
+fn a_short_logarithmic_axis_has_several_labels() {
+    let point = |x, y| ScatterPoint {
+        x,
+        y,
+        label: "",
+        color: [0, 0, 255],
+        radius: 5,
+        is_chosen: false,
+    };
+    let points = [point(2.0, 0.2), point(6.0, 0.6)];
+    let data = ScatterPlotData {
+        points: &points,
+        ratio_symbol: None,
+    };
+    let style = ChartStyle::new(&Theme::Light, "Title", 1000);
+    let handle = get_scatter_plot_handle(data, LABELS, style);
+    let (width, _, pixels) = get_pixels(&handle);
+
+    // Count the Strong Lines of the Grid Which Stand at the Labels=================================
+    let is_line = |column: &u32| {
+        let shades = (200..700).map(|row| pixels[(row * width + column) as usize][0]);
+        shades.filter(|shade| (150..225).contains(shade)).count() > 400
+    };
+    let num_line = (160..950).filter(is_line).count();
+    assert_eq!(num_line, 4, "lines at 2 3 5 and 7");
+}
+
+#[test]
+fn values_of_many_lines_stay_in_the_window() {
+    // Draw More Lines Than the Box Has Room For with the Lowest One in Red=========================
+    let x = [0.0, 1.0, 2.0];
+    let values: Vec<[f64; 3]> = (0..40).map(|k| [f64::from(k); 3]).collect();
+    let red = Color::from_rgb8(255, 0, 0);
+    let mut lines: Vec<Line<'_>> = values
+        .iter()
+        .map(|y| Line::new("Line", &x, y).color(Color::from_rgb8(0, 0, 255)))
+        .collect();
+    lines[0] = lines[0].color(red);
+    let chart = draw_lines(&lines, Scale::Linear);
+    let places = [(20.0, 5.0), (200.0, 330.0), (200.0, 140.0)];
+    let frames = get_frames(&chart, (400, 400), &places);
+    let away = &frames[0].1;
+
+    // Expect a Margin below the Box and the Red Line in It Only near the Mouse=====================
+    let [low, high] = [&frames[1].1, &frames[2].1].map(|picture| {
+        let get_change = |k: &usize| {
+            let places = 4 * k..4 * k + 3;
+            let changes = places.map(|place| picture[place].abs_diff(away[place]));
+            changes.max().unwrap_or(0)
+        };
+
+        // Leave the Soft Shadow of the Box Aside===================================================
+        let changed: Vec<usize> = (0..160_000).filter(|k| get_change(k) > 40).collect();
+        let last = changed.iter().max().expect("a change") / 400;
+        assert!(last < 392, "the box ends at {last}");
+        let is_key = |k: &&usize| picture[4 * **k..4 * **k + 3] == [255, 0, 0];
+        changed.iter().filter(is_key).count()
+    });
+    assert!(low > high + 10, "{low} {high}");
 }

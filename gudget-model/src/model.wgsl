@@ -1,28 +1,40 @@
 // Draw the Model with Lit Triangles and Lines into an Offscreen Texture============================
 
 struct Scene {
+    // Define the Place of the World on the Screen==================================================
     view_proj: mat4x4<f32>,
+    // Define the Place of the Camera===============================================================
     eye: vec4<f32>,
+    // Define the Color of the Faces================================================================
     body: vec4<f32>,
+    // Define the Color of the Lines================================================================
     line_color: vec4<f32>,
-    // Define the Half Line Width in Pixels and the Viewport Size===================================
-    // Define the Depth Bias of the Lines toward the Eye============================================
+    // Define the Half Line Width in Pixels the Viewport Size and the Depth Bias of the Lines=======
     params: vec4<f32>,
     // Define the Frame of the Screen in the World to the Right Up and Forward into the Screen======
     right: vec4<f32>,
+    // Define the Direction Up----------------------------------------------------------------------
     up: vec4<f32>,
+    // Define the Direction into the Screen---------------------------------------------------------
     forward: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> scene: Scene;
 
 struct TriangleOut {
+    // Define the Place on the Screen===============================================================
     @builtin(position) position: vec4<f32>,
+    // Define the Brightness========================================================================
     @location(0) light: f32,
+    // Define the Color of the Face=================================================================
     @location(1) body: vec3<f32>,
 };
 
-// Get the Light a Face Gets the Base Light the Sky from Above the Key Light and the Fill===========
+//==================================================================================================
+// Function Name: get_light
+//   Description: Get the light of a face from the base the sky the key light and the fill.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
 fn get_light(normal: vec3<f32>) -> f32 {
     let seen = vec3<f32>(
         dot(normal, scene.right.xyz),
@@ -38,6 +50,11 @@ fn get_light(normal: vec3<f32>) -> f32 {
     );
 }
 
+//==================================================================================================
+// Function Name: vs_triangle
+//   Description: Place a corner of a triangle in the view with its normal and color.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
 @vertex
 fn vs_triangle(
     @location(0) position: vec3<f32>,
@@ -55,17 +72,28 @@ fn vs_triangle(
     return out;
 }
 
+//==================================================================================================
+// Function Name: fs_triangle
+//   Description: Color a pixel of a triangle by its light.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
 @fragment
 fn fs_triangle(in: TriangleOut) -> @location(0) vec4<f32> {
     return vec4<f32>(in.body * in.light, 1.0);
 }
 
 struct LineOut {
+    // Define the Place on the Screen===============================================================
     @builtin(position) position: vec4<f32>,
+    // Define the Color of the Line=================================================================
     @location(0) color: vec3<f32>,
 };
 
-// Draw One Line as One Instance of a Quad That Extends a Half Width beyond Both Ends===============
+//==================================================================================================
+// Function Name: vs_line
+//   Description: Place a corner of a line drawn as a quad a half width longer at both ends.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
 @vertex
 fn vs_line(
     @builtin(vertex_index) corner: u32,
@@ -100,6 +128,11 @@ fn vs_line(
     return out;
 }
 
+//==================================================================================================
+// Function Name: fs_line
+//   Description: Color a pixel of a line.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
 @fragment
 fn fs_line(in: LineOut) -> @location(0) vec4<f32> {
     return vec4<f32>(in.color, 1.0);

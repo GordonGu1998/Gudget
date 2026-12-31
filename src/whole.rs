@@ -8,6 +8,7 @@ use iced::advanced::widget::{Id, Operation, Tree, tree};
 use iced::advanced::{Clipboard, Shell, Widget, overlay};
 use iced::{Element, Event, Length, Rectangle, Size, Vector, mouse};
 use std::any::Any;
+use std::cell::Cell;
 
 // Import the Width below Which a Form Is Measured==================================================
 use crate::sizes::FORM_MIN_WIDTH;
@@ -15,17 +16,32 @@ use crate::sizes::FORM_MIN_WIDTH;
 //==================================================================================================
 // State
 //==================================================================================================
+// Tell a Content Whose Text Wraps That Its Form Is Only Measured===================================
+thread_local! {
+    static IS_MEASURING: Cell<bool> = const { Cell::new(false) };
+}
+
 // Declare the Width the Content Needs to Stay Whole================================================
 #[derive(Debug, Clone, Copy, Default)]
 struct Need(f32);
+
+// Declare the Ways to Measure a Content============================================================
+#[derive(Debug, Clone, Copy)]
+enum Measure {
+    // Define the Width of the Content Laid Out on One Line=========================================
+    Line(fn(&layout::Node) -> f32),
+
+    // Define the Smallest Size of a Content Whose Text Wraps=======================================
+    Fixed(Size),
+}
 
 // Declare the Structure Whole======================================================================
 pub struct Whole<'a, Message, Theme, Renderer> {
     // Define the Content===========================================================================
     content: Element<'a, Message, Theme, Renderer>,
 
-    // Define How the Needed Width Follows from the Content on One Line=============================
-    get_need: fn(&layout::Node) -> f32,
+    // Define How Much Width the Content Needs======================================================
+    measure: Measure,
 }
 
 // Declare the Search for the Content with the Least Room to Spare==================================
@@ -45,7 +61,7 @@ impl<'a, Message, Theme, Renderer> Whole<'a, Message, Theme, Renderer> {
     pub fn new(content: impl Into<Element<'a, Message, Theme, Renderer>>) -> Self {
         Self {
             content: content.into(),
-            get_need: |node| node.size().width,
+            measure: Measure::Line(|node| node.size().width),
         }
     }
 
@@ -57,13 +73,28 @@ impl<'a, Message, Theme, Renderer> Whole<'a, Message, Theme, Renderer> {
     pub fn new_header(content: impl Into<Element<'a, Message, Theme, Renderer>>) -> Self {
         Self {
             content: content.into(),
-            get_need: |node| {
+            measure: Measure::Line(|node| {
                 let get_width = |part: usize| {
                     let part = node.children().get(part);
                     part.map_or(0.0, |part| part.size().width)
                 };
                 get_width(1) + 2.0 * get_width(0).max(get_width(2))
-            },
+            }),
+        }
+    }
+
+    //==============================================================================================
+    // Function Name: new_area
+    //   Description: Give a content which wraps its text its own size while a form is measured.
+    //     Edit Date: Dec 31st, 2026.
+    //==============================================================================================
+    pub fn new_area(
+        content: impl Into<Element<'a, Message, Theme, Renderer>>,
+        smallest: Size,
+    ) -> Self {
+        Self {
+            content: content.into(),
+            measure: Measure::Fixed(smallest),
         }
     }
 }
@@ -89,6 +120,18 @@ impl Operation for SpareSearch {
             self.spare = Some(self.spare.map_or(spare, |least| least.min(spare)));
         }
     }
+}
+
+//==================================================================================================
+// Function Name: measure
+//   Description: Lay a form out only to measure it so a long text need not wrap.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+pub(crate) fn measure(layout: impl FnOnce() -> layout::Node) -> layout::Node {
+    let was_measuring = IS_MEASURING.replace(true);
+    let node = layout();
+    IS_MEASURING.set(was_measuring);
+    node
 }
 
 //==================================================================================================
@@ -187,14 +230,26 @@ where
         let content = self.content.as_widget_mut();
         let child = &mut tree.children[0];
         let max = limits.max();
-        if max.width <= FORM_MIN_WIDTH {
+        let need = tree.state.downcast_mut::<Need>();
+        if let Measure::Fixed(smallest) = self.measure {
+            // Skip the Slow Wrapping of a Long Text While the Form Is Measured=====================
+            *need = Need(smallest.width);
+            if max.width.is_infinite() || max.width <= 0.0 {
+                return layout::Node::new(max.min(smallest));
+            }
+            if IS_MEASURING.get() {
+                return layout::Node::new(Size::new(max.width, max.height.min(smallest.height)));
+            }
+        } else if let Measure::Line(get_need) = self.measure
+            && max.width <= FORM_MIN_WIDTH
+        {
             let natural = layout::Limits::with_compression(
                 Size::ZERO,
                 Size::new(f32::INFINITY, max.height),
                 Size::new(true, limits.compression().height),
             );
             let node = content.layout(child, renderer, &natural);
-            *tree.state.downcast_mut::<Need>() = Need((self.get_need)(&node).ceil());
+            *need = Need(get_need(&node).ceil());
         }
         content.layout(child, renderer, limits)
     }

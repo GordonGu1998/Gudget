@@ -5,7 +5,9 @@
 use std::time::Duration;
 
 // Import Components from the Iced Library==========================================================
-use iced::widget::{Column, Space, button, column, container, row, stack, text};
+use iced::widget::{
+    Column, Space, button, column, container, responsive, row, scrollable, stack, text,
+};
 use iced::{Alignment, Element, Length, Theme};
 
 // Import the Icons and Their Font==================================================================
@@ -13,7 +15,7 @@ use crate::fonts::{self, get_text_width};
 use lucide_icons::Icon;
 
 // Import the Card over the Dimmed Window===========================================================
-use crate::card::{CARD_PADDING, get_card, get_modal_card};
+use crate::card::{CARD_PADDING, CARD_TITLE_GAP, CARD_TITLE_SIZE, get_card, get_modal_card};
 
 // Import the Layer Which Decides What the Keys Do==================================================
 use crate::key_layer::KeyLayer;
@@ -24,6 +26,7 @@ use crate::progress::get_progress_bar;
 // Import the Styles of the Buttons and the Texts===================================================
 use crate::style::{
     get_accent_icon_style, get_primary_button_style, get_quiet_button_style, get_quiet_text_style,
+    get_scrollbar_style, get_thin_scrollbar,
 };
 
 //==================================================================================================
@@ -31,11 +34,13 @@ use crate::style::{
 //==================================================================================================
 // Define the Font Size of a Dialog and the Narrowest Content=======================================
 const DIALOG_TEXT_SIZE: f32 = 16.0;
+// Define the Width of the Content of the Narrowest Dialog------------------------------------------
 /// Width of the content of the narrowest dialog.
 pub const DIALOG_MIN_WIDTH: f32 = 26.0 * DIALOG_TEXT_SIZE;
 
 // Define the Gap between the Parts of a Message and of a Progress==================================
 const MESSAGE_SPACING: f32 = 20.0;
+const MESSAGE_MARGIN: f32 = 12.0;
 const PROGRESS_SPACING: f32 = 16.0;
 
 // Define the Smallest Width the Paddings and the Gap of the Buttons================================
@@ -55,6 +60,14 @@ const ICON_WIDTH: f32 = 24.0;
 // Define the Height of a Line of the Status========================================================
 const STATUS_HEIGHT: f32 = 1.3 * DIALOG_TEXT_SIZE;
 
+// Define the Height of a Line of the Text and of All around the Text of a Message==================
+const TEXT_LINE: f32 = 1.3 * DIALOG_TEXT_SIZE;
+const MESSAGE_FRAME: f32 = 2.0 * (MESSAGE_MARGIN + CARD_PADDING + CARD_TITLE_GAP + BUTTON_PADDING)
+    + 1.3 * CARD_TITLE_SIZE
+    + 1.0
+    + MESSAGE_SPACING
+    + TEXT_LINE;
+
 // Define the Smallest Gap between a Text on the Left and One on the Right==========================
 const MIN_GAP: f32 = DIALOG_TEXT_SIZE;
 
@@ -68,12 +81,19 @@ const WIDEST_TIME: &str = "99:59";
 /// How far a stage has come.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StageState {
+    // Mark a Finished Stage with a Check Mark======================================================
     /// The stage is finished and shows a check mark.
     Done,
+
+    // Mark the Running Stage Which Stands Out======================================================
     /// The stage is running and stands out.
     Active,
+
+    // Mark a Stage on Hold Which Stands Out========================================================
     /// The stage is on hold and stands out.
     Paused,
+
+    // Mark a Stage Not Begun in Gray===============================================================
     /// The stage has not begun and is gray.
     Waiting,
 }
@@ -99,15 +119,20 @@ type TextStyle = fn(&Theme) -> text::Style;
 
 // Declare a Button of a Dialog Dimmed without a Message============================================
 /// A button of a dialog.
+#[derive(Clone)]
 pub struct Answer<'a, Message> {
+    // Define the Text of the Button================================================================
     /// The text of the button.
     pub label: &'a str,
+
+    // Define the Message of the Button=============================================================
     /// The message of the button, which is dimmed without one.
     pub on_press: Option<Message>,
 }
 
 // Declare the Buttons of a Dialog==================================================================
 /// The buttons of a dialog.
+#[derive(Clone)]
 pub struct Answers<'a, Message> {
     // Define the Main Answer Solid on the Right====================================================
     /// The solid button on the right. Enter presses it in a message.
@@ -126,10 +151,15 @@ pub struct Answers<'a, Message> {
 /// One stage of a long operation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Stage<'a> {
+    // Define the State of the Stage================================================================
     /// How far the stage has come.
     pub state: StageState,
+
+    // Define the Name of the Stage on the Left=====================================================
     /// The name of the stage on the left.
     pub label: &'a str,
+
+    // Define the Text on the Right=================================================================
     /// The text on the right, such as a count.
     pub detail: String,
 }
@@ -140,6 +170,8 @@ pub struct Progress<'a, Message> {
     // Define the Title and the Width of the Content================================================
     /// The title of the dialog.
     pub title: &'a str,
+
+    // Define the Width of the Content==============================================================
     /// The width of the content. [`get_progress_width`] finds one that fits.
     pub width: f32,
 
@@ -150,12 +182,16 @@ pub struct Progress<'a, Message> {
     // Define the Finished Share from Zero to One and the Time Taken================================
     /// The finished share from 0 to 1.
     pub fraction: f64,
+
+    // Define the Time after the Start==============================================================
     /// The time since the start, shown in minutes and seconds.
     pub elapsed: Duration,
 
     // Define the Status with the Number of Lines Kept Free for It==================================
     /// The text below the progress bar.
     pub status: Status<'a>,
+
+    // Define the Number of Lines Kept Free for the Status==========================================
     /// The number of lines kept free for the status, so the dialog keeps its height.
     pub num_line: usize,
 
@@ -167,7 +203,7 @@ pub struct Progress<'a, Message> {
 //==================================================================================================
 // Function Name: get_dialog_layers
 //   Description: Lay the dialogs over the window which keeps its place and gets no typing.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// Lays dialogs over the window.
 ///
@@ -192,7 +228,7 @@ pub fn get_dialog_layers<'a, Message: Clone + 'static>(
 //==================================================================================================
 // Function Name: get_message_dialog
 //   Description: Generate a question or a report answered by a click or Enter or Escape.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A question or a report with up to three buttons.
 ///
@@ -210,16 +246,22 @@ pub fn get_message_dialog<'a, Message: Clone + 'static>(
         (None, Some(_)) => None,
     };
 
-    // Define the Text above the Buttons============================================================
-    let detail = text(detail)
-        .size(DIALOG_TEXT_SIZE)
-        .wrapping(text::Wrapping::WordOrGlyph);
-
     // Widen the Dialog When Its Buttons Need More Space============================================
     let width = DIALOG_MIN_WIDTH.max(get_answer_width(&answers));
-    let content = column![detail, get_answer_row(answers)].spacing(MESSAGE_SPACING);
-    let dialog = get_dialog(title, width, content);
-    KeyLayer::answered(dialog, on_enter, on_escape).into()
+
+    // Scroll a Text Too Long for the Window So the Buttons Stay in Sight===========================
+    let dialog = responsive(move |window| {
+        let detail = text(detail.clone())
+            .size(DIALOG_TEXT_SIZE)
+            .wrapping(text::Wrapping::WordOrGlyph);
+        let detail = scrollable(container(detail).width(Length::Fill))
+            .direction(get_thin_scrollbar())
+            .style(get_scrollbar_style);
+        let detail = container(detail).max_height((window.height - MESSAGE_FRAME).max(TEXT_LINE));
+        let content = column![detail, get_answer_row(answers.clone())].spacing(MESSAGE_SPACING);
+        get_dialog(title, width, content)
+    });
+    KeyLayer::answered(dialog.into(), on_enter, on_escape).into()
 }
 
 //==================================================================================================

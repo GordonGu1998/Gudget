@@ -20,6 +20,7 @@ const NUM_WAVE: u32 = 20;
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Number of Finished Steps==========================================================
     pub count: u32,
 }
 
@@ -37,7 +38,10 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Next Button=======================================================
     NextPressed,
+
+    // Define the Message for the Restart Button====================================================
     RestartPressed,
 }
 

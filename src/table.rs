@@ -13,7 +13,7 @@ use crate::whole::Whole;
 
 // Import the Sizes of Cards and Forms==============================================================
 use crate::card::{CARD_TITLE_GAP, get_centered};
-use crate::form::{FORM_GAP, FORM_ROW_HEIGHT, FORM_ROW_SPACING, FORM_TEXT_SIZE};
+use crate::sizes::{FORM_GAP, FORM_ROW_HEIGHT, FORM_ROW_SPACING, FORM_TEXT_SIZE};
 
 // Import the Style of the Number of a Row==========================================================
 use crate::style::get_toggle_button_style;
@@ -31,8 +31,11 @@ const NUMBER_WIDTH: f32 = FORM_TEXT_SIZE * 2.2;
 /// A column of a table.
 #[derive(Debug, Clone)]
 pub struct TableColumn {
+    // Define the Title above the Column============================================================
     /// The title above the column.
     pub title: String,
+
+    // Define the Width of the Column===============================================================
     /// The width of the column.
     pub width: f32,
 }
@@ -47,6 +50,8 @@ pub struct TableRow<'a, Message> {
     // Define Whether the Row Is Selected and the Message of a Click on Its Number==================
     /// Whether the number of the row is tinted.
     pub is_selected: bool,
+
+    // Define the Message of a Click on the Number of the Row=======================================
     /// The message of a click on the number of the row.
     pub on_pressed: Message,
 
@@ -58,7 +63,7 @@ pub struct TableRow<'a, Message> {
 //==================================================================================================
 // Function Name: get_numbered_table
 //   Description: Generate a table of numbered rows with a delete button each and Add below.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A table with numbered rows, a delete button for each and an Add button below.
 pub fn get_numbered_table<'a, Message: Clone + 'a>(

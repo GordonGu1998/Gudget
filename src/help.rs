@@ -12,8 +12,8 @@ use lucide_icons::Icon;
 // Import the Typeface of the Application===========================================================
 use crate::fonts;
 
-// Import Components from the Form Module===========================================================
-use crate::form::{FORM_GAP, FORM_TEXT_SIZE};
+// Import the Shared Sizes==========================================================================
+use crate::sizes::{FORM_GAP, FORM_TEXT_SIZE};
 
 // Import the Card of an Open Menu==================================================================
 use crate::style::get_menu_style;

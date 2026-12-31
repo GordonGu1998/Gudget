@@ -13,7 +13,7 @@ use crate::fonts;
 
 // Import the Sizes of Cards and Forms==============================================================
 use crate::card::CARD_TITLE_SIZE;
-use crate::form::{FORM_GAP, FORM_TEXT_SIZE};
+use crate::sizes::{FORM_GAP, FORM_TEXT_SIZE};
 
 // Import the Tooltip===============================================================================
 use crate::help::get_tip;
@@ -25,10 +25,8 @@ use crate::style::{get_primary_button_style, get_quiet_button_style, get_toggle_
 // Constants
 //==================================================================================================
 // Define the Text Size and the Padding of a Button in the Corner of a Card=========================
-/// Text size of a button in the corner of a card.
-pub const HEADER_TEXT_SIZE: f32 = FORM_TEXT_SIZE * 0.8;
-/// Padding above and beside the text of a button in the corner of a card.
-pub const HEADER_PADDING: [f32; 2] = [3.0, 8.0];
+const HEADER_TEXT_SIZE: f32 = FORM_TEXT_SIZE * 0.8;
+const HEADER_PADDING: [f32; 2] = [3.0, 8.0];
 
 //==================================================================================================
 // Options

@@ -76,9 +76,16 @@ const OVERVIEW: [&[Kind]; 3] = [
 // Declare the Main Parts of the Gallery============================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Part {
+    // Define the Part with the Essential Widgets===================================================
     Essentials,
+
+    // Define the Part with the Plots===============================================================
     Plots,
+
+    // Define the Part with the 3D Models===========================================================
     Models,
+
+    // Define the Part with a Full Program==========================================================
     Program,
 }
 
@@ -89,15 +96,23 @@ pub enum Part {
 pub struct Gallery {
     // Define the Theme and the Mode of the System==================================================
     pub theme: ThemeOption,
+
+    // Define the Theme of the System===============================================================
     pub system_mode: Mode,
 
     // Define the Part the Group and the Example Shown==============================================
     pub part: Part,
+
+    // Define the Chosen Group of Examples==========================================================
     pub group: Group,
+
+    // Define the Chosen Example====================================================================
     pub kind: Kind,
 
     // Define the Examples and the Program==========================================================
     pub examples: Examples,
+
+    // Define the State of the Full Program=========================================================
     pub program: Program,
 
     // Define the Colored Code of the Example It Was Made For=======================================
@@ -129,11 +144,17 @@ impl Default for Gallery {
 pub enum Message {
     // Define the Messages of the System============================================================
     SystemModeChanged(Mode),
+
+    // Define the Message for the Name of the Graphics Card=========================================
     GraphicsReceived(iced::system::Information),
 
     // Define the Messages of the Bars==============================================================
     PartSelected(Part),
+
+    // Define the Message for the Side Bar==========================================================
     GroupSelected(Group),
+
+    // Define the Message for the Tab Bar===========================================================
     KindSelected(Kind),
 
     // Define the Message Which Copies the Code=====================================================
@@ -141,6 +162,8 @@ pub enum Message {
 
     // Define the Messages of the Examples and of the Program=======================================
     ExampleChanged(examples::Message),
+
+    // Define the Message for the Full Program======================================================
     ProgramChanged(program::Message),
 }
 

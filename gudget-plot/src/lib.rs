@@ -9,6 +9,7 @@
 
 /// The widget that shows a plot or any other image without a flicker.
 pub mod allocated_image;
+mod axes;
 /// The scales of an axis.
 pub mod axis;
 /// The drawing backend and the fonts of the plots.

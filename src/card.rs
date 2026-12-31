@@ -3,7 +3,6 @@
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
 use iced::Length::Fill;
-use iced::widget::scrollable::{Direction, Scrollbar};
 use iced::widget::text::IntoFragment;
 use iced::widget::{
     Column, Container, Space, column, container, opaque, row, rule, scrollable, text,
@@ -13,14 +12,14 @@ use iced::{Alignment, Element};
 // Import the Typeface of the Titles================================================================
 use crate::fonts;
 
-// Import the Sizes of a Form=======================================================================
-use crate::form::{FORM_GAP, FORM_TEXT_SIZE};
-
 // Import the Shared Sizes==========================================================================
-use crate::sizes::PLOT_CARD_PADDING;
+use crate::sizes::{FORM_GAP, FORM_TEXT_SIZE, PLOT_CARD_PADDING};
 
 // Import the Styles of the Card and the Scrollbars=================================================
-use crate::style::{SCROLLBAR_WIDTH, get_card_style, get_divider_style, get_scrollbar_style};
+use crate::style::{get_card_style, get_divider_style, get_scrollbar_style};
+
+// Pass the Thin Scrollbar On=======================================================================
+pub use crate::style::get_thin_scrollbar;
 
 // Import the Color of the Veil=====================================================================
 use crate::theme::VEIL;
@@ -34,9 +33,6 @@ use crate::whole::Whole;
 // Define the Padding between the Border of a Titled Card and Its Content===========================
 /// Padding between the border of a card and its content.
 pub const CARD_PADDING: f32 = 24.0;
-
-// Define the Gap between a Column of Cards and Its Scrollbar=======================================
-const SCROLLBAR_GAP: f32 = 10.0;
 
 // Define the Font Size of the Title of a Card======================================================
 /// Text size of the title of a card.
@@ -115,7 +111,7 @@ pub fn get_card_with_info_and_actions<'a, Message: 'a>(
 //==================================================================================================
 // Function Name: get_header
 //   Description: Generate the header row of a title between an action in each top corner.
-//     Edit Date: Oct 13th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 fn get_header<'a, Message: 'a>(
     title: Element<'a, Message>,
@@ -201,21 +197,4 @@ pub fn get_form_column<'a, Message: 'a>(cards: Vec<Element<'a, Message>>) -> Ele
         .direction(get_thin_scrollbar())
         .style(get_scrollbar_style)
         .into()
-}
-
-//==================================================================================================
-// Function Name: get_thin_scrollbar
-//   Description: Get the thin vertical scrollbar of a column of cards set apart from the cards.
-//     Edit Date: Dec 3rd, 2026.
-//==================================================================================================
-/// The thin vertical scrollbar of a column of cards.
-///
-/// Use it with [`get_scrollbar_style`].
-pub fn get_thin_scrollbar() -> Direction {
-    Direction::Vertical(
-        Scrollbar::new()
-            .width(SCROLLBAR_WIDTH)
-            .scroller_width(SCROLLBAR_WIDTH)
-            .spacing(SCROLLBAR_GAP),
-    )
 }

@@ -81,6 +81,8 @@ fn get_dimmed_color(color: RGBColor, background: RGBColor) -> RGBColor {
 struct CategoryLegend<'a> {
     // Define the Color of Every Category and the Names with Their Caption==========================
     colors: Vec<RGBColor>,
+
+    // Define the Names and Colors to Show==========================================================
     spec: CategorySpec<'a>,
 
     // Define the Color of the Texts================================================================
@@ -114,7 +116,7 @@ impl SidePanel for CategoryLegend<'_> {
     //==============================================================================================
     // Function Name: draw
     //   Description: Draw one block of equal height per category with its name beside the block.
-    //     Edit Date: Nov 23rd, 2026.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn draw<DB: DrawingBackend>(
         &self,

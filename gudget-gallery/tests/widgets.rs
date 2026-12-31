@@ -63,7 +63,7 @@ fn open<'a>(size: Size, view: Element<'a, Message>) -> Simulator<'a, Message> {
 //==================================================================================================
 // Function Name: click
 //   Description: Click a text of the example and hand the messages back to it.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn click(program: &mut Program, label: &str) {
     let mut window = open(Size::new(1512.0, 821.0), program.view());
@@ -231,6 +231,39 @@ fn dialog_answers_to_its_keys() {
             ..Program::default()
         };
         assert!(press(program.view(), tap(key)).is_empty());
+    }
+}
+
+#[test]
+fn a_long_message_keeps_its_buttons_in_sight() {
+    for (height, num_line) in [
+        (300.0, 1),
+        (300.0, 60),
+        (640.0, 24),
+        (640.0, 60),
+        (900.0, 40),
+    ] {
+        let answers = Answers {
+            accept: Answer {
+                label: "OK",
+                on_press: Some(Message::Pressed),
+            },
+            cancel: None,
+            other: None,
+        };
+        let detail = vec!["One line"; num_line].join("\n");
+        let dialog = get_message_dialog("Title", detail, answers);
+        let page = container("").width(Length::Fill).height(Length::Fill);
+        let layers = get_dialog_layers(page.into(), vec![dialog]);
+        let mut window = open(Size::new(960.0, height), layers);
+        let label = window.find("OK").expect("the button").bounds();
+        let title = window.find("Title").expect("the title").bounds();
+        assert!(
+            title.y > 20.0 && label.height > 15.0 && label.y + label.height < height - 40.0,
+            "{num_line} lines in {height} leave the button at {label:?}"
+        );
+        window.click("OK").expect("the button");
+        assert_eq!(window.into_messages().count(), 1);
     }
 }
 

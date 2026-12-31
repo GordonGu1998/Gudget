@@ -26,7 +26,7 @@ const PROGRAM_WORDS: &str = "seal seals film films fluid fluids gas ring rings g
 //==================================================================================================
 // Function Name: read_sources
 //   Description: Read every Rust and shader file of a folder of the project with its path.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn read_sources(folder: &str) -> Vec<(PathBuf, String)> {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -70,9 +70,9 @@ fn get_words(text: &str) -> impl Iterator<Item = &str> {
 //==================================================================================================
 // Function Name: get_comment_fault
 //   Description: Name the rule of the comment format a line breaks.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
-fn get_comment_fault(line: &str) -> Option<&'static str> {
+fn get_comment_fault(line: &str, is_section: bool) -> Option<&'static str> {
     // Leave the Crate Description and the Lines of a Header Aside==================================
     let comment = line.trim_start().strip_prefix("//")?;
     let is_header = ["Function Name:", "Description:", "Edit Date:"]
@@ -84,7 +84,11 @@ fn get_comment_fault(line: &str) -> Option<&'static str> {
 
     // Accept the Title of a Section and Require the Full Length of Everything Else=================
     let words = comment.trim().trim_end_matches(['=', '-']);
-    if words.len() != comment.trim().len() && line.chars().count() != LINE_LENGTH {
+    if words.is_empty() && !comment.is_empty() {
+        return (line.chars().count() != LINE_LENGTH).then_some("is not padded to the full length");
+    }
+    let is_padded = words.len() != comment.trim().len();
+    if is_padded == is_section || is_padded && line.chars().count() != LINE_LENGTH {
         return Some("is not padded to the full length");
     }
     if words.contains([',', '.', ':', ';', '"', '\'', '!', '?', '(', ')']) {
@@ -115,6 +119,7 @@ fn sources_follow_the_format() {
         "gudget-gallery/tests",
     ] {
         for (path, source) in read_sources(folder) {
+            let lines: Vec<&str> = source.lines().collect();
             let mut header = None;
             for (index, line) in source.lines().enumerate() {
                 let mut report = |fault: &str| {
@@ -123,7 +128,12 @@ fn sources_follow_the_format() {
                 if line.chars().count() > LINE_LENGTH {
                     report("is too long");
                 }
-                if let Some(fault) = get_comment_fault(line) {
+                let is_divider = |index: usize| {
+                    let line = lines.get(index).unwrap_or(&"").trim_start();
+                    line.starts_with("//==") && line.trim_matches('/').trim_matches('=').is_empty()
+                };
+                let is_section = index > 0 && is_divider(index - 1) && is_divider(index + 1);
+                if let Some(fault) = get_comment_fault(line, is_section) {
                     report(fault);
                 }
 
@@ -142,6 +152,103 @@ fn sources_follow_the_format() {
         }
     }
     assert!(faults.is_empty(), "\n{}", faults.join("\n"));
+}
+
+#[test]
+fn every_field_and_choice_has_a_comment() {
+    let mut sources = read_library();
+    for folder in ["src", "src/examples", "tests"] {
+        sources.extend(read_sources(&format!("gudget-gallery/{folder}")));
+    }
+    let mut faults = Vec::new();
+    for (path, source) in &sources {
+        let lines: Vec<&str> = source.lines().collect();
+        let mut fields: Option<(String, bool)> = None;
+        for (index, &line) in lines.iter().enumerate() {
+            // Find the Comment above the Help Text and the Attributes of This Line=================
+            let code = line.trim_start();
+            let is_help = |line: &str| line.trim_start().starts_with("///");
+            let is_extra = |line: &str| is_help(line) || line.trim_start().starts_with("#[");
+            let count = lines[..index]
+                .iter()
+                .rev()
+                .take_while(|line| is_extra(line))
+                .count();
+            let extras = &lines[index - count..index];
+            let has_comment = index > count && {
+                let above = lines[index - count - 1].trim_start();
+                above.starts_with("//") && !above.starts_with("//!")
+            };
+            let mut report = |fault: &str| {
+                faults.push(format!("{}:{} {fault}", path.display(), index + 1));
+            };
+
+            // Check the Fields of a Structure and the Choices of an Enumeration====================
+            let is_choice = if let Some((indent, is_public)) = &fields {
+                let rest = line.strip_prefix(&format!("{indent}    ")).unwrap_or("");
+                let is_field = rest.starts_with(|c: char| c.is_alphabetic() || c == '@');
+                if is_field && !has_comment {
+                    report("has no comment");
+                }
+                *is_public
+            } else {
+                false
+            };
+
+            // Allow a Help Text Only below a Comment on Something Public===========================
+            let is_public = code.starts_with("pub ") || is_choice;
+            if extras.iter().any(|line| is_help(line)) && !is_extra(line) {
+                if !is_public {
+                    report("has a help text but is not public");
+                }
+                if !has_comment && !code.starts_with("pub mod ") {
+                    report("has a help text without a comment");
+                }
+            }
+
+            // Follow Where a Structure or an Enumeration Starts and Ends===========================
+            let indent = &line[..line.len() - code.len()];
+            let word = code
+                .trim_start_matches("pub(crate) ")
+                .trim_start_matches("pub ");
+            if (word.starts_with("struct ") || word.starts_with("enum ")) && line.ends_with('{') {
+                let is_public = code.starts_with("pub ") && word.starts_with("enum ");
+                fields = Some((indent.to_owned(), is_public));
+            } else if ["}", "};"].contains(&code)
+                && fields.as_ref().is_some_and(|(start, _)| start == indent)
+            {
+                fields = None;
+            }
+        }
+    }
+    assert!(faults.is_empty(), "\n{}", faults.join("\n"));
+}
+
+#[test]
+fn no_module_needs_itself() {
+    for folder in ["src", "gudget-model/src", "gudget-plot/src"] {
+        // Collect the Modules Each Module Imports==================================================
+        let modules = read_sources(folder).into_iter().map(|(path, source)| {
+            let name = path.file_stem().expect("a name").to_string_lossy();
+            let is_code = |line: &&str| !line.trim_start().starts_with("//");
+            let uses = source.lines().filter(is_code).filter_map(|line| {
+                let start = line.find("crate::")? + "crate::".len();
+                get_words(&line[start..]).next().map(str::to_owned)
+            });
+            (name.into_owned(), uses.collect::<Vec<String>>())
+        });
+        let mut modules: Vec<_> = modules.filter(|(name, _)| name != "lib").collect();
+
+        // Take Away Every Module Which Needs None of the Others until Nothing Changes==============
+        let mut num_module = usize::MAX;
+        while modules.len() < num_module {
+            num_module = modules.len();
+            let names: Vec<String> = modules.iter().map(|(name, _)| name.clone()).collect();
+            modules.retain(|(_, uses)| uses.iter().any(|module| names.contains(module)));
+        }
+        let names: Vec<&String> = modules.iter().map(|(name, _)| name).collect();
+        assert!(names.is_empty(), "a circle in {folder} holds {names:?}");
+    }
 }
 
 #[test]

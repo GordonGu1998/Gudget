@@ -46,14 +46,23 @@ use crate::marker::MarkerType;
 /// The colors, the title and the size of a plot.
 #[derive(Debug, Clone, Copy)]
 pub struct ChartStyle<'a> {
+    // Define the Color behind the Plot=============================================================
     /// The color behind the plot.
     pub background_color: RGBColor,
+
+    // Define the Color of the Texts and the Axes===================================================
     /// The color of the texts and the axes.
     pub font_color: RGBColor,
+
+    // Define the Title=============================================================================
     /// The title. An empty one leaves its space to the plot.
     pub title: &'a str,
+
+    // Define the Width of the Picture in Pixels====================================================
     /// Width of the picture in pixels, from 300 to 16384.
     pub width: u32,
+
+    // Define the Height of the Picture in Pixels===================================================
     /// Height of the picture in pixels, from 300 to 16384.
     pub height: u32,
 
@@ -68,8 +77,11 @@ pub struct ChartStyle<'a> {
 /// The names of the two axes, with their units.
 #[derive(Debug, Clone, Copy)]
 pub struct AxisLabels<'a> {
+    // Define the Name of the Horizontal Axis=======================================================
     /// The name of the horizontal axis.
     pub x_label: &'a str,
+
+    // Define the Name of the Vertical Axis=========================================================
     /// The name of the vertical axis.
     pub y_label: &'a str,
 }
@@ -78,10 +90,15 @@ pub struct AxisLabels<'a> {
 /// The look of the points and the lines of a plot.
 #[derive(Debug, Clone, Copy)]
 pub struct MarkerStyle {
+    // Define the Shape of the Markers==============================================================
     /// The shape of the markers.
     pub marker_type: MarkerType,
+
+    // Define Half of the Width of a Marker in Pixels===============================================
     /// Half the width of a marker in pixels. Use 0 for a line without markers.
     pub size: i32,
+
+    // Define the Thickness of a Line===============================================================
     /// Thickness of a line, in steps of two pixels.
     pub line_thickness: i32,
 }
@@ -90,8 +107,11 @@ pub struct MarkerStyle {
 /// The ranges of the two axes.
 #[derive(Debug, Clone)]
 pub struct PlotWindow {
+    // Define the Range of the Horizontal Axis======================================================
     /// The range of the horizontal axis.
     pub x_range: Range<f64>,
+
+    // Define the Range of the Vertical Axis========================================================
     /// The range of the vertical axis.
     pub y_range: Range<f64>,
 }
@@ -100,10 +120,15 @@ pub struct PlotWindow {
 /// The colors of a heatmap.
 #[derive(Debug, Clone, Copy)]
 pub struct HeatmapSpec {
+    // Define the Size of the Unit Shown============================================================
     /// The size of the unit shown. The values are divided by it.
     pub z_factor: f64,
+
+    // Define the Color Map=========================================================================
     /// The color map.
     pub colormap: ColorMap,
+
+    // Define a Value the Color Range Must Contain==================================================
     /// A value the color range must contain, in the unit of the data.
     pub include: Option<f64>,
 }
@@ -112,12 +137,19 @@ pub struct HeatmapSpec {
 /// The names and the colors of categories.
 #[derive(Debug, Clone, Copy)]
 pub struct CategorySpec<'a> {
+    // Define the Names=============================================================================
     /// The names, in the order of the category numbers.
     pub names: &'a [String],
+
+    // Define the Color Map of the Colors===========================================================
     /// The color map the colors are taken from.
     pub colormap: ColorMap,
+
+    // Define the Category Which Stands Out=========================================================
     /// The category that keeps its full color while the others fade.
     pub highlight: Option<usize>,
+
+    // Define the Caption of the Legend=============================================================
     /// The caption of the legend, or `None` for no legend.
     pub legend: Option<&'a str>,
 }
@@ -126,10 +158,15 @@ pub struct CategorySpec<'a> {
 /// The values that color one category of a heatmap.
 #[derive(Debug, Clone, Copy)]
 pub struct GradedSpec<'a> {
+    // Define the Values from 0 to 1================================================================
     /// The values from 0 to 1, in a table of the same size as the categories.
     pub values: &'a Array2<f64>,
+
+    // Define the Color Map=========================================================================
     /// The color map.
     pub colormap: ColorMap,
+
+    // Define the Caption of the Colorbar===========================================================
     /// The caption of the colorbar, or `None` for no colorbar.
     pub legend: Option<&'a str>,
 }
@@ -168,12 +205,16 @@ const LABEL_DIGIT_WIDTH: u32 = 14;
 // Define the Pixel Sizes of the Colorbar Margins Bar Width Caption Height and the Caption Gap======
 /// Margin on the left of a colorbar in pixels.
 pub const COLORBAR_MARGIN_LEFT: u32 = 15;
+// Define the Margin on the Right of a Colorbar in Pixels-------------------------------------------
 /// Margin on the right of a colorbar in pixels.
 pub const COLORBAR_MARGIN_RIGHT: u32 = 20;
+// Define the Width of a Colorbar in Pixels---------------------------------------------------------
 /// Width of a colorbar in pixels.
 pub const COLORBAR_BAR_WIDTH: u32 = 40;
+// Define the Height of the Caption of a Colorbar in Pixels-----------------------------------------
 /// Height of the caption of a colorbar in pixels.
 pub const COLORBAR_CAPTION_SIZE: u32 = 35;
+// Define the Gap between the Numbers and the Caption of a Colorbar in Pixels-----------------------
 /// Gap between the numbers and the caption of a colorbar in pixels.
 pub const COLORBAR_CAPTION_GAP: u32 = 15;
 
@@ -333,7 +374,7 @@ pub fn crop_to_square<DB: DrawingBackend>(area: DrawingArea<DB, Shift>) -> Drawi
 //==================================================================================================
 // Function Name: split_off_title
 //   Description: Draw the title of a chart at the top and give the area below it.
-//     Edit Date: Nov 20th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 /// Draws the title and returns the area below it.
 pub fn split_off_title<DB: DrawingBackend>(

@@ -3,10 +3,10 @@
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
 use iced::widget::{
-    Column, ComboBox, Space, TextEditor, button, checkbox, combo_box, container, pick_list, row,
-    rule, slider, text, text_editor, text_input,
+    Column, ComboBox, Space, button, checkbox, combo_box, container, pick_list, row, rule, slider,
+    text, text_editor, text_input,
 };
-use iced::{Alignment, Element, Length};
+use iced::{Alignment, Element, Length, Size};
 
 // Import Icons from the Lucide Icons Library=======================================================
 use lucide_icons::Icon;
@@ -22,6 +22,11 @@ use crate::focus::HINT_MARK;
 use crate::page_row::{PageRow, Split};
 use crate::sign::SIGN_ROOM;
 
+// Pass the Shared Sizes of a Form On===============================================================
+pub use crate::sizes::{
+    FORM_GAP, FORM_ROW_HEIGHT, FORM_ROW_SPACING, FORM_TEXT_PADDING, FORM_TEXT_SIZE,
+};
+
 // Import the Styles of the Controls from the Style Module==========================================
 use crate::style::{
     CONTROL_BORDER_WIDTH, get_search_list_style, get_stepper_frame_style, get_stepper_style,
@@ -34,26 +39,6 @@ use crate::whole::Whole;
 //==================================================================================================
 // Constants
 //==================================================================================================
-// Define the Font Size of the Label and the Text of a Form Row=====================================
-/// Text size of a form.
-pub const FORM_TEXT_SIZE: f32 = 18.0;
-
-// Define the Padding inside the Text Box of a Form Row=============================================
-/// Padding inside a text box.
-pub const FORM_TEXT_PADDING: f32 = 5.0;
-
-// Define the Spacing between the Widgets of a Form Row=============================================
-/// Gap between the controls of a row.
-pub const FORM_GAP: f32 = 12.0;
-
-// Define the Height of a Form Row==================================================================
-/// Height of a row.
-pub const FORM_ROW_HEIGHT: f32 = 33.0;
-
-// Define the Spacing between the Rows of a Form====================================================
-/// Gap between two rows.
-pub const FORM_ROW_SPACING: f32 = 10.0;
-
 // Define the Spacing between the Rows of a Form with Tall Controls=================================
 /// Gap between two rows with tall controls.
 pub const FORM_WIDE_ROW_SPACING: f32 = 20.0;
@@ -91,10 +76,15 @@ const FORM_MARGIN_PORTION: u16 = 1;
 /// The texts of a row with a text box.
 #[derive(Debug, Clone, Copy)]
 pub struct FieldText<'a> {
+    // Define the Label on the Left=================================================================
     /// The label on the left.
     pub label: &'a str,
+
+    // Define the Gray Text in the Box While It Is Empty============================================
     /// The gray text in the box while it is empty.
     pub hint: &'a str,
+
+    // Define the Text in the Box===================================================================
     /// The text in the box.
     pub value: &'a str,
 }
@@ -102,10 +92,15 @@ pub struct FieldText<'a> {
 // Declare the Unit Dropdown of a Form Row Options Selection and the Message for a New Choice=======
 /// The unit dropdown of a row.
 pub struct UnitChoice<'a, U, F> {
+    // Define the Units on the List=================================================================
     /// The units to choose from.
     pub options: &'a [U],
+
+    // Define the Chosen Unit=======================================================================
     /// The chosen unit.
     pub selected: Option<U>,
+
+    // Define the Message for a New Unit============================================================
     /// Makes the message for a new unit.
     pub on_selected: F,
 }
@@ -114,12 +109,19 @@ pub struct UnitChoice<'a, U, F> {
 /// The range and the value of a slider with decimals.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SliderScale {
+    // Define the Value at the Left End=============================================================
     /// The value at the left end.
     pub lowest: f64,
+
+    // Define the Value at the Right End============================================================
     /// The value at the right end.
     pub highest: f64,
+
+    // Define the Distance between Two Stops========================================================
     /// The distance between two stops.
     pub step: f64,
+
+    // Define the Value of the Slider Now===========================================================
     /// The value of the slider now.
     pub value: f64,
 }
@@ -127,19 +129,27 @@ pub struct SliderScale {
 // Declare a Form Row the Label Cell and the Control Cell with Its Optional Information Icon========
 /// One row of a form, with a label and a control.
 pub struct FormRow<'a, Message> {
+    // Define the Label on the Left=================================================================
     label: Element<'a, Message>,
+
+    // Define the Control on the Right==============================================================
     control: Element<'a, Message>,
 }
 
 // Declare an Item of a Form a Row or a Control Only Line Such as a Connector=======================
 /// One line of a form.
 pub enum FormItem<'a, Message> {
+    // Define a Label with Its Control==============================================================
     /// A label with its control.
     Row(FormRow<'a, Message>),
+
+    // Define a Control without a Label=============================================================
     /// A control without a label.
     Aside {
+        // Define the Control-----------------------------------------------------------------------
         /// The control.
         control: Element<'a, Message>,
+        // Define the Height of the Line------------------------------------------------------------
         /// The height of the line.
         height: f32,
     },
@@ -170,7 +180,7 @@ impl<'a, Message: 'a> FormRow<'a, Message> {
     //==============================================================================================
     // Function Name: with_info
     //   Description: Put an information icon right after the control of the row.
-    //     Edit Date: Dec 3rd, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     /// Puts an information icon after the control.
     ///
@@ -213,7 +223,7 @@ pub fn get_present_rows<'a, Message, const N: usize>(
 //==================================================================================================
 // Function Name: get_form
 //   Description: Generate a form with label and control columns of equal blank margins.
-//     Edit Date: Dec 3rd, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A form centered in its card, with labels aligned right and controls aligned left.
 ///
@@ -256,7 +266,7 @@ pub fn get_form<'a, Message: 'a>(
 //==================================================================================================
 // Function Name: get_control_row
 //   Description: Generate the two control cells of a form row side by side.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// Two controls side by side in one row.
 ///
@@ -294,7 +304,7 @@ fn get_read_only_box<'a, Message: Clone + 'a>(value: &str) -> text_input::TextIn
 //==================================================================================================
 // Function Name: get_text_box
 //   Description: Generate a text box of the standard width with centered text.
-//     Edit Date: Dec 3rd, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A text box of the standard width.
 ///
@@ -517,7 +527,7 @@ where
 //==================================================================================================
 // Function Name: get_text_area
 //   Description: Generate a box for a text of several lines with a given height.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A text box with several lines and a height of your choice.
 pub fn get_text_area<'a, Message: Clone + 'a>(
@@ -525,14 +535,15 @@ pub fn get_text_area<'a, Message: Clone + 'a>(
     hint: &'a str,
     height: f32,
     on_action: impl Fn(text_editor::Action) -> Message + 'a,
-) -> TextEditor<'a, iced::advanced::text::highlighter::PlainText, Message> {
-    text_editor(content)
+) -> Element<'a, Message> {
+    let area = text_editor(content)
         .placeholder(hint)
         .on_action(on_action)
         .padding(FORM_TEXT_PADDING * 2.0)
         .size(FORM_TEXT_SIZE)
         .height(Length::Fixed(height))
-        .style(get_text_area_style)
+        .style(get_text_area_style);
+    Whole::new_area(area, Size::new(FORM_INPUT_WIDTH, height)).into()
 }
 
 //==================================================================================================
@@ -590,7 +601,7 @@ where
 //==================================================================================================
 // Function Name: get_read_only_group
 //   Description: Generate a label and a text that cannot be edited.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A row with a value that cannot be edited.
 pub fn get_read_only_group<'a, Message: Clone + 'a>(
@@ -634,7 +645,7 @@ where
 //==================================================================================================
 // Function Name: get_read_only_group_unit
 //   Description: Generate a label a text that cannot be edited and a unit selector.
-//     Edit Date: Oct 11th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// A row with a value that cannot be edited and a dropdown for its unit.
 pub fn get_read_only_group_unit<'a, Message, U, F>(

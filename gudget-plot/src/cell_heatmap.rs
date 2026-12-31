@@ -37,14 +37,14 @@ pub(crate) trait SidePanel {
     //==============================================================================================
     // Function Name: get_label_width
     //   Description: Get the width of the label area from the widest label and the caption.
-    //     Edit Date: Nov 23rd, 2026.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn get_label_width<DB: DrawingBackend>(&self, root: &DrawingArea<DB, Shift>) -> u32;
 
     //==============================================================================================
     // Function Name: draw
     //   Description: Draw the bar with its labels and caption in an area.
-    //     Edit Date: Nov 23rd, 2026.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn draw<DB: DrawingBackend>(
         &self,

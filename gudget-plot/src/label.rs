@@ -54,10 +54,14 @@ pub(crate) struct LabelFormat {
 pub(crate) struct ColorScale {
     // Define the Smallest and the Largest Value Which Differ for a Flat Field Too==================
     pub(crate) low: f64,
+
+    // Define the Highest Value=====================================================================
     pub(crate) high: f64,
 
     // Define the Values with a Label and How It Is Written=========================================
     pub(crate) ticks: Vec<f64>,
+
+    // Define the Format of the Labels==============================================================
     format: LabelFormat,
 }
 

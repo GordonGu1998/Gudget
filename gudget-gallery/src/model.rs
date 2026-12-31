@@ -83,7 +83,10 @@ const COLORBAR_ROOM: f32 = 72.0;
 // Declare the Models of the Example================================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModelKind {
+    // Define the Model of a Gear===================================================================
     Gear,
+
+    // Define the Model of a Wave===================================================================
     Wave,
 }
 
@@ -92,9 +95,16 @@ pub enum ModelKind {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum ModelMessage {
+    // Define the Message for the Chosen Model======================================================
     KindSelected(ModelKind),
+
+    // Define the Message for the Color Map=========================================================
     ColorMapSelected(ColorMap),
+
+    // Define the Message for the Mouse over the View===============================================
     ViewportChanged(ViewportEvent),
+
+    // Define the Message for the Fit Button========================================================
     FitPressed,
 }
 
@@ -104,9 +114,16 @@ pub enum ModelMessage {
 // Declare the Measures of a Gear in Meters with the Depth of Its Teeth as a Share of the Radius====
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GearShape {
+    // Define the Number of Teeth===================================================================
     pub num_tooth: u32,
+
+    // Define the Radius of the Pitch Circle========================================================
     pub radius: f64,
+
+    // Define the Depth of the Teeth================================================================
     pub depth: f64,
+
+    // Define the Width of the Gear=================================================================
     pub width: f64,
 }
 
@@ -128,6 +145,8 @@ impl Default for GearShape {
 pub struct ModelPage {
     // Define the Model Shown and the Color Map of the Wave=========================================
     pub kind: ModelKind,
+
+    // Define the Chosen Color Map==================================================================
     pub color_map: ColorMap,
 
     // Define Whether the Graphics Card or the Processor Draws the Model============================
@@ -135,11 +154,17 @@ pub struct ModelPage {
 
     // Define the Meshes of the Two Models and the Arrow on the Axis of the Gear====================
     gear: Arc<Mesh3D>,
+
+    // Define the Wave with the Color Map It Is Drawn In============================================
     wave: Option<(ColorMap, Arc<Mesh3D>)>,
+
+    // Define the Arrow beside the Gear=============================================================
     arrow: Arc<Solids>,
 
     // Define the Faces Picked with the Mouse and the Face under It=================================
     pub picked: Vec<u32>,
+
+    // Define the Face under the Mouse==============================================================
     pub hover: Option<u32>,
 
     // Define the View Turned with the Mouse========================================================

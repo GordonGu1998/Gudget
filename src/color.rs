@@ -15,9 +15,10 @@ use crate::drag_area::DragArea;
 use crate::fonts;
 
 // Import the Sizes of a Form and Its Text Box======================================================
-use crate::form::{
-    FORM_GAP, FORM_INPUT_WIDTH, FORM_ROW_HEIGHT, FORM_TEXT_PADDING, FORM_TEXT_SIZE, get_text_box,
-};
+use crate::form::{FORM_INPUT_WIDTH, get_text_box};
+
+// Import the Shared Sizes==========================================================================
+use crate::sizes::{FORM_GAP, FORM_ROW_HEIGHT, FORM_TEXT_PADDING, FORM_TEXT_SIZE};
 
 // Import the Swatch of a Color=====================================================================
 use crate::pill::get_color_swatch;
@@ -59,7 +60,11 @@ pub struct ColorPicker {
 
     // Define the Hue the Saturation and the Brightness from Zero to One============================
     hue: f32,
+
+    // Define the Saturation from 0 to 1============================================================
     saturation: f32,
+
+    // Define the Brightness from 0 to 1============================================================
     brightness: f32,
 
     // Define the Text in the Box of the Color Code=================================================
@@ -69,6 +74,7 @@ pub struct ColorPicker {
 //==================================================================================================
 // Messages
 //==================================================================================================
+// Declare the Events of a Color Picker=============================================================
 /// What the user did in the card of a [`ColorPicker`].
 #[derive(Debug, Clone, PartialEq)]
 pub enum ColorEvent {
@@ -83,6 +89,8 @@ pub enum ColorEvent {
     // Define the Changes of the Color Code=========================================================
     /// The text in the box of the color code.
     CodeChanged(String),
+
+    // Tell That the User Confirmed the Color Code==================================================
     /// The user confirmed the box of the color code with Enter, the Tab key or a press elsewhere.
     CodeSubmitted,
 }
@@ -169,7 +177,7 @@ impl ColorPicker {
     //==============================================================================================
     // Function Name: get_view
     //   Description: Generate the box with the color which opens the card mixing it.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     /// The box with the color. A click opens the card, which stays open while the user mixes.
     pub fn get_view<'a, Message: 'static>(
@@ -205,7 +213,7 @@ impl ColorPicker {
     //==============================================================================================
     // Function Name: get_mixer
     //   Description: Generate the field of shades the strip of hues and the box of the code.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn get_mixer(&self) -> Element<'static, ColorEvent> {
         // Fade the Hue to White on the Left and to Black at the Bottom=============================

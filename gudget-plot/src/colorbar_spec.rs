@@ -46,7 +46,11 @@ pub(crate) struct ColorbarSpec<'a> {
 
     // Define the Caption along the Bar the Color Map and the Color of the Texts====================
     caption: &'a str,
+
+    // Define the Colors of the Scale===============================================================
     colormap: ColorMap,
+
+    // Define the Color of the Texts================================================================
     font_color: RGBColor,
 }
 
@@ -134,7 +138,7 @@ impl SidePanel for ColorbarSpec<'_> {
     //==============================================================================================
     // Function Name: draw
     //   Description: Draw the gradient with its axis ticks labels and caption in an area.
-    //     Edit Date: Nov 24th, 2026.
+    //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn draw<DB: DrawingBackend>(
         &self,

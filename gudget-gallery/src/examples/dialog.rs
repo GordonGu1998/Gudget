@@ -21,10 +21,13 @@ use gudget::form::{FORM_GAP, FORM_TEXT_SIZE};
 //==================================================================================================
 #[derive(Default)]
 pub struct Example {
+    // Define Whether the Question Is Open==========================================================
     pub is_asking: bool,
 
     // Tell Whether the Operation in Work Is Paused=================================================
     pub work: Option<bool>,
+
+    // Define the Last Answer=======================================================================
     pub answer: &'static str,
 }
 
@@ -33,10 +36,19 @@ pub struct Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Open Question=====================================================
     Asked,
+
+    // Define the Message for the Answer============================================================
     Answered(&'static str),
+
+    // Define the Message for the Start of the Work=================================================
     Started,
+
+    // Define the Message for the Pause of the Work=================================================
     Paused(bool),
+
+    // Define the Message for the End of the Work===================================================
     Cancelled,
 }
 

@@ -20,6 +20,7 @@ const WINDOW_HEIGHT: f32 = 260.0;
 //==================================================================================================
 #[derive(Default)]
 pub struct Example {
+    // Define the Last Chosen Item==================================================================
     pub choice: Option<&'static str>,
 }
 
@@ -28,6 +29,7 @@ pub struct Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Chosen Item=======================================================
     ItemChosen(&'static str),
 }
 

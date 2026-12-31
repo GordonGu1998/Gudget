@@ -22,6 +22,7 @@ pub const MENU_BAR_HEIGHT: f32 = 28.0;
 // Define the Width Portions of the Sidebar and of the Page beside It===============================
 /// Part of the width of the window for the sidebar.
 pub const SIDEBAR_PORTION: u16 = 1;
+// Define the Part of the Width of the Window for the Page beside the Sidebar-----------------------
 /// Part of the width of the window for the page beside the sidebar.
 pub const PAGE_PORTION: u16 = 13;
 
@@ -46,3 +47,23 @@ pub const PLOT_CARD_PADDING: f32 = 12.0;
 // Define the Spacing between the Cards Side by Side================================================
 /// Gap between two cards side by side.
 pub const CARD_SPACING: f32 = 30.0;
+
+// Define the Font Size of the Label and the Text of a Form Row=====================================
+/// Text size of a form.
+pub const FORM_TEXT_SIZE: f32 = 18.0;
+
+// Define the Padding inside the Text Box of a Form Row=============================================
+/// Padding inside a text box.
+pub const FORM_TEXT_PADDING: f32 = 5.0;
+
+// Define the Spacing between the Widgets of a Form Row=============================================
+/// Gap between the controls of a row.
+pub const FORM_GAP: f32 = 12.0;
+
+// Define the Height of a Form Row==================================================================
+/// Height of a row.
+pub const FORM_ROW_HEIGHT: f32 = 33.0;
+
+// Define the Spacing between the Rows of a Form====================================================
+/// Gap between two rows.
+pub const FORM_ROW_SPACING: f32 = 10.0;

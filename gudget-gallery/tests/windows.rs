@@ -7,7 +7,8 @@ use gudget::button::get_quiet_button;
 use gudget::card::{get_card, get_card_with_actions, get_form_column};
 use gudget::fonts;
 use gudget::form::{
-    FORM_ROW_SPACING, FieldText, get_control_row, get_form, get_integer_group, get_read_only_group,
+    FORM_ROW_SPACING, FieldText, FormRow, get_control_row, get_form, get_integer_group,
+    get_read_only_group, get_text_area,
 };
 use gudget::help::get_info_icon;
 use gudget::page::get_page_row;
@@ -17,11 +18,17 @@ use gudget_gallery::program::{Message as ProgramMessage, Page};
 use gudget_gallery::{Gallery, Message, Part};
 
 // Import Components from the Iced Library==========================================================
-use iced::widget::{Space, column, container, text};
+use iced::widget::{Space, column, container, text, text_editor};
 use iced::{Element, Length, Rectangle, Settings, Size};
 
 // Import the Window without a Screen===============================================================
 use iced_test::Simulator;
+use iced_test::core::renderer::Headless;
+use iced_test::futures::futures::executor::block_on;
+use iced_test::runtime::{UserInterface, user_interface::Cache};
+
+// Import a Clock===================================================================================
+use std::time::Instant;
 
 //==================================================================================================
 // Constants
@@ -109,6 +116,14 @@ fn a_form_gives_up_its_margins_for_the_plot() {
     assert!((get_width(860.0) - least).abs() < 1.0);
     let cards = column![get_card("Gear", get_rows()), get_card("Note", get_short())];
     assert!((get_form_width(800.0, cards.into()) - least).abs() < 1.0);
+
+    // Count a Text Area by Its Smallest Width However Long Its Text Is=============================
+    let notes = text_editor::Content::with_text(&"A long line of notes ".repeat(50));
+    let area = get_text_area(&notes, "Notes", 90.0, |_| ());
+    let card = get_card("Gear", column![get_rows(), area].into());
+    assert!((get_form_width(800.0, card.into()) - least).abs() < 1.0);
+
+    // Compare the Controls in Both Widths==========================================================
     let mut wide = open(LARGE, get_card("Gear", get_rows()).into());
     let mut tight = open(
         Size::new(least, 400.0),
@@ -140,6 +155,48 @@ fn a_form_gives_up_its_margins_for_the_plot() {
     let needed = find(&mut wide, title).width + 2.0 * find(&mut wide, "Clear Every Row").width;
     let width = get_form_width(800.0, get_header().into());
     assert!(width > needed.min(FORM_MIN_WIDTH - 1.0), "{width} {needed}");
+}
+
+#[test]
+fn a_long_text_wraps_only_once() {
+    let mut renderer = block_on(<iced::Renderer as Headless>::new(
+        fonts::REGULAR,
+        16.into(),
+        Some("tiny-skia"),
+    ))
+    .expect("the renderer");
+    for width in [420.0, 960.0] {
+        let notes = text_editor::Content::with_text(&"A long line of notes \n".repeat(3000));
+        // Build Two Frames of the Same Page========================================================
+        let mut cache = Cache::new();
+        let times = [(); 2].map(|()| {
+            let area = get_text_area(&notes, "Notes", 90.0, |_| ());
+            let form = if width < FORM_MIN_WIDTH {
+                get_form(vec![FormRow::new("Notes", area).into()], FORM_ROW_SPACING)
+            } else {
+                column![get_rows(), area].into()
+            };
+            let form = get_card("Gear", form);
+            let plot = Space::new().width(Length::Fill).height(Length::Fill);
+            let page = if width < FORM_MIN_WIDTH {
+                form.into()
+            } else {
+                get_page_row(form.into(), plot.into())
+            };
+            let start = Instant::now();
+            let size = Size::new(width, 400.0);
+            let window = UserInterface::<(), _, _>::build(
+                page,
+                size,
+                std::mem::take(&mut cache),
+                &mut renderer,
+            );
+            let time = start.elapsed().as_secs_f64();
+            cache = window.into_cache();
+            time
+        });
+        assert!(times[1] < 0.01 * times[0], "{width}: {times:?}");
+    }
 }
 
 #[test]

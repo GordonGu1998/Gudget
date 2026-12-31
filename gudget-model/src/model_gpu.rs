@@ -53,18 +53,34 @@ const LINE_ATTRIBUTES: [wgpu::VertexAttribute; 3] =
 // Declare the Model and the Camera and the Colors and the Line Width===============================
 #[derive(Debug, Clone)]
 pub struct ModelScene {
+    // Define the Model to Draw=====================================================================
     pub mesh: Arc<Mesh3D>,
+
+    // Define the Camera That Looks at It===========================================================
     pub camera: Camera,
+
+    // Define the Colors of the Model===============================================================
     pub colors: ModelColors,
+
+    // Define the Width of the Lines in Pixels======================================================
     pub line_width: f32,
+
+    // Define the Faces Edges and Solids in Other Colors============================================
     pub highlights: Highlights,
 }
 
 // Declare the Oversized Offscreen Image of the Model with Its Depth and Window Copy================
 struct Target {
+    // Define the Size in Pixels====================================================================
     size: (u32, u32),
+
+    // Define the Picture before Its Pixels Are Averaged============================================
     color: wgpu::Texture,
+
+    // Define the Distance of Every Pixel to the Camera=============================================
     depth: wgpu::TextureView,
+
+    // Define the Picture as the Input of the Copy==================================================
     copy_group: wgpu::BindGroup,
 }
 
@@ -72,36 +88,69 @@ struct Target {
 pub struct ModelPipeline {
     // Define the Pipelines of the Triangles the Lines and the Copy into the Window=================
     triangle_pipeline: wgpu::RenderPipeline,
+
+    // Define the Steps That Draw the Lines=========================================================
     line_pipeline: wgpu::RenderPipeline,
+
+    // Define the Steps That Copy the Picture to the Window=========================================
     copy_pipeline: wgpu::RenderPipeline,
 
     // Define the Scene Data and the Layout and the Sampler and the Copy Flag=======================
     scene_buffer: wgpu::Buffer,
+
+    // Define the Inputs of the Scene===============================================================
     scene_group: wgpu::BindGroup,
+
+    // Define the Layout of the Inputs of the Copy==================================================
     copy_layout: wgpu::BindGroupLayout,
+
+    // Define the Reader of the Picture=============================================================
     copy_sampler: wgpu::Sampler,
+
+    // Define the Color Format of the Window========================================================
     copy_flags: wgpu::Buffer,
 
     // Define the Mesh and Line Buffers with Their Lines Count and Capacity=========================
     mesh_key: Option<(u64, Highlights)>,
+
+    // Define the Corners of the Triangles by Part==================================================
     corners: Vec<(wgpu::Buffer, u32)>,
+
+    // Define the Corners of the Lines==============================================================
     lines: Option<wgpu::Buffer>,
+
+    // Define the Bytes Reserved for the Lines======================================================
     line_capacity: u64,
+
+    // Define the Number of Lines===================================================================
     line_count: u32,
 
     // Define the Offscreen Image and What It Was Drawn with========================================
     target: Option<Target>,
+
+    // Define the Values Drawn Last=================================================================
     last_key: Option<RenderKey>,
 }
 
 // Declare What the Offscreen Image Was Last Drawn with to Draw It Again Only When It Differs=======
 #[derive(Debug, Clone, PartialEq)]
 struct RenderKey {
+    // Define the Version of the Model==============================================================
     mesh_version: u64,
+
+    // Define the Faces Edges and Solids in Other Colors============================================
     highlights: Highlights,
+
+    // Define the Camera That Looks at the Model====================================================
     camera: Camera,
+
+    // Define the Colors of the Model===============================================================
     colors: ModelColors,
+
+    // Define the Bits of the Line Width============================================================
     line_width: u32,
+
+    // Define the Size in Pixels====================================================================
     size: (u32, u32),
 }
 

@@ -149,14 +149,22 @@ pub enum Accent {
 //==================================================================================================
 // Declare the Color of the Filled Parts and the One of the Texts of an Accent======================
 struct AccentColors {
+    // Define the Color of Filled Areas=============================================================
     fill: Color,
+
+    // Define the Color of Texts and Icons==========================================================
     text: Color,
 }
 
 // Declare the Colors of a Text Which Waits Is Confirmed or Is Refused==============================
 pub(crate) struct SignColors {
+    // Define the Color of a Waiting Number=========================================================
     pub waiting: Color,
+
+    // Define the Color of a Confirmed Number=======================================================
     pub confirmed: Color,
+
+    // Define the Color of a Refused Number=========================================================
     pub refused: Color,
 }
 

@@ -21,10 +21,19 @@ const TEETH_RANGE: (u32, u32) = (6, 60);
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Level from the Lowest to the Highest==============================================
     pub level: u8,
+
+    // Define the Opacity from 0 to 1===============================================================
     pub opacity: f64,
+
+    // Define the Text in the Box of the Opacity====================================================
     pub opacity_text: String,
+
+    // Define the Number of Teeth===================================================================
     pub teeth: u32,
+
+    // Define the Text in the Box of the Teeth======================================================
     pub teeth_text: String,
 }
 
@@ -48,12 +57,25 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Slider of the Level===============================================
     LevelChanged(u8),
+
+    // Define the Message for the Slider of the Opacity=============================================
     OpacityMoved(f64),
+
+    // Define the Message for the Typed Opacity=====================================================
     OpacityChanged(String),
+
+    // Define the Message for the Confirmed Opacity=================================================
     OpacitySubmitted,
+
+    // Define the Message for the Typed Number of Teeth=============================================
     TeethChanged(String),
+
+    // Define the Message for the Confirmed Number of Teeth=========================================
     TeethSubmitted,
+
+    // Define the Message for the Buttons of the Stepper============================================
     TeethStepped(bool),
 }
 

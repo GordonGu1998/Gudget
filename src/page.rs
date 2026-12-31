@@ -3,11 +3,15 @@
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
 use iced::Length::{Fill, FillPortion};
+use iced::advanced::widget::operate;
 use iced::widget::{Column, Space, column, container, row, scrollable};
-use iced::{Alignment, Element};
+use iced::{Alignment, Element, Task};
 
 // Import the Cards=================================================================================
-use crate::card::{get_card, get_thin_scrollbar};
+use crate::card::get_card;
+
+// Import the Question to the Box with the Cursor===================================================
+use crate::focus::Confirm;
 
 // Import the Layer That Moves between the Text Boxes===============================================
 use crate::key_layer::KeyLayer;
@@ -19,7 +23,7 @@ use crate::page_row::{PageRow, Split};
 use crate::sizes::{CARD_SPACING, PAGE_PADDING};
 
 // Import the Style of the Scrollbars===============================================================
-use crate::style::get_scrollbar_style;
+use crate::style::{get_scrollbar_style, get_thin_scrollbar};
 
 //==================================================================================================
 // Constants
@@ -61,7 +65,7 @@ pub struct Frame<'a, Message> {
 //==================================================================================================
 // Function Name: get_frame
 //   Description: Join the bars into one frame around the page.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// Puts the bars around the page.
 ///
@@ -105,7 +109,7 @@ pub fn get_frame<'a, Message: Clone + 'static>(frame: Frame<'a, Message>) -> Ele
 //==================================================================================================
 // Function Name: get_page_row
 //   Description: Place a form card and a plot card side by side with equal gaps.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 /// A page with a form on the left and a plot on the right.
 pub fn get_page_row<'a, Message: 'a>(
@@ -178,4 +182,24 @@ pub fn get_single_card_page<'a, Message: 'a>(
         .height(Fill)
         .align_y(Alignment::Center)
         .into()
+}
+
+//==================================================================================================
+// Function Name: confirm_text
+//   Description: Get the task which confirms the text of the box with the cursor.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+/// Confirms the number the user is still typing, as Enter does.
+///
+/// Return it before saving or running from a menu or a shortcut, where the user may never leave
+/// the box: `confirm_text().chain(Task::done(Message::Save))`. It does nothing without a changed
+/// text. The window has to come from [`get_frame`] or
+/// [`get_dialog_layers`](crate::dialog::get_dialog_layers), and `Message` is the type of its
+/// messages there.
+pub fn confirm_text<Message: Clone + Send + 'static>() -> Task<Message> {
+    operate(Confirm { messages: None }).then(|messages: Vec<Message>| {
+        messages.into_iter().fold(Task::none(), |task, message| {
+            task.chain(Task::done(message))
+        })
+    })
 }

@@ -66,10 +66,19 @@ pub struct Colorbar {
 // Declare What the Colorbar Was Drawn With to Draw It Again Only When It Differs===================
 #[derive(Debug, Clone, PartialEq)]
 struct DrawKey {
+    // Define the Values of the Scale===============================================================
     values: ColorScale,
+
+    // Define the Colors of the Scale===============================================================
     color_map: ColorMap,
+
+    // Define the Caption beside the Scale==========================================================
     caption: String,
+
+    // Define the Pixels of the Screen per Point====================================================
     scale: f32,
+
+    // Define the Color of the Texts================================================================
     text_color: Color,
 }
 
@@ -77,7 +86,10 @@ struct DrawKey {
 /// The drawn colorbar, kept until its values or colors change.
 #[derive(Default)]
 pub struct DrawnColorbar {
+    // Define the Drawing Kept between Frames=======================================================
     cache: Cache,
+
+    // Define the Values Drawn Last=================================================================
     key: RefCell<Option<DrawKey>>,
 }
 

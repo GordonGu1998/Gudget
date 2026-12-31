@@ -63,11 +63,22 @@ const NUM_FRAME: u16 = 20;
 // State
 //==================================================================================================
 struct App {
+    // Define the Model of the Gear=================================================================
     gear: Arc<Mesh3D>,
+
+    // Define the View of the Gear==================================================================
     model: ModelView,
+
+    // Define the Text in the Box of the Length=====================================================
     length: String,
+
+    // Define the Unit of the Length================================================================
     unit: &'static str,
+
+    // Define the Chosen Metal======================================================================
     metal: &'static str,
+
+    // Define the Level of Detail===================================================================
     detail: u8,
 }
 
@@ -103,12 +114,25 @@ enum Act<'a> {
 #[derive(Debug, Clone)]
 #[allow(dead_code)]
 enum Message {
+    // Define the Message for the Typed Length======================================================
     Length(String),
+
+    // Define the Message for the Confirmed Length==================================================
     LengthDone,
+
+    // Define the Message for the Unit of the Length================================================
     Unit(&'static str),
+
+    // Define the Message for the Metal=============================================================
     Metal(&'static str),
+
+    // Define the Message for the Level of Detail===================================================
     Detail(u8),
+
+    // Define the Message for the Mouse over the View===============================================
     Turned(ViewportEvent),
+
+    // Define the Message for the Fit Button========================================================
     Fit,
 }
 

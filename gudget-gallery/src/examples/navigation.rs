@@ -22,8 +22,13 @@ const WINDOW_HEIGHT: f32 = 300.0;
 //==================================================================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
+    // Define the First Page========================================================================
     Home,
+
+    // Define the Page with the Plots===============================================================
     Plots,
+
+    // Define the Page with the Models==============================================================
     Models,
 }
 
@@ -31,8 +36,13 @@ pub enum Page {
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Page Chosen in the Top Bar========================================================
     pub part: Page,
+
+    // Define the Page Chosen in the Side Bar=======================================================
     pub group: Page,
+
+    // Define the Page Chosen in the Tab Bar========================================================
     pub page: Page,
 }
 
@@ -54,8 +64,13 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Top Bar===========================================================
     PartSelected(Page),
+
+    // Define the Message for the Side Bar==========================================================
     GroupSelected(Page),
+
+    // Define the Message for the Tab Bar===========================================================
     PageSelected(Page),
 }
 

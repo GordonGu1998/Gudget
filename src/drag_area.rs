@@ -31,10 +31,14 @@ const KNOB_BORDER_WIDTH: f32 = 3.0;
 pub struct DragArea<'a, Message> {
     // Define the Size and the Colors Laid over Each Other==========================================
     size: Size,
+
+    // Define the Fills Drawn over Each Other=======================================================
     layers: Vec<Background>,
 
     // Define the Place of the Knob as Shares of the Size and Its Color=============================
     knob: Point,
+
+    // Define the Color of the Handle===============================================================
     color: Color,
 
     // Define the Message for a New Place of the Knob===============================================
@@ -44,6 +48,7 @@ pub struct DragArea<'a, Message> {
 // Declare Whether the Knob Is Held=================================================================
 #[derive(Default)]
 struct DragState {
+    // Define Whether the Mouse Holds the Handle====================================================
     is_held: bool,
 }
 

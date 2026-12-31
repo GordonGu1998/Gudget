@@ -15,6 +15,7 @@ use gudget::help::get_info_icon;
 // State
 //==================================================================================================
 pub struct Example {
+    // Define Whether the Row Is Shown==============================================================
     pub is_shown: bool,
 }
 
@@ -32,7 +33,10 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Checkbox==========================================================
     ShownToggled(bool),
+
+    // Define the Message for the Reset Button======================================================
     ResetPressed,
 }
 

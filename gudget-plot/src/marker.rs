@@ -11,10 +11,15 @@ use std::fmt::{Display, Formatter, Result};
 /// The shape of a marker.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MarkerType {
+    // Draw a Filled Circle=========================================================================
     /// A filled circle.
     Circle,
+
+    // Draw a Cross=================================================================================
     /// A cross.
     Cross,
+
+    // Draw a Filled Triangle=======================================================================
     /// A filled triangle.
     Triangle,
 }

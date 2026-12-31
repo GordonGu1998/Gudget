@@ -17,8 +17,8 @@ use crate::event::{get_enter, get_text_event, is_key, is_press, is_release, is_t
 
 // Import the Signs of a Text Box===================================================================
 use crate::fonts::{REGULAR, get_text_width};
-use crate::form::FORM_TEXT_SIZE;
 use crate::sign::{Mark, Sign};
+use crate::sizes::FORM_TEXT_SIZE;
 
 //==================================================================================================
 // Constants
@@ -34,22 +34,35 @@ const EDGE_GAP: f32 = 16.0;
 //==================================================================================================
 // Declare a Scrolled Part of the Window with What It Shows=========================================
 struct ScrollArea {
+    // Define the Place of the Area in the Window===================================================
     bounds: Rectangle,
+
+    // Define the Place of the Whole Content========================================================
     content_bounds: Rectangle,
+
+    // Define the Distance It Is Scrolled By========================================================
     translation: Vector,
 }
 
 // Declare a Text Box with the Scrolled Parts around It from Outside to Inside======================
 struct TextBox {
+    // Define the Place of the Box in the Window====================================================
     bounds: Rectangle,
+
+    // Define the Scroll Areas around the Box=======================================================
     areas: Vec<usize>,
+
+    // Define the Text in the Box===================================================================
     text: String,
 }
 
 // Declare the Text Boxes and the Scrolled Parts Found in the Order of the Window===================
 #[derive(Default)]
 struct Survey {
+    // Define the Scroll Areas Found================================================================
     areas: Vec<ScrollArea>,
+
+    // Define the Text Boxes Found==================================================================
     boxes: Vec<TextBox>,
 
     // Define the Box with the Cursor===============================================================
@@ -57,10 +70,14 @@ struct Survey {
 
     // Define the Scrolled Parts around the Widget Visited Now and the One About to Be Entered======
     open: Vec<usize>,
+
+    // Define the Scroll Area Being Entered=========================================================
     entered: Option<usize>,
 
     // Define the Text of the Box Visited Now and Whether a Layer inside Follows the Texts Itself===
     text: Option<String>,
+
+    // Define Whether a Layer Lies on Top===========================================================
     has_layer: bool,
 }
 
@@ -70,20 +87,34 @@ pub struct Layer;
 // Declare What Changes in the Window by the Number of the Box and of the Scrolled Part=============
 #[derive(Default)]
 struct Change {
+    // Define the Distances to Scroll by Area=======================================================
     steps: Vec<(usize, Vector)>,
+
+    // Define the Box That Gets the Cursor==========================================================
     focus: Option<usize>,
+
+    // Define the Box Whose Text Is Selected========================================================
     select: Option<usize>,
 
     // Define the Number of Boxes and of Scrolled Parts Visited So Far==============================
     num_box: usize,
+
+    // Define the Number of Areas Seen So Far=======================================================
     num_area: usize,
 }
 
 // Declare the Content of a Layer with What Is Needed to Reach Its Boxes============================
 pub struct Part<'p, 'a, Message> {
+    // Define the Content under the Layer===========================================================
     pub content: &'p mut Element<'a, Message>,
+
+    // Define the State of the Content==============================================================
     pub tree: &'p mut Tree,
+
+    // Define the Layout of the Content=============================================================
     pub layout: Layout<'p>,
+
+    // Define the Renderer That Measures Texts======================================================
     pub renderer: &'p Renderer,
 }
 
@@ -98,6 +129,8 @@ pub struct Edit {
 
     // Define the Texts Sent to the Program and the Ones It Has Answered============================
     sent: Option<Sent>,
+
+    // Define the Answers the Boxes Still Show======================================================
     answers: Vec<Answer>,
 
     // Define the Signs on the Screen===============================================================
@@ -106,9 +139,16 @@ pub struct Edit {
 
 // Declare a Text Sent to the Program with the Number of Boxes in the Window========================
 struct Sent {
+    // Define the Number of the Box=================================================================
     number: usize,
+
+    // Define the Number of Boxes on the Page=======================================================
     count: usize,
+
+    // Define the Text before the User Typed========================================================
     before: String,
+
+    // Define the Text the User Typed===============================================================
     typed: String,
 
     // Define Whether the Window Still Shows the Same Page for Certain==============================
@@ -117,21 +157,34 @@ struct Sent {
 
 // Declare the Sign a Box Got for Its Text at a Time================================================
 struct Answer {
+    // Define the Number of the Box=================================================================
     number: usize,
+
+    // Define the Number of Boxes on the Page=======================================================
     count: usize,
+
+    // Define the Text When the Box Answered========================================================
     text: String,
+
+    // Define the Sign the Box Shows================================================================
     sign: Sign,
+
+    // Define the Time the Sign Appeared============================================================
     since: Instant,
 }
 
 // Declare What a Layer Hands to a Program Which Confirms a Text by Itself==========================
 struct Request<Message> {
+    // Define Whether an Open Box Must Be Confirmed=================================================
     is_wanted: Option<bool>,
+
+    // Define the Messages the Box Sends============================================================
     messages: Option<Vec<Message>>,
 }
 
 // Declare the Question of the Program with the Messages It Has Got=================================
 pub struct Confirm<Message> {
+    // Define the Messages Waiting to Be Sent=======================================================
     pub messages: Option<Vec<Message>>,
 }
 

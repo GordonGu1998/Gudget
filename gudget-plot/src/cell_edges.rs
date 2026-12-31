@@ -19,6 +19,8 @@ use std::ops::Range;
 pub struct CellEdges {
     // Define the Pixel Edge of Every Column and of Every Row Clamped to the Plotting Area==========
     x: Vec<i32>,
+
+    // Define the Rows of the Edges along Y=========================================================
     y: Vec<i32>,
 }
 

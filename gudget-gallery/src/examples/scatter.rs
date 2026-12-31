@@ -31,6 +31,7 @@ const MATERIALS: [(&str, f64, f64, [u8; 3], u32); 6] = [
 //==================================================================================================
 #[derive(Default)]
 pub struct Example {
+    // Define the Picture with the Theme It Is Drawn In=============================================
     pub image: Option<(Theme, Handle)>,
 }
 

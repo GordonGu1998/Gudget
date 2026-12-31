@@ -100,29 +100,43 @@ const LEGEND_COLOR: [u8; 3] = [90, 190, 210];
 // Declare the Main Parts of the Program============================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Part {
+    // Define the Part with the Settings============================================================
     Settings,
+
+    // Define the Part with the Inputs==============================================================
     Inputs,
+
+    // Define the Part with the Outputs=============================================================
     Outputs,
 }
 
 // Declare the Domains of the Inputs================================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Domain {
+    // Define the Pages of the Gear=================================================================
     Gear,
+
+    // Define the Page of the Run===================================================================
     Run,
 }
 
 // Declare the Pages of the Gear====================================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
+    // Define the Page with the Shape of the Gear===================================================
     Geometry,
+
+    // Define the Page with the Loads===============================================================
     Loads,
 }
 
 // Declare the Kinds of the Rim=====================================================================
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Rim {
+    // Define the Rim with Teeth====================================================================
     Teeth,
+
+    // Define the Rim without Teeth=================================================================
     Smooth,
 }
 
@@ -149,17 +163,34 @@ impl Display for Rim {
 //==================================================================================================
 // Declare the Numbers of the Gear in Meters with Their Texts=======================================
 pub struct GearForm {
+    // Define the Confirmed Radius==================================================================
     pub radius: f64,
+
+    // Define the Text in the Box of the Radius=====================================================
     pub radius_text: String,
+
+    // Define the Confirmed Number of Teeth=========================================================
     pub teeth: u32,
+
+    // Define the Text in the Box of the Teeth======================================================
     pub teeth_text: String,
+
+    // Define the Confirmed Depth===================================================================
     pub depth: f64,
+
+    // Define the Text in the Box of the Depth======================================================
     pub depth_text: String,
+
+    // Define the Width Set by the Slider===========================================================
     pub width: u8,
+
+    // Define the Shape of the Rim==================================================================
     pub rim: Rim,
 
     // Define the Unit of the Lengths and the Distance between Two Teeth============================
     pub unit: LengthUnit,
+
+    // Define the Calculated Pitch==================================================================
     pub pitch_text: String,
 }
 
@@ -220,34 +251,62 @@ impl GearForm {
 pub struct Program {
     // Define the Theme with Its Accent and the Mode of the System==================================
     pub theme: ThemeOption,
+
+    // Define the Accent Color======================================================================
     pub accent: Accent,
+
+    // Define the Theme of the System===============================================================
     pub system_mode: iced::theme::Mode,
 
     // Define the Selected Bars=====================================================================
     pub part: Part,
+
+    // Define the Chosen Group of Pages=============================================================
     pub domain: Domain,
+
+    // Define the Chosen Page=======================================================================
     pub page: Page,
 
     // Define the Form of the Gear the Mesh Made from It and the View Turned with the Mouse=========
     pub form: GearForm,
+
+    // Define the Gear with the Shape It Is Built From==============================================
     pub gear: Option<(GearShape, Arc<Mesh3D>)>,
+
+    // Define the View of the Gear==================================================================
     pub gear_view: ModelView,
+
+    // Define the Picked Face of the Gear===========================================================
     pub picked: Option<u32>,
+
+    // Define Whether the Axes Are Shown============================================================
     pub has_axes: bool,
 
     // Define the Rows of the Table with the Selected One and the Rows before the Last Change=======
     pub loads: Vec<[String; 2]>,
+
+    // Define the Loads before They Were Cleared====================================================
     pub loads_before: Option<Vec<[String; 2]>>,
+
+    // Define the Pressed Row of the Loads==========================================================
     pub selected: Option<usize>,
 
     // Define the Choices of a Run and Whether the Operation in Work Is Paused======================
     pub is_fine: bool,
+
+    // Define Whether the Question Is Open==========================================================
     pub is_asking: bool,
+
+    // Define the Work and Whether It Is Paused=====================================================
     pub work: Option<bool>,
 
     // Define the Plot of the Outputs with Its Color Map and the Image Drawn When They Change=======
     pub plot: PlotKind,
+
+    // Define the Chosen Color Map==================================================================
     pub color_map: ColorMap,
+
+    // Define the Picture of the Result=============================================================
     pub image: Option<Handle>,
 
     // Define the Page of the 3D Models=============================================================
@@ -293,7 +352,11 @@ impl Default for Program {
 pub enum Message {
     // Define the Messages of the Theme=============================================================
     ThemeSelected(ThemeOption),
+
+    // Define the Message for the Accent Color======================================================
     AccentSelected(Accent),
+
+    // Define the Message for the Theme of the System===============================================
     SystemModeChanged(iced::theme::Mode),
 
     // Define the Message of the Menu Which Restarts the Program====================================
@@ -301,45 +364,95 @@ pub enum Message {
 
     // Define the Messages of the Bars==============================================================
     PartSelected(Part),
+
+    // Define the Message for the Side Bar==========================================================
     DomainSelected(Domain),
+
+    // Define the Message for the Tab Bar===========================================================
     PageSelected(Page),
 
     // Define the Messages of the Form==============================================================
     RadiusChanged(String),
+
+    // Define the Message for the Confirmed Radius==================================================
     RadiusSubmitted,
+
+    // Define the Message for the Unit of the Lengths===============================================
     UnitSelected(LengthUnit),
+
+    // Define the Message for the Typed Number of Teeth=============================================
     TeethChanged(String),
+
+    // Define the Message for the Confirmed Number of Teeth=========================================
     TeethSubmitted,
+
+    // Define the Message for the Buttons of the Stepper============================================
     TeethStepped(bool),
+
+    // Define the Message for the Typed Depth=======================================================
     DepthChanged(String),
+
+    // Define the Message for the Confirmed Depth===================================================
     DepthSubmitted,
+
+    // Define the Message for the Shape of the Rim==================================================
     RimSelected(Rim),
+
+    // Define the Message for the Slider of the Width===============================================
     WidthChanged(u8),
+
+    // Define the Message for the Reset Button======================================================
     GearReset,
 
     // Define the Messages of the View of the Gear==================================================
     ViewportChanged(ViewportEvent),
+
+    // Define the Message for the Fit Button========================================================
     FitPressed,
+
+    // Define the Message for the Axes Button=======================================================
     AxesPressed,
 
     // Define the Messages of the Table=============================================================
     LoadChanged(usize, usize, String),
+
+    // Define the Message for a Pressed Load========================================================
     LoadPressed(usize),
+
+    // Define the Message for a Deleted Load========================================================
     LoadDeleted(usize),
+
+    // Define the Message for an Added Load=========================================================
     LoadAdded,
+
+    // Define the Message for the Clear Button======================================================
     LoadsCleared,
+
+    // Define the Message for the Undo Button=======================================================
     LoadsUndone,
 
     // Define the Messages of a Run=================================================================
     FineToggled(bool),
+
+    // Define the Message for the Question==========================================================
     DialogToggled(bool),
+
+    // Define the Message for the Start of the Work=================================================
     WorkStarted,
+
+    // Define the Message for the Pause of the Work=================================================
     WorkPaused(bool),
+
+    // Define the Message for the End of the Work===================================================
     WorkCancelled,
 
     // Define the Messages of the Plots=============================================================
     PlotSelected(PlotKind),
+
+    // Define the Message for the Color Map=========================================================
     ColorMapSelected(ColorMap),
+
+    // Define the Message for the 3D Model==========================================================
     ModelChanged(ModelMessage),
 
     // Define the Message of a Tab Which Is Open Already============================================

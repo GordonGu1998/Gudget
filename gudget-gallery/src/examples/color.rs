@@ -12,6 +12,7 @@ use gudget::form::{FORM_ROW_SPACING, FormRow, get_form};
 // State
 //==================================================================================================
 pub struct Example {
+    // Define the Color of the Line=================================================================
     pub line: ColorPicker,
 }
 
@@ -31,6 +32,7 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
+    // Define the Message for the Color of the Line=================================================
     LineChanged(ColorEvent),
 }
 

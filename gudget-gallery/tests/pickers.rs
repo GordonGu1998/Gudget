@@ -530,7 +530,7 @@ fn a_text_area_takes_several_lines() {
     let mut content = text_editor::Content::with_text("One");
     let actions = {
         let view = get_text_area(&content, "Notes", 90.0, |action| action);
-        let mut window = open((300.0, 120.0), view.into());
+        let mut window = open((300.0, 120.0), view);
         let press = mouse::Event::ButtonPressed(mouse::Button::Left);
         point(&mut window, Point::new(250.0, 20.0), press);
         let _ = window.tap_key(Named::Enter);

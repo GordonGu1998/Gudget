@@ -183,6 +183,14 @@ fn get_frames(
     (width, height): (u32, u32),
     places: &[(f32, f32)],
 ) -> Vec<(bool, Vec<u8>)> {
+    // Load the Typeface of Gudget into the Window==================================================
+    let settings = Settings {
+        fonts: gudget::fonts::BYTES.map(Into::into).to_vec(),
+        ..Settings::default()
+    };
+    let _ = Simulator::<()>::with_settings(settings, container(""));
+
+    // Draw the Plot at Every Place of the Mouse====================================================
     let mut renderer = iced_test::futures::futures::executor::block_on(
         <iced::Renderer as Headless>::new(gudget::fonts::REGULAR, 16.into(), Some("tiny-skia")),
     )
@@ -829,20 +837,24 @@ fn a_chart_shows_its_values_only_under_the_mouse() {
     assert_eq!(requests, [false, true, true, false]);
     assert!(frames[0].1 == frames[2].1, "the values are gone");
 
-    // Expect the Rule at the Middle and the Box beside It within the Picture=======================
-    let changed: Vec<(usize, usize)> = (0..200_000)
-        .filter(|k| frames[0].1[4 * k..4 * k + 4] != frames[1].1[4 * k..4 * k + 4])
-        .map(|k| (k % 500, k / 500))
-        .collect();
-    let [left, right] = [
-        changed.iter().map(|place| place.0).min(),
-        changed.iter().map(|place| place.0).max(),
-    ]
-    .map(|side| side.expect("a change"));
-    assert!(
-        (225..280).contains(&left) && (350..450).contains(&right),
-        "{left} {right}"
-    );
+    // Expect the Box Right of the Rule and Left of It When Its Name Is Too Long====================
+    for (name, left_side, right_side) in [
+        ("One", 225..280, 350..450),
+        ("Upper Line", 0..100, 225..280),
+    ] {
+        let chart = draw_lines(&[Line::new(name, &x, &x)], Scale::Linear);
+        let frames = get_frames(&chart, (500, 400), &[(60.0, 10.0), (250.0, 200.0)]);
+        let changed: Vec<usize> = (0..200_000)
+            .filter(|k| frames[0].1[4 * k..4 * k + 4] != frames[1].1[4 * k..4 * k + 4])
+            .map(|k| k % 500)
+            .collect();
+        let left = changed.iter().min().expect("a change");
+        let right = changed.iter().max().expect("a change");
+        assert!(
+            left_side.contains(left) && right_side.contains(right),
+            "{name}: {left} {right}"
+        );
+    }
 }
 
 #[test]

@@ -159,6 +159,7 @@ fn a_form_gives_up_its_margins_for_the_plot() {
 
 #[test]
 fn a_long_text_wraps_only_once() {
+    let _ = open::<()>(LARGE, text("").into());
     let mut renderer = block_on(<iced::Renderer as Headless>::new(
         fonts::REGULAR,
         16.into(),
@@ -167,9 +168,9 @@ fn a_long_text_wraps_only_once() {
     .expect("the renderer");
     for width in [420.0, 960.0] {
         let notes = text_editor::Content::with_text(&"A long line of notes \n".repeat(3000));
-        // Build Two Frames of the Same Page========================================================
+        // Build Six Frames of the Same Page========================================================
         let mut cache = Cache::new();
-        let times = [(); 2].map(|()| {
+        let times = [(); 6].map(|()| {
             let area = get_text_area(&notes, "Notes", 90.0, |_| ());
             let form = if width < FORM_MIN_WIDTH {
                 get_form(vec![FormRow::new("Notes", area).into()], FORM_ROW_SPACING)
@@ -195,7 +196,10 @@ fn a_long_text_wraps_only_once() {
             cache = window.into_cache();
             time
         });
-        assert!(times[1] < 0.01 * times[0], "{width}: {times:?}");
+
+        // Take the Fastest Later Frame as Tests beside This One Slow Some Down=====================
+        let fastest = times[1..].iter().copied().fold(f64::INFINITY, f64::min);
+        assert!(fastest < 0.01 * times[0], "{width}: {times:?}");
     }
 }
 

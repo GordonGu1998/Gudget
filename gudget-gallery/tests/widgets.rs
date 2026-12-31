@@ -609,6 +609,7 @@ fn a_tooltip_fits_its_text() {
     let border = get_menu_style(&Theme::Light).border.color.into_rgba8()[0];
     let (width, height) = (900, 400);
     let size = Size::new(width as f32, height as f32);
+    let _ = open(size, text("").into());
     let get_box = |get_view: &dyn Fn() -> Element<'static, Message>| {
         let mut renderer = iced_test::futures::futures::executor::block_on(
             <iced::Renderer as Headless>::new(fonts::REGULAR, 16.into(), Some("tiny-skia")),

@@ -2,7 +2,7 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
-use iced::widget::{center, image::Handle};
+use iced::widget::center;
 use iced::{Element, theme::Mode};
 
 // Import the Theme and the Card====================================================================
@@ -11,17 +11,17 @@ use gudget::fonts;
 use gudget::theme::{ThemeOption, get_window_style};
 
 // Import the Line Plot=============================================================================
-use gudget_plot::allocated_image::AllocatedImage;
 use gudget_plot::backend::register_plot_fonts;
-use gudget_plot::chart::{AxisLabels, ChartStyle, MarkerStyle};
-use gudget_plot::line_plot::get_line_plot_handle;
-use gudget_plot::marker::MarkerType;
+use gudget_plot::chart::{AxisLabels, ChartStyle};
+use gudget_plot::chart_view::ChartView;
+use gudget_plot::line_plot::{Line, LinesSpec, get_lines_chart};
+use gudget_plot::reading::Chart;
 
 //==================================================================================================
 // State
 //==================================================================================================
 struct App {
-    image: Handle,
+    chart: Chart,
 }
 
 impl Default for App {
@@ -29,26 +29,32 @@ impl Default for App {
     // Default Structure
     //==============================================================================================
     fn default() -> Self {
-        let x: Vec<f64> = (0..=40).map(|k| f64::from(k) / 4.0).collect();
-        let y: Vec<f64> = x.iter().map(|x| x.sin()).collect();
+        // Let a Spring Swing with Little and with Much Damping=====================================
+        let time: Vec<f64> = (0..=300).map(|k| f64::from(k) / 15.0).collect();
+        let get_swing = |damping: f64| -> Vec<f64> {
+            let swing = |t: &f64| (-damping * t).exp() * t.cos();
+            time.iter().map(swing).collect()
+        };
+        let (little, much) = (get_swing(0.05), get_swing(0.3));
 
         // Draw the Plot Once Since Its Data Never Change===========================================
         let theme = ThemeOption::Light.resolve(Mode::None);
-        let image = get_line_plot_handle(
-            &x,
-            &y,
-            MarkerStyle {
-                marker_type: MarkerType::Circle,
-                size: 6,
-                line_thickness: 3,
+        let lines = [
+            Line::new("Little Damping", &time, &little),
+            Line::new("Much Damping", &time, &much),
+        ];
+        let chart = get_lines_chart(
+            LinesSpec {
+                lines: &lines,
+                ..LinesSpec::default()
             },
             AxisLabels {
                 x_label: "Time [s]",
                 y_label: "Height [mm]",
             },
-            ChartStyle::new(&theme, "Wave", 1200),
+            ChartStyle::new(&theme, "Spring", 1200),
         );
-        Self { image }
+        Self { chart }
     }
 }
 
@@ -59,7 +65,7 @@ impl App {
     fn update(&mut self, _message: ()) {}
 
     fn view(&self) -> Element<'_, ()> {
-        let plot = AllocatedImage::new(self.image.clone()).square();
+        let plot = ChartView::new(&self.chart);
         center(get_plot_card(plot.into())).padding(16).into()
     }
 }

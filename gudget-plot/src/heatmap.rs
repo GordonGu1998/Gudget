@@ -20,22 +20,32 @@ use crate::chart::{
 };
 
 // Import the Colorbar and the Drawing of the Cells beside It=======================================
+use crate::axis::{Axis, Scale};
 use crate::cell_heatmap::get_cell_heatmap_handle;
 use crate::colorbar_spec::ColorbarSpec;
 
+// Import the Values behind a Drawn Plot============================================================
+use crate::reading::{Chart, ChartData, Content, Name, TableValues};
+
 //==================================================================================================
-// Function Name: try_get_heatmap_handle
-//   Description: Generate a heatmap from 2D data with a colorbar when a caption for it is given.
-//     Edit Date: Dec 26th, 2026.
+// Constants
 //==================================================================================================
-fn try_get_heatmap_handle(
+// Define the Name of the Values of a Heatmap without a Caption=====================================
+const VALUE_NAME: &str = "Value";
+
+//==================================================================================================
+// Function Name: draw_heatmap
+//   Description: Draw 2D data with the place of the cells and the scale of their colors.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn draw_heatmap(
     data: &Array2<f64>,
     spec: HeatmapSpec,
     window: PlotWindow,
     labels: AxisLabels<'_>,
     colorbar: Option<&str>,
     style: ChartStyle<'_>,
-) -> PlotResult<Handle> {
+) -> PlotResult<(Handle, [f32; 4], ColorScale)> {
     // Bring the Values into the Order of the Cells Whatever Slice or Turned Table They Come from===
     let data = data.as_standard_layout();
     let HeatmapSpec {
@@ -89,7 +99,7 @@ fn try_get_heatmap_handle(
 
     // Label the Colorbar Ends and the Round Values between Them or a Flat Field Once===============
     let colorbar =
-        colorbar.map(|caption| ColorbarSpec::new(scale, caption, (colormap, font_color)));
+        colorbar.map(|caption| ColorbarSpec::new(scale.clone(), caption, (colormap, font_color)));
 
     // Color Every Cell in Parallel with a Zero Fourth Byte for a Cell without a Value==============
     let colors: Vec<[u8; 4]> = data_slice
@@ -109,20 +119,21 @@ fn try_get_heatmap_handle(
         .collect();
 
     // Draw the Cells beside the Colorbar===========================================================
-    get_cell_heatmap_handle(
+    let (handle, area) = get_cell_heatmap_handle(
         &colors,
         (num_pixel_x, num_pixel_y),
         window,
         labels,
         style,
         colorbar.as_ref(),
-    )
+    )?;
+    Ok((handle, area, scale))
 }
 
 //==================================================================================================
 // Function Name: get_heatmap_handle
 //   Description: Draw the plot or return an empty image if the drawing fails.
-//     Edit Date: Oct 22nd, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_heatmap_handle(
     data: &Array2<f64>,
@@ -132,6 +143,45 @@ pub fn get_heatmap_handle(
     colorbar: Option<&str>,
     style: ChartStyle<'_>,
 ) -> Handle {
-    try_get_heatmap_handle(data, spec, window, labels, colorbar, style)
-        .unwrap_or_else(|_| empty_handle())
+    draw_heatmap(data, spec, window, labels, colorbar, style)
+        .map_or_else(|_| empty_handle(), |(handle, _, _)| handle)
+}
+
+//==================================================================================================
+// Function Name: get_heatmap_chart
+//   Description: Draw a heatmap that also shows the values under the mouse.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_heatmap_chart(
+    data: &Array2<f64>,
+    spec: HeatmapSpec,
+    window: PlotWindow,
+    labels: AxisLabels<'_>,
+    colorbar: Option<&str>,
+    style: ChartStyle<'_>,
+) -> Chart {
+    let axes = [&window.x_range, &window.y_range].map(|range| Axis {
+        range: range.clone(),
+        scale: Scale::Linear,
+    });
+    let Ok((handle, area, scale)) = draw_heatmap(data, spec, window, labels, colorbar, style)
+    else {
+        return Chart::default();
+    };
+    let table = TableValues {
+        values: data.mapv(|value| value / spec.z_factor),
+        name: Name::new(colorbar.unwrap_or(VALUE_NAME)),
+        colormap: spec.colormap,
+        scale,
+    };
+    Chart::new(
+        handle,
+        ChartData {
+            area,
+            aspect: style.width as f32 / style.height as f32,
+            axes,
+            names: [labels.x_label, labels.y_label].map(Name::new),
+            content: Content::Table(table),
+        },
+    )
 }

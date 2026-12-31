@@ -32,6 +32,10 @@ const ZERO_VALUE: f64 = 1.0e-290;
 // Define the Distance to a Power of Ten That a Label with Two Decimals Rounds Away=================
 const ROUNDED_UP: f64 = 2.2e-4;
 
+// Define the Values Read from a Plot without a Power of Ten and Their Digits=======================
+const PLAIN_READINGS: Range<f64> = SMALL_VALUE..1.0e5;
+const READING_DIGITS: i32 = 4;
+
 //==================================================================================================
 // State
 //==================================================================================================
@@ -318,4 +322,21 @@ pub fn format_axis_value(value: f64, range: &Range<f64>) -> String {
         })
         .unwrap_or(most);
     add_exponent(get_label_text(value, decimals), exponent)
+}
+
+//==================================================================================================
+// Function Name: get_reading_text
+//   Description: Write a value with four digits and as zero beside a far larger one.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub(crate) fn get_reading_text(value: f64, largest: f64) -> String {
+    let size = value.abs();
+    if size <= FLAT_TOLERANCE * largest {
+        String::from("0")
+    } else if PLAIN_READINGS.contains(&size) {
+        let decimals = READING_DIGITS - 1 - size.log10().floor() as i32;
+        get_label_text(value, decimals.max(0) as usize)
+    } else {
+        format!("{value:.3e}")
+    }
 }

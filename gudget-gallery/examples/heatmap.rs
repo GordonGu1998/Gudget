@@ -2,7 +2,7 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
-use iced::widget::{center, image::Handle};
+use iced::widget::center;
 use iced::{Element, theme::Mode};
 
 // Import the Table of Values=======================================================================
@@ -14,17 +14,18 @@ use gudget::fonts;
 use gudget::theme::{ThemeOption, get_window_style};
 
 // Import the Heatmap===============================================================================
-use gudget_plot::allocated_image::AllocatedImage;
 use gudget_plot::backend::register_plot_fonts;
 use gudget_plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow};
+use gudget_plot::chart_view::ChartView;
 use gudget_plot::colormap::ColorMap;
-use gudget_plot::heatmap::get_heatmap_handle;
+use gudget_plot::heatmap::get_heatmap_chart;
+use gudget_plot::reading::Chart;
 
 //==================================================================================================
 // State
 //==================================================================================================
 struct App {
-    image: Handle,
+    chart: Chart,
 }
 
 impl Default for App {
@@ -40,7 +41,7 @@ impl Default for App {
 
         // Draw the Plot Once Since Its Data Never Change===========================================
         let theme = ThemeOption::Light.resolve(Mode::None);
-        let image = get_heatmap_handle(
+        let chart = get_heatmap_chart(
             &field,
             HeatmapSpec {
                 z_factor: 1.0,
@@ -58,7 +59,7 @@ impl Default for App {
             Some("Height [mm]"),
             ChartStyle::new(&theme, "Round Wave", 1200),
         );
-        Self { image }
+        Self { chart }
     }
 }
 
@@ -69,7 +70,7 @@ impl App {
     fn update(&mut self, _message: ()) {}
 
     fn view(&self) -> Element<'_, ()> {
-        let plot = AllocatedImage::new(self.image.clone()).square();
+        let plot = ChartView::new(&self.chart);
         center(get_plot_card(plot.into())).padding(16).into()
     }
 }

@@ -30,6 +30,7 @@ use plotters::style::{Color, FontDesc, FontFamily, IntoTextStyle};
 use crate::backend::SIZE_SCALE;
 
 // Import the Text of a Label from the Label Module=================================================
+use crate::axis::MAX_LABEL_COUNT;
 use crate::label::format_axis_value;
 
 // Import the Options from the Colormap Module======================================================
@@ -139,8 +140,7 @@ const SIDE_RANGE: (u32, u32) = (300, 16384);
 // Define the Narrowest Range of an Axis as a Share of Its Largest Value============================
 const MIN_SPAN_SHARE: f64 = 1.0e-9;
 
-// Define the Most Labels of an Axis and the Smallest Gap between Two in Pixels=====================
-const MAX_LABEL_COUNT: usize = 11;
+// Define the Smallest Gap between Two Labels of an Axis in Pixels==================================
 const LABEL_GAP: u32 = 3;
 
 // Define the Largest Marker and the Thickest Line in Pixels========================================
@@ -320,10 +320,10 @@ pub fn split_off_title<DB: DrawingBackend>(
 //==================================================================================================
 // Function Name: get_y_label_area
 //   Description: Get the width of the vertical label area which grows when an end label is long.
-//     Edit Date: Dec 29th, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_y_label_area(low_label: &str, high_label: &str) -> u32 {
-    let label_length = low_label.len().max(high_label.len());
+    let label_length = low_label.chars().count().max(high_label.chars().count());
     let extra_length = label_length.saturating_sub(USUAL_LABEL_LENGTH) as u32;
     X_LABEL_AREA_SIZE + 20 + extra_length * LABEL_DIGIT_WIDTH
 }
@@ -409,7 +409,7 @@ pub(crate) fn get_x_label_count<DB: DrawingBackend>(
 //   Description: Turn a color of the theme into a color of the plots.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
-fn get_rgb_color(color: ThemeColor) -> RGBColor {
+pub(crate) fn get_rgb_color(color: ThemeColor) -> RGBColor {
     let [red, green, blue] = [color.r, color.g, color.b].map(|part| (part * 255.0).round() as u8);
     RGBColor(red, green, blue)
 }
@@ -441,4 +441,21 @@ pub fn check_range(range: &Range<f64>) -> PlotResult<()> {
     } else {
         Err(PlotError)
     }
+}
+
+//==================================================================================================
+// Function Name: get_area_shares
+//   Description: Get the edges of the plot area as shares of the picture.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub(crate) fn get_area_shares(
+    (columns, rows): (Range<i32>, Range<i32>),
+    (width, height): (u32, u32),
+) -> [f32; 4] {
+    [
+        columns.start as f32 / width as f32,
+        rows.start as f32 / height as f32,
+        columns.end as f32 / width as f32,
+        rows.end as f32 / height as f32,
+    ]
 }

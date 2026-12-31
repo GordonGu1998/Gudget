@@ -3,7 +3,7 @@
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
 use iced::widget::container;
-use iced::{Element, Length, Settings, Size, Theme};
+use iced::{Element, Length, Point, Settings, Size, Theme};
 
 // Import the Table of Values=======================================================================
 use ndarray::Array2;
@@ -21,13 +21,12 @@ use gudget::form::{
 use gudget::theme::{ThemeOption, get_window_color};
 
 // Import the Plots=================================================================================
-use gudget_plot::allocated_image::AllocatedImage;
 use gudget_plot::backend::register_plot_fonts;
-use gudget_plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, MarkerStyle, PlotWindow};
+use gudget_plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow};
+use gudget_plot::chart_view::ChartView;
 use gudget_plot::colormap::ColorMap;
-use gudget_plot::heatmap::get_heatmap_handle;
-use gudget_plot::line_plot::get_line_plot_handle;
-use gudget_plot::marker::MarkerType;
+use gudget_plot::heatmap::get_heatmap_chart;
+use gudget_plot::line_plot::{Line, LinesSpec, get_lines_chart};
 
 // Import the 3D View===============================================================================
 use gudget_model::mesh::{Mesh3D, get_next_version};
@@ -88,6 +87,16 @@ impl Default for App {
     }
 }
 
+// Declare What the Mouse Does before a Picture=====================================================
+#[derive(Clone, Copy)]
+enum Act<'a> {
+    // Define a Click on a Label====================================================================
+    Click(&'a str),
+
+    // Define a Place as Shares of the Width and the Height=========================================
+    Point(f32, f32),
+}
+
 //==================================================================================================
 // Messages
 //==================================================================================================
@@ -117,7 +126,7 @@ impl App {
             let [x, y] = [i, j].map(|k| k as f64 / 40.0);
             (x + y.sin()).sin() * (y / 2.0).cos()
         });
-        let image = get_heatmap_handle(
+        let chart = get_heatmap_chart(
             &waves,
             HeatmapSpec {
                 z_factor: 1.0,
@@ -135,32 +144,37 @@ impl App {
             Some("Height [mm]"),
             ChartStyle::new(theme, "Waves", 800),
         );
-        AllocatedImage::new(image).square().into()
+        ChartView::new(&chart).into()
     }
 
     //==============================================================================================
     // Function Name: line_plot
-    //   Description: Draw a line with a marker at every point.
+    //   Description: Draw three lines with their legend.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn line_plot(theme: &Theme) -> Element<'static, Message> {
-        let x: Vec<f64> = (0..=60).map(|k| f64::from(k) / 2.5).collect();
-        let y: Vec<f64> = x.iter().map(|x| (-x / 8.0).exp() * x.cos()).collect();
-        let image = get_line_plot_handle(
-            &x,
-            &y,
-            MarkerStyle {
-                marker_type: MarkerType::Circle,
-                size: 6,
-                line_thickness: 3,
+        let x: Vec<f64> = (0..=400).map(|k| f64::from(k) / 16.0).collect();
+        let [low, medium, high] = [0.03, 0.1, 0.3].map(|damping: f64| -> Vec<f64> {
+            let swing = |x: &f64| (-damping * x).exp() * x.cos();
+            x.iter().map(swing).collect()
+        });
+        let lines = [
+            Line::new("Low", &x, &low),
+            Line::new("Medium", &x, &medium),
+            Line::new("High", &x, &high),
+        ];
+        let chart = get_lines_chart(
+            LinesSpec {
+                lines: &lines,
+                ..LinesSpec::default()
             },
             AxisLabels {
                 x_label: "Time [s]",
                 y_label: "Height [mm]",
             },
-            ChartStyle::new(theme, "Damped Wave", 800),
+            ChartStyle::new(theme, "Damping", 800),
         );
-        AllocatedImage::new(image).square().into()
+        ChartView::new(&chart).into()
     }
 
     //==============================================================================================
@@ -248,14 +262,14 @@ fn get_part_folder() -> PathBuf {
 
 //==================================================================================================
 // Function Name: save
-//   Description: Draw a view on the color of the window after a click on any label.
+//   Description: Draw a view on the color of the window after any act of the mouse.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn save(
     file: &Path,
     option: ThemeOption,
     size: (f32, f32),
-    open: Option<&str>,
+    act: Option<Act<'_>>,
     view: Element<'_, impl Clone>,
 ) {
     let view = container(view)
@@ -267,8 +281,12 @@ fn save(
         ..Settings::default()
     };
     let mut window = Simulator::with_size(settings, Size::new(size.0, size.1), view);
-    if let Some(label) = open {
-        window.click(label).expect(label);
+    match act {
+        Some(Act::Click(label)) => {
+            window.click(label).expect(label);
+        }
+        Some(Act::Point(x, y)) => window.point_at(Point::new(x * size.0, y * size.1)),
+        None => {}
     }
 
     // Drop the Name of the Renderer Which the Test Library Adds to the File========================
@@ -291,7 +309,7 @@ fn save(
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn plot(view: Element<'_, Message>) -> Element<'_, Message> {
-    container(get_plot_card(view)).padding(20).into()
+    container(get_plot_card(view)).padding(8).into()
 }
 
 //==================================================================================================
@@ -350,7 +368,7 @@ fn draw_theme(option: ThemeOption) {
         &get_picture("line-plot"),
         option,
         square,
-        None,
+        Some(Act::Point(0.36, 0.52)),
         plot(App::line_plot(&theme)),
     );
     save(
@@ -358,7 +376,7 @@ fn draw_theme(option: ThemeOption) {
         option,
         (620.0, 290.0),
         None,
-        container(app.form()).padding(24).into(),
+        container(app.form()).padding(8).into(),
     );
 
     // Turn the Gear by One Tooth After Which It Looks the Same=====================================
@@ -399,7 +417,7 @@ fn draw_theme(option: ThemeOption) {
         &get_picture("menu"),
         option,
         short,
-        Some("File"),
+        Some(Act::Click("File")),
         menu.into(),
     );
 
@@ -414,7 +432,7 @@ fn draw_theme(option: ThemeOption) {
         &get_picture("date"),
         option,
         tall,
-        Some("Jan 14, 2027"),
+        Some(Act::Click("Jan 14, 2027")),
         show("Start:", date.get_view(|_| ())),
     );
     let color = ColorPicker::new([47, 111, 214]);
@@ -422,7 +440,7 @@ fn draw_theme(option: ThemeOption) {
         &get_picture("color"),
         option,
         tall,
-        Some("#2F6FD6"),
+        Some(Act::Click("#2F6FD6")),
         show("Line:", color.get_view(|_| ())),
     );
     let get_answer = |label| Answer {

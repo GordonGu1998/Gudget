@@ -2,7 +2,6 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
-use iced::widget::image::Handle;
 use iced::widget::stack;
 use iced::{Alignment, Element, Theme};
 
@@ -11,10 +10,11 @@ use gudget::overlay::get_overlay;
 use gudget::pill::get_corner_menu;
 
 // Import the Line Plot=============================================================================
-use gudget_plot::allocated_image::AllocatedImage;
-use gudget_plot::chart::{AxisLabels, ChartStyle, MarkerStyle, empty_handle};
-use gudget_plot::line_plot::get_line_plot_handle;
-use gudget_plot::marker::MarkerType;
+use gudget_plot::axis::Scale;
+use gudget_plot::chart::{AxisLabels, ChartStyle};
+use gudget_plot::chart_view::ChartView;
+use gudget_plot::line_plot::{Line, LinesSpec, get_lines_chart};
+use gudget_plot::reading::Chart;
 
 //==================================================================================================
 // Constants
@@ -26,8 +26,8 @@ const RESOLUTION: u32 = 1200;
 // State
 //==================================================================================================
 pub struct Example {
-    pub marker: MarkerType,
-    pub image: Option<(MarkerType, Theme, Handle)>,
+    pub scale: Scale,
+    pub chart: Option<(Scale, Theme, Chart)>,
 }
 
 impl Default for Example {
@@ -36,8 +36,8 @@ impl Default for Example {
     //==============================================================================================
     fn default() -> Self {
         Self {
-            marker: MarkerType::Circle,
-            image: None,
+            scale: Scale::Logarithmic,
+            chart: None,
         }
     }
 }
@@ -47,7 +47,7 @@ impl Default for Example {
 //==================================================================================================
 #[derive(Debug, Clone)]
 pub enum Message {
-    MarkerSelected(MarkerType),
+    ScaleSelected(Scale),
 }
 
 //==================================================================================================
@@ -55,50 +55,55 @@ pub enum Message {
 //==================================================================================================
 impl Example {
     pub fn update(&mut self, message: Message) {
-        let Message::MarkerSelected(marker) = message;
-        self.marker = marker;
+        let Message::ScaleSelected(scale) = message;
+        self.scale = scale;
     }
 
-    // Draw the Plot Again Only When Its Marker or Its Colors Change================================
+    // Draw the Plot Again Only When Its Axes or Its Colors Change==================================
     pub fn draw(&mut self, theme: &Theme) {
-        let is_drawn = |(marker, drawn, _): &(MarkerType, Theme, Handle)| {
-            *marker == self.marker && drawn == theme
+        let is_drawn = |(scale, drawn, _): &(Scale, Theme, Chart)| {
+            *scale == self.scale && drawn == theme
         };
-        if self.image.as_ref().is_some_and(is_drawn) {
+        if self.chart.as_ref().is_some_and(is_drawn) {
             return;
         }
 
-        // Let a Wave Fade with Time================================================================
-        let time: Vec<f64> = (0..=60).map(|k| f64::from(k) / 6.0).collect();
-        let height: Vec<f64> = time
-            .iter()
-            .map(|time| (-0.3 * time).exp() * (2.0 * time).cos())
+        // Shake a Spring with More and More Damping================================================
+        let speeds: Vec<f64> = (0..=600)
+            .map(|k| 10_f64.powf(f64::from(k) / 300.0 - 1.0))
             .collect();
-        let handle = get_line_plot_handle(
-            &time,
-            &height,
-            MarkerStyle {
-                marker_type: self.marker,
-                size: 6,
-                line_thickness: 3,
+        let get_swing = |damping: f64| -> Vec<f64> {
+            let swing = |r: &f64| (1.0 - r * r).hypot(2.0 * damping * r).recip();
+            speeds.iter().map(swing).collect()
+        };
+        let swings = [0.02, 0.1, 0.3, 0.7].map(get_swing);
+        let lines = [
+            Line::new("Damping 0.02", &speeds, &swings[0]),
+            Line::new("Damping 0.10", &speeds, &swings[1]),
+            Line::new("Damping 0.30", &speeds, &swings[2]),
+            Line::new("Damping 0.70", &speeds, &swings[3]),
+        ];
+        let chart = get_lines_chart(
+            LinesSpec {
+                lines: &lines,
+                x_scale: self.scale,
+                y_scale: self.scale,
+                ..LinesSpec::default()
             },
             AxisLabels {
-                x_label: "Time [s]",
-                y_label: "Height [mm]",
+                x_label: "Frequency [Hz]",
+                y_label: "Swing [mm]",
             },
-            ChartStyle::new(theme, "Damped Wave", RESOLUTION),
+            ChartStyle::new(theme, "Resonance", RESOLUTION),
         );
-        self.image = Some((self.marker, theme.clone(), handle));
+        self.chart = Some((self.scale, theme.clone(), chart));
     }
 
     pub fn view(&self) -> Element<'_, Message> {
-        let handle = self
-            .image
-            .as_ref()
-            .map_or_else(empty_handle, |(_, _, handle)| handle.clone());
-        let menu = get_corner_menu(&MarkerType::ALL[..], self.marker, Message::MarkerSelected);
+        let chart = self.chart.as_ref().map(|(_, _, chart)| chart.clone());
+        let menu = get_corner_menu(&Scale::ALL[..], self.scale, Message::ScaleSelected);
         stack![
-            AllocatedImage::new(handle).square(),
+            ChartView::new(&chart.unwrap_or_default()),
             get_overlay(menu, Alignment::End, Alignment::End),
         ]
         .into()

@@ -2,7 +2,6 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
-use iced::widget::image::Handle;
 use iced::widget::stack;
 use iced::{Alignment, Element, Theme};
 
@@ -14,10 +13,11 @@ use gudget::overlay::get_overlay;
 use gudget::pill::get_corner_menu;
 
 // Import the Heatmap===============================================================================
-use gudget_plot::allocated_image::AllocatedImage;
-use gudget_plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow, empty_handle};
+use gudget_plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow};
+use gudget_plot::chart_view::ChartView;
 use gudget_plot::colormap::ColorMap;
-use gudget_plot::heatmap::get_heatmap_handle;
+use gudget_plot::heatmap::get_heatmap_chart;
+use gudget_plot::reading::Chart;
 
 //==================================================================================================
 // Constants
@@ -31,7 +31,7 @@ const RESOLUTION: u32 = 1200;
 //==================================================================================================
 pub struct Example {
     pub color_map: ColorMap,
-    pub image: Option<(ColorMap, Theme, Handle)>,
+    pub chart: Option<(ColorMap, Theme, Chart)>,
 }
 
 impl Default for Example {
@@ -41,7 +41,7 @@ impl Default for Example {
     fn default() -> Self {
         Self {
             color_map: ColorMap::Viridis,
-            image: None,
+            chart: None,
         }
     }
 }
@@ -65,10 +65,10 @@ impl Example {
 
     // Draw the Plot Again Only When Its Colors Change==============================================
     pub fn draw(&mut self, theme: &Theme) {
-        let is_drawn = |(color_map, drawn, _): &(ColorMap, Theme, Handle)| {
+        let is_drawn = |(color_map, drawn, _): &(ColorMap, Theme, Chart)| {
             *color_map == self.color_map && drawn == theme
         };
-        if self.image.as_ref().is_some_and(is_drawn) {
+        if self.chart.as_ref().is_some_and(is_drawn) {
             return;
         }
 
@@ -78,7 +78,7 @@ impl Example {
             let wave = |x0: f64| (2.5 * (x - x0).hypot(y)).cos();
             wave(-3.0) + wave(3.0)
         });
-        let handle = get_heatmap_handle(
+        let chart = get_heatmap_chart(
             &field,
             HeatmapSpec {
                 z_factor: 1.0,
@@ -96,21 +96,18 @@ impl Example {
             Some("Height [mm]"),
             ChartStyle::new(theme, "Two Waves", RESOLUTION),
         );
-        self.image = Some((self.color_map, theme.clone(), handle));
+        self.chart = Some((self.color_map, theme.clone(), chart));
     }
 
     pub fn view(&self) -> Element<'_, Message> {
-        let handle = self
-            .image
-            .as_ref()
-            .map_or_else(empty_handle, |(_, _, handle)| handle.clone());
+        let chart = self.chart.as_ref().map(|(_, _, chart)| chart.clone());
         let menu = get_corner_menu(
             &ColorMap::ALL[..],
             self.color_map,
             Message::ColorMapSelected,
         );
         stack![
-            AllocatedImage::new(handle).square(),
+            ChartView::new(&chart.unwrap_or_default()),
             get_overlay(menu, Alignment::End, Alignment::End),
         ]
         .into()

@@ -40,6 +40,24 @@ const DARK_WINDOW: Color = color!(0x141518);
 const LIGHT_ACCENT_TEXT: Color = color!(0x1D4ED8);
 const DARK_ACCENT_TEXT: Color = color!(0x8AB4F8);
 
+// Define the Colors of the Lines of a Plot in Their Fixed Order in Each Theme======================
+const LIGHT_LINES: [Color; 6] = [
+    color!(0x2563EB),
+    color!(0xDD5A0C),
+    color!(0x0A9A7C),
+    color!(0x7A4BDC),
+    color!(0xA87900),
+    color!(0xC22F7C),
+];
+const DARK_LINES: [Color; 6] = [
+    color!(0x4C86F0),
+    color!(0xE5702B),
+    color!(0x14A98C),
+    color!(0x9A7BEB),
+    color!(0xC08F16),
+    color!(0xDE5796),
+];
+
 // Define the Veil That Dims the Window behind a Dialog=============================================
 pub(crate) const VEIL: Color = color!(0x000000, 0.45);
 
@@ -132,4 +150,13 @@ pub fn get_window_style(theme: &iced::Theme) -> iced::theme::Style {
         background_color: get_window_color(theme),
         text_color: theme.palette().text,
     }
+}
+
+//==================================================================================================
+// Function Name: get_line_colors
+//   Description: Get the colors of the lines of a plot told apart by color-blind readers too.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_line_colors(is_dark: bool) -> [Color; 6] {
+    if is_dark { DARK_LINES } else { LIGHT_LINES }
 }

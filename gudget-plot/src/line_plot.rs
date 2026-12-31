@@ -2,160 +2,450 @@
 // Import
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
+use iced::Color as ThemeColor;
 use iced::widget::image::Handle;
 
 // Import Components from the Plotters Library======================================================
-use plotters::drawing::IntoDrawingArea;
-use plotters::prelude::{FontStyle, PathElement};
+use plotters::coord::Shift;
+use plotters::drawing::{DrawingArea, IntoDrawingArea};
+use plotters::prelude::{DrawingBackend, FontStyle, PathElement, RGBColor, Rectangle};
 use plotters::style::Color;
 use plotters::style::text_anchor::VPos;
+
+// Import the Range of an Axis from the Standard Library============================================
+use std::ops::Range;
+
+// Import the Colors of the Lines===================================================================
+use gudget::theme::get_line_colors;
 
 // Import the Bitmap Backend That Draws the Text with the Corrected Glyph Placement=================
 use crate::backend::PlotBackend;
 
-// Import the Labels of the Axes from the Algorithms================================================
-use crate::label::{LabelFormat, get_flat_margin, is_flat_range};
+// Import the Axes and Their Labels=================================================================
+use crate::axis::{Axis, MAX_LABEL_COUNT, Scale};
+use crate::label::{get_flat_margin, is_flat_range};
+use crate::marker::MarkerType;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
 use crate::chart::{
-    AXIS_TITLE_SIZE, AxisLabels, ChartStyle, MAX_MARK_SIZE, MarkerStyle, PlotResult,
-    TICK_LABEL_SIZE, check_range, draw_marker_series, empty_handle, get_chart_builder,
-    get_plot_font, get_rgb_buffer, get_rgba_handle, get_x_label_count, get_y_label_area,
-    split_off_title,
+    AXIS_TITLE_SIZE, AxisLabels, CHART_MARGIN, ChartStyle, MAX_MARK_SIZE, MarkerStyle, PlotResult,
+    TICK_LABEL_SIZE, TITLE_GAP, check_range, draw_marker_series, get_area_shares,
+    get_chart_builder, get_plot_font, get_rgb_buffer, get_rgb_color, get_rgba_handle,
+    get_x_label_count, get_y_label_area, split_off_title,
 };
 
+// Import the Values behind a Drawn Plot============================================================
+use crate::reading::{Chart, ChartData, Content, LineValues, Name};
+
 //==================================================================================================
-// Function Name: try_get_line_plot_handle
-//   Description: Generate a line plot image handle with a marker at every point.
+// Constants
+//==================================================================================================
+// Define the Space above and below the Lines as a Share of Their Range=============================
+const Y_PAD_SHARE: f64 = 0.05;
+
+// Define the Decades below and above the Only Value of a Logarithmic Axis==========================
+const FLAT_DECADES: f64 = 0.5;
+
+// Define the Space above the Names of the Lines and between the Names and the Chart in Pixels======
+const LEGEND_TOP: i32 = 36;
+const LEGEND_GAP: u32 = 18;
+
+// Define the Height of a Row of Names and the Largest Share of the Picture for All Rows============
+const LEGEND_ROW_HEIGHT: i32 = 36;
+const LEGEND_SHARE: u32 = 4;
+
+// Define the Length and the Thickness of the Stroke before a Name in Pixels========================
+const KEY_LENGTH: i32 = 44;
+const KEY_THICKNESS: i32 = 6;
+
+// Define the Middle of the Stroke below the Top of Its Name in Pixels==============================
+const KEY_DROP: i32 = 10;
+
+// Define the Gap behind the Stroke and the Gap between Two Names in Pixels=========================
+const KEY_GAP: i32 = 14;
+const NAME_GAP: i32 = 44;
+
+//==================================================================================================
+// State
+//==================================================================================================
+// Declare a Line of a Plot=========================================================================
+#[derive(Debug, Clone, Copy)]
+pub struct Line<'a> {
+    // Define the Name in the Legend and beside the Values under the Mouse==========================
+    pub name: &'a str,
+
+    // Define the Points============================================================================
+    pub x: &'a [f64],
+    pub y: &'a [f64],
+
+    // Define a Color of Its Own Instead of the Next One in the Fixed Order=========================
+    pub color: Option<ThemeColor>,
+}
+
+// Declare the Lines of a Plot with the Look of Their Points and the Scales of the Axes=============
+#[derive(Debug, Clone, Copy)]
+pub struct LinesSpec<'a> {
+    pub lines: &'a [Line<'a>],
+    pub marker: MarkerStyle,
+    pub x_scale: Scale,
+    pub y_scale: Scale,
+
+    // Define Whether the Names of Two or More Lines Stand above the Plot===========================
+    pub has_legend: bool,
+}
+
+// Declare a Line Ready to Draw with Only the Points That Have a Place==============================
+struct DrawnLine<'a> {
+    name: &'a str,
+    color: RGBColor,
+    points: Vec<(f64, f64)>,
+}
+
+// Declare a Row of the Legend with the Width of All Names and of Each One==========================
+struct LegendRow<'a> {
+    width: i32,
+    names: Vec<(&'a DrawnLine<'a>, i32)>,
+}
+
+//==================================================================================================
+// Implementation
+//==================================================================================================
+impl<'a> Line<'a> {
+    //==============================================================================================
+    // New Structure
+    //==============================================================================================
+    pub fn new(name: &'a str, x: &'a [f64], y: &'a [f64]) -> Self {
+        Self {
+            name,
+            x,
+            y,
+            color: None,
+        }
+    }
+
+    //==============================================================================================
+    // Function Name: color
+    //   Description: Give the line a color of its own.
+    //     Edit Date: Dec 30th, 2026.
+    //==============================================================================================
+    pub fn color(mut self, color: ThemeColor) -> Self {
+        self.color = Some(color);
+        self
+    }
+}
+
+impl Default for LinesSpec<'_> {
+    //==============================================================================================
+    // Default Structure
+    //==============================================================================================
+    fn default() -> Self {
+        Self {
+            lines: &[],
+            marker: MarkerStyle {
+                marker_type: MarkerType::Circle,
+                size: 0,
+                line_thickness: 3,
+            },
+            x_scale: Scale::Linear,
+            y_scale: Scale::Linear,
+            has_legend: true,
+        }
+    }
+}
+
+//==================================================================================================
+// Functions
+//==================================================================================================
+//==================================================================================================
+// Function Name: get_line_color
+//   Description: Get the color of a line which is the one of the texts after the last in the order.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
-fn try_get_line_plot_handle(
-    x_values: &[f64],
-    y_values: &[f64],
-    marker: MarkerStyle,
+fn get_line_color(line: &Line<'_>, index: usize, style: &ChartStyle<'_>) -> RGBColor {
+    let brightness = |color: RGBColor| u32::from(color.0) + u32::from(color.1) + u32::from(color.2);
+    let is_dark = brightness(style.background_color) < brightness(style.font_color);
+    line.color
+        .or_else(|| get_line_colors(is_dark).get(index).copied())
+        .map_or(style.font_color, get_rgb_color)
+}
+
+//==================================================================================================
+// Function Name: get_ends
+//   Description: Get the smallest and the largest of some values.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn get_ends(values: impl Iterator<Item = f64>) -> (f64, f64) {
+    values.fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), value| {
+        (low.min(value), high.max(value))
+    })
+}
+
+//==================================================================================================
+// Function Name: get_x_axis
+//   Description: Get the horizontal axis from the first to the last value.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn get_x_axis(values: impl Iterator<Item = f64>, scale: Scale) -> Axis {
+    let (low, high) = get_ends(values);
+    let range = if low == high {
+        get_flat_axis_range(low, scale, 0.0)
+    } else {
+        low..high
+    };
+    Axis { range, scale }
+}
+
+//==================================================================================================
+// Function Name: get_y_axis
+//   Description: Get the vertical axis with some space below and above the values.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn get_y_axis(values: impl Iterator<Item = f64>, scale: Scale, noise: f64) -> Axis {
+    let (low, high) = get_ends(values);
+    let range = if is_flat_range(low, high, noise) {
+        get_flat_axis_range(low, scale, noise).start..get_flat_axis_range(high, scale, noise).end
+    } else if scale == Scale::Linear {
+        let pad = Y_PAD_SHARE * (high - low);
+        low - pad..high + pad
+    } else {
+        let [low, high] = [low, high].map(|value| scale.get_even(value));
+        let pad = Y_PAD_SHARE * (high - low);
+        scale.get_value(low - pad)..scale.get_value(high + pad)
+    };
+    Axis { range, scale }
+}
+
+//==================================================================================================
+// Function Name: get_flat_axis_range
+//   Description: Get the range around the only value of an axis.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn get_flat_axis_range(value: f64, scale: Scale, noise: f64) -> Range<f64> {
+    match scale {
+        Scale::Linear => {
+            let margin = get_flat_margin(value, noise);
+            value - margin..value + margin
+        }
+        Scale::Logarithmic => {
+            let factor = scale.get_value(FLAT_DECADES);
+            value / factor..value * factor
+        }
+    }
+}
+
+//==================================================================================================
+// Function Name: draw_legend
+//   Description: Draw the names in centered rows and give the area below them.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn draw_legend<DB: DrawingBackend>(
+    area: &DrawingArea<DB, Shift>,
+    lines: &[DrawnLine<'_>],
+    y_label_area: u32,
+    font_color: RGBColor,
+) -> PlotResult<DrawingArea<DB, Shift>> {
+    let font = get_plot_font(TICK_LABEL_SIZE, FontStyle::Normal).color(&font_color);
+    let (width, height) = area.dim_in_pixel();
+    let side_margin = (TITLE_GAP + CHART_MARGIN) as i32 / 2;
+    let left_end = side_margin + y_label_area as i32;
+    let right_end = width as i32 - side_margin;
+
+    // Start a New Row When the Next Name Does Not Fit beside the Others============================
+    let mut rows: Vec<LegendRow<'_>> = Vec::new();
+    for line in lines {
+        let text_width = area
+            .estimate_text_size(line.name, &font)
+            .map_or(0, |size| size.0 as i32);
+        let length = KEY_LENGTH + KEY_GAP + text_width;
+        match rows.last_mut() {
+            Some(row) if row.width + NAME_GAP + length <= right_end - left_end => {
+                row.width += NAME_GAP + length;
+                row.names.push((line, length));
+            }
+            _ => rows.push(LegendRow {
+                width: length,
+                names: vec![(line, length)],
+            }),
+        }
+    }
+    let most = (height / LEGEND_SHARE) as i32 / LEGEND_ROW_HEIGHT;
+    rows.truncate(most.max(1) as usize);
+
+    // Center Every Row over the Plot Area==========================================================
+    let mut top = LEGEND_TOP;
+    for row in &rows {
+        let mut left = left_end + ((right_end - left_end - row.width) / 2).max(0);
+        for (line, length) in &row.names {
+            let middle = top + KEY_DROP;
+            let half = KEY_THICKNESS / 2;
+            let ends = [(left, middle - half), (left + KEY_LENGTH, middle + half)];
+            area.draw(&Rectangle::new(ends, line.color.filled()))?;
+            area.draw_text(line.name, &font, (left + KEY_LENGTH + KEY_GAP, top))?;
+            left += length + NAME_GAP;
+        }
+        top += LEGEND_ROW_HEIGHT;
+    }
+    Ok(area.split_vertically(top.max(0) as u32).1)
+}
+
+//==================================================================================================
+// Function Name: try_get_lines_chart
+//   Description: Draw lines over two axes and keep their values.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn try_get_lines_chart(
+    spec: LinesSpec<'_>,
     labels: AxisLabels<'_>,
     style: ChartStyle<'_>,
-) -> PlotResult<Handle> {
-    let MarkerStyle {
-        marker_type,
-        size: marker_size,
-        line_thickness,
-    } = marker;
-    let AxisLabels { x_label, y_label } = labels;
-    let ChartStyle {
-        background_color,
-        font_color,
-        title,
-        width: img_width,
-        height: img_height,
-        noise,
-    } = style;
+) -> PlotResult<Chart> {
+    let size = (style.width, style.height);
+    let font_color = style.font_color;
 
-    // Leave Out the Points without a Number on Either Axis=========================================
-    let (x_values, y_values): (Vec<f64>, Vec<f64>) = x_values
+    // Leave Out the Points without a Place on Either Axis==========================================
+    let lines: Vec<DrawnLine<'_>> = spec
+        .lines
         .iter()
-        .zip(y_values)
-        .filter(|(x, y)| x.is_finite() && y.is_finite())
-        .unzip();
-    let (x_values, y_values) = (&x_values[..], &y_values[..]);
+        .enumerate()
+        .map(|(index, line)| {
+            let points = line.x.iter().copied().zip(line.y.iter().copied());
+            let points = points
+                .filter(|&(x, y)| spec.x_scale.has_place(x) && spec.y_scale.has_place(y))
+                .collect();
+            DrawnLine {
+                name: line.name,
+                color: get_line_color(line, index, &style),
+                points,
+            }
+        })
+        .collect();
 
-    // Find the Axis Ranges Padding the Vertical One================================================
-    let x_min = x_values.iter().copied().fold(f64::INFINITY, f64::min);
-    let x_max = x_values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let y_low = y_values.iter().copied().fold(f64::INFINITY, f64::min);
-    let y_high = y_values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let y_pad = if is_flat_range(y_low, y_high, noise) {
-        get_flat_margin(y_low, noise)
-    } else {
-        0.05 * (y_high - y_low)
-    };
-    let (y_min, y_max) = (y_low - y_pad, y_high + y_pad);
-    let (x_min, x_max) = if x_min == x_max {
-        let margin = get_flat_margin(x_min, 0.0);
-        (x_min - margin, x_max + margin)
-    } else {
-        (x_min, x_max)
-    };
-    check_range(&(x_min..x_max))?;
-    check_range(&(y_min..y_max))?;
-
-    // Show More Decimals on an Axis the Narrower Its Span Is=======================================
-    let x_format = LabelFormat::for_axis(x_min, x_max);
-    let y_format = LabelFormat::for_axis(y_min, y_max);
+    // Find the Axes Padding the Vertical One=======================================================
+    let points = || lines.iter().flat_map(|line| &line.points);
+    let x_axis = get_x_axis(points().map(|point| point.0), spec.x_scale);
+    let y_axis = get_y_axis(points().map(|point| point.1), spec.y_scale, style.noise);
+    for axis in [&x_axis, &y_axis] {
+        check_range(&axis.range)?;
+        check_range(&axis.get_even_range())?;
+    }
 
     // Widen the Label Area When the Labels Are Longer Than Usual===================================
-    let y_label_area = get_y_label_area(&y_format.get_text(y_min), &y_format.get_text(y_max));
+    let y_label_area = match y_axis.scale {
+        Scale::Linear => {
+            let [low, high] = [y_axis.range.start, y_axis.range.end];
+            get_y_label_area(&y_axis.get_label(low), &y_axis.get_label(high))
+        }
+        Scale::Logarithmic => get_y_label_area(&y_axis.get_longest_label(), ""),
+    };
 
-    // Prepare the Drawing Area=====================================================================
-    // Declare a Mutable Buffer to Store the RGB Values for the Image-------------------------------
-    let mut rgb_buffer = get_rgb_buffer((img_width, img_height))?;
-
-    {
-        let root =
-            PlotBackend::with_buffer(&mut rgb_buffer, (img_width, img_height)).into_drawing_area();
+    // Declare a Mutable Buffer to Store the RGB Values for the Image===============================
+    let mut rgb_buffer = get_rgb_buffer(size)?;
+    let area = {
+        let root = PlotBackend::with_buffer(&mut rgb_buffer, size).into_drawing_area();
 
         // Fill the Background Color================================================================
-        root.fill(&background_color)?;
+        root.fill(&style.background_color)?;
 
         // Draw the Title Centered So Its Top Edge Lands at the Margin==============================
-        let plot_area = split_off_title(&root, title, font_color, VPos::Center)?;
+        let mut plot_area = split_off_title(&root, style.title, font_color, VPos::Center)?;
+
+        // Draw the Names of the Lines Which a Single Line Does Not Need============================
+        let has_legend = spec.has_legend && lines.len() > 1;
+        if has_legend {
+            plot_area = draw_legend(&plot_area, &lines, y_label_area, font_color)?;
+        }
 
         // Take Fewer Labels When Long Ones Would Touch=============================================
-        let num_label = get_x_label_count(&plot_area, y_label_area, &(x_min..x_max), |value| {
-            x_format.get_text(value)
-        });
+        let num_label = if x_axis.is_even() {
+            get_x_label_count(&plot_area, y_label_area, &x_axis.range, |value| {
+                x_axis.get_label(value)
+            })
+        } else {
+            MAX_LABEL_COUNT
+        };
 
         // Build the Cartesian Chart================================================================
-        let mut chart = get_chart_builder(&plot_area, y_label_area)
-            .build_cartesian_2d(x_min..x_max, y_min..y_max)?;
+        let mut builder = get_chart_builder(&plot_area, y_label_area);
+        if has_legend {
+            builder.margin_top(LEGEND_GAP);
+        }
+        let mut chart = builder.build_cartesian_2d(x_axis.clone(), y_axis.clone())?;
 
         // Configure and Draw the Mesh==============================================================
         chart
             .configure_mesh()
-            .x_desc(x_label)
-            .y_desc(y_label)
+            .x_desc(labels.x_label)
+            .y_desc(labels.y_label)
             .axis_desc_style(get_plot_font(AXIS_TITLE_SIZE, FontStyle::Normal).color(&font_color))
             .label_style(get_plot_font(TICK_LABEL_SIZE, FontStyle::Normal).color(&font_color))
             .x_labels(num_label)
-            .x_label_formatter(&|v: &f64| x_format.get_text(*v))
-            .y_label_formatter(&|v: &f64| y_format.get_text(*v))
+            .x_label_formatter(&|value: &f64| x_axis.get_label(*value))
+            .y_label_formatter(&|value: &f64| y_axis.get_label(*value))
             .axis_style(font_color)
             .bold_line_style(font_color.mix(0.25))
             .light_line_style(font_color.mix(0.08))
             .draw()?;
 
-        // Draw the Line through the Points=========================================================
-        let points: Vec<(f64, f64)> = x_values
-            .iter()
-            .copied()
-            .zip(y_values.iter().copied())
-            .collect();
-        chart.draw_series(std::iter::once(PathElement::new(
-            points.clone(),
-            font_color.stroke_width((line_thickness.clamp(0, MAX_MARK_SIZE) * 2) as u32),
-        )))?;
-
-        // Draw the Markers of the Type and the Size Chosen in the Line Plot Settings===============
-        draw_marker_series(
-            &mut chart,
-            points.iter().copied(),
-            marker_type,
-            marker_size,
-            font_color,
-        )?;
+        // Draw Each Line through Its Points and the Markers over It================================
+        let thickness = spec.marker.line_thickness.clamp(0, MAX_MARK_SIZE) * 2;
+        for line in &lines {
+            chart.draw_series(std::iter::once(PathElement::new(
+                line.points.clone(),
+                line.color.stroke_width(thickness as u32),
+            )))?;
+            draw_marker_series(
+                &mut chart,
+                line.points.iter().copied(),
+                spec.marker.marker_type,
+                spec.marker.size,
+                line.color,
+            )?;
+        }
+        let area = get_area_shares(chart.plotting_area().get_pixel_range(), size);
 
         // Present the Chart to the Buffer==========================================================
         root.present()?;
-    }
+        area
+    };
 
-    // Return the Iced Image Handle=================================================================
-    Ok(get_rgba_handle(&rgb_buffer, (img_width, img_height)))
+    // Keep the Values behind the Picture===========================================================
+    let axes = [x_axis, y_axis];
+    let values = lines
+        .iter()
+        .map(|line| {
+            let RGBColor(red, green, blue) = line.color;
+            let color = ThemeColor::from_rgb8(red, green, blue);
+            LineValues::new(line.name, color, &line.points, &axes)
+        })
+        .collect();
+    Ok(Chart::new(
+        get_rgba_handle(&rgb_buffer, size),
+        ChartData {
+            area,
+            aspect: size.0 as f32 / size.1 as f32,
+            axes,
+            names: [labels.x_label, labels.y_label].map(Name::new),
+            content: Content::Lines(values),
+        },
+    ))
+}
+
+//==================================================================================================
+// Function Name: get_lines_chart
+//   Description: Draw lines with a legend that also show their values under the mouse.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+pub fn get_lines_chart(
+    spec: LinesSpec<'_>,
+    labels: AxisLabels<'_>,
+    style: ChartStyle<'_>,
+) -> Chart {
+    try_get_lines_chart(spec, labels, style).unwrap_or_default()
 }
 
 //==================================================================================================
 // Function Name: get_line_plot_handle
-//   Description: Draw the plot or return an empty image if the drawing fails.
-//     Edit Date: Oct 22nd, 2026.
+//   Description: Draw one line in the color of the texts or return an empty image if it fails.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 pub fn get_line_plot_handle(
     x_values: &[f64],
@@ -164,6 +454,12 @@ pub fn get_line_plot_handle(
     labels: AxisLabels<'_>,
     style: ChartStyle<'_>,
 ) -> Handle {
-    try_get_line_plot_handle(x_values, y_values, marker, labels, style)
-        .unwrap_or_else(|_| empty_handle())
+    let RGBColor(red, green, blue) = style.font_color;
+    let line = Line::new("", x_values, y_values).color(ThemeColor::from_rgb8(red, green, blue));
+    let spec = LinesSpec {
+        lines: &[line],
+        marker,
+        ..LinesSpec::default()
+    };
+    get_lines_chart(spec, labels, style).get_handle()
 }

@@ -10,17 +10,17 @@
 
 <table>
 <tr>
-<td width="340">
+<td width="419">
 <b>2D Heatmap</b><br>Any <code>ndarray</code> table with axes, units and a labeled colorbar.<br><br>
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/heatmap-dark.png">
-<img src="assets/readme/heatmap-light.png" width="340" alt="2D Heatmap">
+<img src="assets/readme/heatmap-light.png" width="392" alt="2D Heatmap">
 </picture>
 </td>
-<td>
+<td width="419">
 
 ```rust,ignore
-let image = get_heatmap_handle(
+let chart = get_heatmap_chart(
     &waves,
     HeatmapSpec {
         z_factor: 1.0,
@@ -38,50 +38,54 @@ let image = get_heatmap_handle(
     Some("Height [mm]"),
     ChartStyle::new(theme, "Waves", 800),
 );
-AllocatedImage::new(image).square().into()
+ChartView::new(&chart).into()
 ```
 
 </td>
 </tr>
 <tr>
-<td width="340">
-<b>1D Plot</b><br>Lines with markers, a fine grid and round axis numbers.<br><br>
+<td width="419">
+<b>1D Plot</b><br>Lines with a legend, linear or logarithmic axes, and the values under the mouse.<br><br>
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/line-plot-dark.png">
-<img src="assets/readme/line-plot-light.png" width="340" alt="1D Plot">
+<img src="assets/readme/line-plot-light.png" width="392" alt="1D Plot">
 </picture>
 </td>
-<td>
+<td width="419">
 
 ```rust,ignore
-let image = get_line_plot_handle(
-    &x,
-    &y,
-    MarkerStyle {
-        marker_type: MarkerType::Circle,
-        size: 6,
-        line_thickness: 3,
+let lines = [
+    Line::new("Low", &x, &low),
+    Line::new("Medium", &x, &medium),
+    Line::new("High", &x, &high),
+];
+let chart = get_lines_chart(
+    LinesSpec {
+        lines: &lines,
+        ..LinesSpec::default()
     },
     AxisLabels {
         x_label: "Time [s]",
         y_label: "Height [mm]",
     },
-    ChartStyle::new(theme, "Damped Wave", 800),
+    ChartStyle::new(
+        theme, "Damping", 800,
+    ),
 );
-AllocatedImage::new(image).square().into()
+ChartView::new(&chart).into()
 ```
 
 </td>
 </tr>
 <tr>
-<td width="340">
+<td width="419">
 <b>3D View</b><br>Turn, move and zoom a mesh, click its faces, color it by values.<br><br>
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/gear-dark.gif">
-<img src="assets/readme/gear-light.gif" width="340" alt="3D View">
+<img src="assets/readme/gear-light.gif" width="392" alt="3D View">
 </picture>
 </td>
-<td>
+<td width="419">
 
 ```rust,ignore
 self.model.show(
@@ -109,14 +113,14 @@ self.model.get_view(
 </td>
 </tr>
 <tr>
-<td width="340">
+<td width="419">
 <b>Forms with Units</b><br>Labels, boxes and units line up by themselves.<br><br>
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/form-dark.png">
-<img src="assets/readme/form-light.png" width="340" alt="Forms with Units">
+<img src="assets/readme/form-light.png" width="392" alt="Forms with Units">
 </picture>
 </td>
-<td>
+<td width="419">
 
 ```rust,ignore
 let length = get_float_group_unit(
@@ -310,8 +314,8 @@ Small programs to start from:
 |---|---|
 | `cargo run --example first_window` | A card with a button |
 | `cargo run --example form` | Text boxes, a unit, a dropdown and a slider |
-| `cargo run --example heatmap` | A 2D heatmap with its colorbar |
-| `cargo run --example line_plot` | A 1D plot |
+| `cargo run --example heatmap` | A 2D heatmap with its colorbar and the values under the mouse |
+| `cargo run --example line_plot` | A 1D plot with two lines |
 | `cargo run --example gear` | A 3D view of a gear |
 
 <details>
@@ -342,12 +346,14 @@ Small programs to start from:
 | Module | Content |
 |---|---|
 | `heatmap`, `category_heatmap` | Heatmap of an `ndarray` table, of values or of named categories |
-| `line_plot`, `scatter_plot` | Line with markers, named dots on logarithmic axes |
+| `line_plot`, `scatter_plot` | Lines with a legend and markers, named dots on logarithmic axes |
 | `colormap`, `colorbar` | Viridis, Plasma, Inferno and Jet, and a colorbar for any view |
 | `chart` | Titles, axes and labels for charts of your own |
-| `allocated_image` | Shows a plot without flicker |
+| `axis` | Linear and logarithmic scales |
+| `chart_view`, `reading` | Shows a plot with the values under the mouse, or reads them for your own view |
+| `allocated_image` | Shows a picture without flicker |
 
-A plot is an image. Draw it when its data change, keep the handle, and show it in `view`.
+A plot is an image. Draw it when its data change, keep the chart or the handle, and show it in `view`.
 
 **`gudget-model`**
 

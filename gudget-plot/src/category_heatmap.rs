@@ -184,7 +184,7 @@ impl SidePanel for CategoryLegend<'_> {
 //==================================================================================================
 // Function Name: try_get_category_heatmap_handle
 //   Description: Generate a heatmap image handle of a discrete field with a stepped legend.
-//     Edit Date: Nov 23rd, 2026.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn try_get_category_heatmap_handle(
     data: &Array2<f64>,
@@ -236,6 +236,7 @@ fn try_get_category_heatmap_handle(
         style,
         legend.as_ref(),
     )
+    .map(|(handle, _)| handle)
 }
 
 //==================================================================================================
@@ -310,6 +311,7 @@ fn try_get_graded_heatmap_handle(
         style,
         colorbar.as_ref(),
     )
+    .map(|(handle, _)| handle)
 }
 
 //==================================================================================================

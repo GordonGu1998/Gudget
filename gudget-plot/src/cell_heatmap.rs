@@ -21,7 +21,7 @@ use crate::label::format_axis_value;
 use crate::chart::{
     AXIS_TITLE_SIZE, AxisLabels, CHART_MARGIN, COLORBAR_BAR_WIDTH, COLORBAR_MARGIN_LEFT,
     COLORBAR_MARGIN_RIGHT, ChartStyle, PlotError, PlotResult, PlotWindow, TICK_LABEL_SIZE,
-    TITLE_GAP, X_LABEL_AREA_SIZE, check_range, crop_to_square, get_chart_builder,
+    TITLE_GAP, X_LABEL_AREA_SIZE, check_range, crop_to_square, get_area_shares, get_chart_builder,
     get_heatmap_label_area, get_plot_font, get_rgb_buffer, get_rgba_handle, get_x_label_count,
     split_off_title,
 };
@@ -66,7 +66,7 @@ pub(crate) fn get_cell_heatmap_handle(
     labels: AxisLabels<'_>,
     style: ChartStyle<'_>,
     panel: Option<&impl SidePanel>,
-) -> PlotResult<Handle> {
+) -> PlotResult<(Handle, [f32; 4])> {
     let PlotWindow { x_range, y_range } = window;
     // Refuse a Table without Cells and an Axis without a Length====================================
     check_range(&x_range)?;
@@ -88,7 +88,7 @@ pub(crate) fn get_cell_heatmap_handle(
     // Declare a Mutable Buffer to Store the RGB Values for the Image-------------------------------
     let mut rgb_buffer = get_rgb_buffer((img_width, img_height))?;
 
-    let edges = {
+    let (edges, area) = {
         // Create the Drawing Canvas with the PlotBackend===========================================
         let root =
             PlotBackend::with_buffer(&mut rgb_buffer, (img_width, img_height)).into_drawing_area();
@@ -148,6 +148,10 @@ pub(crate) fn get_cell_heatmap_handle(
 
         // Read the Pixel Edges of the Cells the Way the Chart Maps a Rectangle=====================
         let edges = CellEdges::new(chart.plotting_area(), (&x_range, &y_range), dims);
+        let area = get_area_shares(
+            chart.plotting_area().get_pixel_range(),
+            (img_width, img_height),
+        );
 
         // Draw the Panel Matching the Square Crop and the Bottom Margin of the Heatmap=============
         if let Some(panel) = panel {
@@ -163,12 +167,13 @@ pub(crate) fn get_cell_heatmap_handle(
 
         // Present the Chart to the Buffer==========================================================
         root.present()?;
-        edges
+        (edges, area)
     };
 
     // Paint the Cells over the Plot Area Where the Last Cell of the Order Wins a Pixel=============
     edges.paint(&mut rgb_buffer, (img_width, img_height), cell_colors);
 
-    // Return the Iced Image Handle=================================================================
-    Ok(get_rgba_handle(&rgb_buffer, (img_width, img_height)))
+    // Return the Iced Image Handle with the Place of the Cells=====================================
+    let handle = get_rgba_handle(&rgb_buffer, (img_width, img_height));
+    Ok((handle, area))
 }

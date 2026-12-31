@@ -37,7 +37,7 @@ const STRIP_SIZE: Size = Size::new(FIELD_SIZE.width, 18.0);
 const PICKER_PADDING: f32 = 12.0;
 
 // Define the Width of the Box Which Opens the Card=================================================
-const COLOR_BOX_WIDTH: f32 = FORM_TEXT_SIZE * 8.5;
+const COLOR_BOX_WIDTH: f32 = FORM_TEXT_SIZE * 9.5;
 
 // Define the Number of Pure Hues around the Color Wheel============================================
 const NUM_HUE: u8 = 6;

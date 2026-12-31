@@ -1,12 +1,238 @@
-# Gudget
+<h1 align="center">Gudget</h1>
 
-Widgets, plots and 3D views for desktop programs in Rust, built on
-[Iced](https://github.com/iced-rs/iced) 0.14, with one look in a light and a dark theme.
+<p align="center"><b>Widgets, plots and 3D views for desktop programs in Rust.</b><br>Built on <a href="https://github.com/iced-rs/iced">Iced</a> 0.14, in a light and a dark theme.</p>
 
-- **Widgets:** buttons, forms with units, dropdowns with search, sliders, tables, date and color
-  pickers, cards, dialogs, menus and navigation bars
-- **Plots:** 2D heatmaps with a labeled colorbar, 1D plots, scatter plots and heatmaps of categories
-- **3D view:** turn, move and zoom a mesh, click its faces, color it by values
+<p align="center"><a href="#highlights">Highlights</a> · <a href="#widgets">Widgets</a> · <a href="#install">Install</a> · <a href="#first-window">First Window</a> · <a href="#examples">Examples</a></p>
+
+<p align="center"><img src="assets/readme/program.png" width="820" alt="A gear designer in the light and the dark theme"></p>
+
+## Highlights
+
+<table>
+<tr>
+<td width="340">
+<b>2D Heatmap</b><br>Any <code>ndarray</code> table with axes, units and a labeled colorbar.<br><br>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/heatmap-dark.png">
+<img src="assets/readme/heatmap-light.png" width="340" alt="2D Heatmap">
+</picture>
+</td>
+<td>
+
+```rust,ignore
+let image = get_heatmap_handle(
+    &waves,
+    HeatmapSpec {
+        z_factor: 1.0,
+        colormap: ColorMap::Viridis,
+        include: None,
+    },
+    PlotWindow {
+        x_range: 0.0..10.0,
+        y_range: 0.0..10.0,
+    },
+    AxisLabels {
+        x_label: "X [mm]",
+        y_label: "Y [mm]",
+    },
+    Some("Height [mm]"),
+    ChartStyle::new(theme, "Waves", 800),
+);
+AllocatedImage::new(image).square().into()
+```
+
+</td>
+</tr>
+<tr>
+<td width="340">
+<b>1D Plot</b><br>Lines with markers, a fine grid and round axis numbers.<br><br>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/line-plot-dark.png">
+<img src="assets/readme/line-plot-light.png" width="340" alt="1D Plot">
+</picture>
+</td>
+<td>
+
+```rust,ignore
+let image = get_line_plot_handle(
+    &x,
+    &y,
+    MarkerStyle {
+        marker_type: MarkerType::Circle,
+        size: 6,
+        line_thickness: 3,
+    },
+    AxisLabels {
+        x_label: "Time [s]",
+        y_label: "Height [mm]",
+    },
+    ChartStyle::new(theme, "Damped Wave", 800),
+);
+AllocatedImage::new(image).square().into()
+```
+
+</td>
+</tr>
+<tr>
+<td width="340">
+<b>3D View</b><br>Turn, move and zoom a mesh, click its faces, color it by values.<br><br>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/gear-dark.gif">
+<img src="assets/readme/gear-light.gif" width="340" alt="3D View">
+</picture>
+</td>
+<td>
+
+```rust,ignore
+self.model.show(
+    0,
+    &self.gear,
+    ModelDisplay {
+        backend: RenderBackend::Cpu,
+        background,
+        line_thickness: 1,
+        resolution: 1200,
+        scale_factor: 1.0,
+    },
+);
+self.model.get_view(
+    Message::Turned,
+    ViewParts {
+        title: String::from("Gear"),
+        on_fit: Some(Message::Fit),
+        has_help: true,
+        ..ViewParts::default()
+    },
+)
+```
+
+</td>
+</tr>
+<tr>
+<td width="340">
+<b>Forms with Units</b><br>Labels, boxes and units line up by themselves.<br><br>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/form-dark.png">
+<img src="assets/readme/form-light.png" width="340" alt="Forms with Units">
+</picture>
+</td>
+<td>
+
+```rust,ignore
+let length = get_float_group_unit(
+    FieldText {
+        label: "Length:",
+        hint: "Float",
+        value: &self.length,
+    },
+    Message::Length,
+    Message::LengthDone,
+    UnitChoice {
+        options: &["mm", "in"][..],
+        selected: Some(self.unit),
+        on_selected: Message::Unit,
+    },
+);
+let metal = get_dropdown_group(
+    "Metal:",
+    &["Steel", "Bronze"][..],
+    Some(self.metal),
+    Message::Metal,
+);
+```
+
+</td>
+</tr>
+</table>
+
+## Widgets
+
+Click a name to see its code.
+
+<table>
+<tr>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/buttons-dark.png">
+<img src="assets/readme/buttons-light.png" width="246" alt="Buttons">
+</picture>
+<br><a href="gudget-gallery/src/examples/button.rs">Buttons</a></td>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/choices-dark.png">
+<img src="assets/readme/choices-light.png" width="246" alt="Choices">
+</picture>
+<br><a href="gudget-gallery/src/examples/selection.rs">Choices</a></td>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/slider-dark.png">
+<img src="assets/readme/slider-light.png" width="246" alt="Slider and Stepper">
+</picture>
+<br><a href="gudget-gallery/src/examples/slider.rs">Slider and Stepper</a></td>
+</tr>
+<tr>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/text-input-dark.png">
+<img src="assets/readme/text-input-light.png" width="246" alt="Text Input">
+</picture>
+<br><a href="gudget-gallery/src/examples/text_input.rs">Text Input</a></td>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/date-dark.png">
+<img src="assets/readme/date-light.png" width="246" alt="Date Picker">
+</picture>
+<br><a href="gudget-gallery/src/examples/date.rs">Date Picker</a></td>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/color-dark.png">
+<img src="assets/readme/color-light.png" width="246" alt="Color Picker">
+</picture>
+<br><a href="gudget-gallery/src/examples/color.rs">Color Picker</a></td>
+</tr>
+<tr>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/menu-dark.png">
+<img src="assets/readme/menu-light.png" width="246" alt="Menu Bar">
+</picture>
+<br><a href="gudget-gallery/src/examples/menu.rs">Menu Bar</a></td>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/table-dark.png">
+<img src="assets/readme/table-light.png" width="246" alt="Table">
+</picture>
+<br><a href="gudget-gallery/src/examples/table.rs">Table</a></td>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/dialog-dark.png">
+<img src="assets/readme/dialog-light.png" width="246" alt="Dialogs">
+</picture>
+<br><a href="gudget-gallery/src/examples/dialog.rs">Dialogs</a></td>
+</tr>
+<tr>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/tiles-dark.png">
+<img src="assets/readme/tiles-light.png" width="246" alt="Tiles">
+</picture>
+<br><a href="gudget-gallery/src/examples/tiles.rs">Tiles</a></td>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/progress-dark.png">
+<img src="assets/readme/progress-light.png" width="246" alt="Progress Bar">
+</picture>
+<br><a href="gudget-gallery/src/examples/progress.rs">Progress Bar</a></td>
+<td align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/readme/messages-dark.png">
+<img src="assets/readme/messages-light.png" width="246" alt="Messages and Help">
+</picture>
+<br><a href="gudget-gallery/src/examples/message.rs">Messages and Help</a></td>
+</tr>
+</table>
+
+More in the gallery: dropdown with search, navigation bars, cards, scatter plot and heatmap of categories.
 
 ## Install
 
@@ -88,6 +314,9 @@ Small programs to start from:
 | `cargo run --example line_plot` | A 1D plot |
 | `cargo run --example gear` | A 3D view of a gear |
 
+<details>
+<summary><b>All modules</b></summary>
+
 ## Modules
 
 **`gudget`**
@@ -128,6 +357,8 @@ A plot is an image. Draw it when its data change, keep the handle, and show it i
 | `mesh`, `triangle_mesh` | Triangles with faces and colors, also from loose triangles as in an STL file |
 | `highlight`, `pick` | Colors of single faces and edges, and what is under the mouse |
 | `render_backend` | Draws on the graphics card, or on the processor where there is none |
+
+</details>
 
 ## License
 

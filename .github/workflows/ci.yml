@@ -1,0 +1,44 @@
+# Test Gudget on Linux and Windows. macOS is tested by hand before every push. Runs by hand, on the
+# branches ci/** and on pull requests, never on every push to main.
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["ci/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Draw without a graphics card, which the online computers lack
+  ICED_TEST_BACKEND: tiny-skia
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-latest }
+          - { name: Windows, os: windows-latest }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain pinned by rust-toolchain.toml
+        run: rustc --version
+      - name: Format
+        if: matrix.name == 'Linux'
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --workspace --locked

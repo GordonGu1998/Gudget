@@ -151,7 +151,7 @@ let metal = get_dropdown_group(
 
 ## Widgets
 
-Click a name to see its code.
+Click a name to see its full code.
 
 <table>
 <tr>

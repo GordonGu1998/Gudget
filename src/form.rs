@@ -19,6 +19,7 @@ use crate::dropdown::get_dropdown;
 
 // Import the Mark of a Hint and the Room of a Sign=================================================
 use crate::focus::HINT_MARK;
+use crate::page_row::{PageRow, Split};
 use crate::sign::SIGN_ROOM;
 
 // Import the Styles of the Controls from the Style Module==========================================
@@ -26,6 +27,9 @@ use crate::style::{
     CONTROL_BORDER_WIDTH, get_search_list_style, get_stepper_frame_style, get_stepper_style,
     get_text_area_style, get_text_box_style,
 };
+
+// Import the Measure of the Width a Form Needs=====================================================
+use crate::whole::Whole;
 
 //==================================================================================================
 // Constants
@@ -172,9 +176,8 @@ impl<'a, Message: 'a> FormRow<'a, Message> {
     ///
     /// Make the icon with [`get_info_icon`](crate::help::get_info_icon).
     pub fn with_info(self, info: Element<'a, Message>) -> Self {
-        let control = row![self.control, info]
-            .spacing(FORM_INFO_GAP)
-            .align_y(Alignment::Center)
+        let control = PageRow::new(Split::Controls(FORM_INFO_GAP), self.control, info);
+        let control = container(Element::from(control))
             .height(Length::Fixed(FORM_ROW_HEIGHT))
             .into();
         Self { control, ..self }
@@ -246,7 +249,8 @@ pub fn get_form<'a, Message: 'a>(
     // Return the Columns between the Two Empty Cells Which Take No Gaps of Their Own===============
     let columns = row![label_column, control_column].spacing(FORM_GAP);
     let margin = || Space::new().width(Length::FillPortion(FORM_MARGIN_PORTION));
-    row![margin(), columns, margin()].width(Length::Fill).into()
+    let form = row![margin(), columns, margin()].width(Length::Fill);
+    Whole::new(form).into()
 }
 
 //==================================================================================================
@@ -255,13 +259,11 @@ pub fn get_form<'a, Message: 'a>(
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
 /// Two controls side by side in one row.
+///
+/// In a card too narrow for both, the first one gets shorter.
 pub fn get_control_row<'a, Message: 'a>(cells: [Element<'a, Message>; 2]) -> Element<'a, Message> {
     let [first, last] = cells;
-    row![first, last]
-        .spacing(FORM_GAP)
-        .align_y(Alignment::Center)
-        .height(Length::Fill)
-        .into()
+    PageRow::new(Split::Controls(FORM_GAP), first, last).into()
 }
 
 //==================================================================================================

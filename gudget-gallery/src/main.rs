@@ -2,9 +2,11 @@
 // Import
 //==================================================================================================
 // Import the Example and the Look of the Library===================================================
+use gudget::sizes::MIN_WINDOW_SIZE;
 use gudget::{fonts, theme};
 use gudget_gallery::{Gallery, Message};
 use gudget_plot::backend::register_plot_fonts;
+use iced::{Size, window};
 
 //==================================================================================================
 // Processing
@@ -29,7 +31,11 @@ fn main() -> iced::Result {
         .theme(Gallery::theme)
         .style(|_: &Gallery, theme| theme::get_window_style(theme))
         .default_font(fonts::REGULAR)
-        .window_size((1512.0, 821.0));
+        .window(window::Settings {
+            size: Size::new(1512.0, 821.0),
+            min_size: Some(MIN_WINDOW_SIZE),
+            ..window::Settings::default()
+        });
     fonts::BYTES
         .iter()
         .fold(app, |app, bytes| app.font(*bytes))

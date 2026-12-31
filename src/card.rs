@@ -25,6 +25,9 @@ use crate::style::{SCROLLBAR_WIDTH, get_card_style, get_divider_style, get_scrol
 // Import the Color of the Veil=====================================================================
 use crate::theme::VEIL;
 
+// Import the Measure of the Width a Header Needs===================================================
+use crate::whole::Whole;
+
 //==================================================================================================
 // Constants
 //==================================================================================================
@@ -119,14 +122,14 @@ fn get_header<'a, Message: 'a>(
     leading: Element<'a, Message>,
     trailing: Element<'a, Message>,
 ) -> Element<'a, Message> {
-    row![
+    let header = row![
         container(leading).width(Fill).align_x(Alignment::Start),
         title,
         container(trailing).width(Fill).align_x(Alignment::End),
     ]
     .align_y(Alignment::Center)
-    .width(Fill)
-    .into()
+    .width(Fill);
+    Whole::new_header(header).into()
 }
 
 //==================================================================================================

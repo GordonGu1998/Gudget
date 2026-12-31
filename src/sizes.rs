@@ -1,6 +1,12 @@
 //==================================================================================================
 // Constants
 //==================================================================================================
+// Define the Smallest Window in Which a Page Keeps Its Look========================================
+/// Smallest window in which a form fits beside a plot.
+///
+/// Give it to `min_size` in the window settings of your program.
+pub const MIN_WINDOW_SIZE: iced::Size = iced::Size::new(960.0, 640.0);
+
 // Define the Height of the Navigation Bar at the Bottom============================================
 /// Height of the bar at the bottom of the window.
 pub const NAV_BAR_HEIGHT: f32 = 55.0;
@@ -25,6 +31,8 @@ pub const PAGE_PADDING: f32 = 15.0;
 
 // Define the Narrowest Form beside a Plot Which Holds Its Longest Row==============================
 /// Width a form keeps beside a plot.
+///
+/// In a small window it gives up its empty margins below this width, until its controls just fit.
 pub const FORM_MIN_WIDTH: f32 = 560.0;
 
 // Define the Narrowest Gap around the Form and the Plot of a Page==================================

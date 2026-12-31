@@ -54,7 +54,8 @@ impl Example {
             get_pill_icon_button(Icon::Plus, "Add one more.", Message::AddPressed),
         ]
         .spacing(FORM_GAP)
-        .align_y(Alignment::Center);
+        .align_y(Alignment::Center)
+        .wrap();
         let count = text(format!("Pressed: {}", self.count)).size(FORM_TEXT_SIZE)
             .style(get_accent_text_style);
         column![buttons, count].spacing(FORM_GAP).into()

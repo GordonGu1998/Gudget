@@ -84,6 +84,7 @@ mod sign;
 pub mod table;
 /// Large tiles with a picture to choose from.
 pub mod tile;
+mod whole;
 
 // Declare the Reading and Writing of Numbers in Text Boxes=========================================
 /// Checks for the numbers typed into a form.

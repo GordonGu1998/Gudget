@@ -11,6 +11,9 @@ use iced::{Element, Event, Length, Rectangle, Size, Vector, mouse};
 // Import the Shared Sizes==========================================================================
 use crate::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP, PAGE_PADDING, PAGE_PORTION, SIDEBAR_PORTION};
 
+// Import the Search for the Room a Form Can Give Up================================================
+use crate::whole::get_spare_width;
+
 //==================================================================================================
 // Constants
 //==================================================================================================
@@ -18,17 +21,26 @@ use crate::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP, PAGE_PADDING, PAGE_PORTION, SID
 const FORM_WIDTH_PORTION: u16 = 14;
 const PAGE_GAP_PORTION: u16 = 1;
 
+// Define the Plot Width for Which a Form Gives Up Its Empty Margins================================
+const PLOT_WISHED_WIDTH: f32 = 420.0;
+
+// Define the Width a Form Keeps However Little Its Rows Need=======================================
+const FORM_LEAST_WIDTH: f32 = 440.0;
+
 //==================================================================================================
 // Options
 //==================================================================================================
 // Declare How the Two Parts Share the Width of the Page============================================
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Split {
     // Define a Form beside a Plot with Equal Gaps==================================================
     Form,
 
     // Define a Sidebar beside a Page without Gaps==================================================
     SideBar,
+
+    // Define Two Controls in One Row with a Gap between Them=======================================
+    Controls(f32),
 }
 
 //==================================================================================================
@@ -69,14 +81,15 @@ where
     //==============================================================================================
     // Function Name: place_form
     //   Description: Give the plot what the narrowest form leaves and share the rest with the gaps.
-    //     Edit Date: Dec 29th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn place_form(&mut self, tree: &mut Tree, renderer: &Renderer, max: Size) -> Vec<layout::Node> {
         let height = (max.height - 2.0 * PAGE_PADDING).max(0.0);
+        let least_form = self.get_least_form_width(tree, renderer, Size::new(max.width, height));
         let [form, plot] = &mut self.children;
 
         // Lay the Plot Out First Leaving Room for the Narrowest Form and Gaps======================
-        let plot_width = (max.width - FORM_MIN_WIDTH - 3.0 * PAGE_MIN_GAP).max(0.0);
+        let plot_width = (max.width - least_form - 3.0 * PAGE_MIN_GAP).max(0.0);
         let plot_limits = layout::Limits::new(Size::ZERO, Size::new(plot_width, height));
         let plot_node = plot
             .as_widget_mut()
@@ -86,7 +99,7 @@ where
         let rest = (max.width - plot_node.size().width).max(0.0);
         let share = rest * f32::from(FORM_WIDTH_PORTION)
             / f32::from(FORM_WIDTH_PORTION + 3 * PAGE_GAP_PORTION);
-        let narrowest = FORM_MIN_WIDTH.min(rest - 3.0 * PAGE_MIN_GAP).max(0.0);
+        let narrowest = least_form.min(rest - 3.0 * PAGE_MIN_GAP).max(0.0);
         let form_width = share.max(narrowest);
         let gap = (rest - form_width) / 3.0;
         let form_limits = layout::Limits::new(Size::ZERO, Size::new(form_width, height));
@@ -102,6 +115,28 @@ where
             form_node.move_to((gap, form_top)),
             plot_node.move_to((2.0 * gap + form_width, plot_top)),
         ]
+    }
+
+    //==============================================================================================
+    // Function Name: get_least_form_width
+    //   Description: Let the form give up its empty margins for a plot that gets too small.
+    //     Edit Date: Dec 31st, 2026.
+    //==============================================================================================
+    fn get_least_form_width(&mut self, tree: &mut Tree, renderer: &Renderer, room: Size) -> f32 {
+        // Keep the Form As It Is While the Plot Has Enough Room====================================
+        let rest = room.width - 3.0 * PAGE_MIN_GAP - PLOT_WISHED_WIDTH.min(room.height);
+        if rest >= FORM_MIN_WIDTH {
+            return FORM_MIN_WIDTH;
+        }
+
+        // Measure How Much the Form Can Lose before a Control in It Is Squeezed====================
+        let [form, _] = &mut self.children;
+        let tree = &mut tree.children[0];
+        let limits = layout::Limits::new(Size::ZERO, Size::new(FORM_MIN_WIDTH, room.height));
+        let node = form.as_widget_mut().layout(tree, renderer, &limits);
+        let spare = get_spare_width(form, tree, &node, renderer);
+        let needed = (FORM_MIN_WIDTH - spare).clamp(FORM_LEAST_WIDTH, FORM_MIN_WIDTH);
+        rest.clamp(needed, FORM_MIN_WIDTH)
     }
 
     //==============================================================================================
@@ -145,6 +180,54 @@ where
         );
         vec![side_node, page_node.move_to((width, 0.0))]
     }
+
+    //==============================================================================================
+    // Function Name: place_controls
+    //   Description: Give the last control its whole width and the first one what is left.
+    //     Edit Date: Dec 31st, 2026.
+    //==============================================================================================
+    fn place_controls(
+        &mut self,
+        tree: &mut Tree,
+        renderer: &Renderer,
+        limits: &layout::Limits,
+        gap: f32,
+    ) -> layout::Node {
+        let max = limits.max();
+        let mut rest = (max.width - gap).max(0.0);
+        let mut nodes = [layout::Node::default(), layout::Node::default()];
+
+        // Lay a Control Which Fills the Rest Out Last==============================================
+        let is_filling = |control: &Element<'_, Message, Theme, Renderer>| {
+            !limits.compression().width && control.as_widget().size().width.is_fill()
+        };
+        let order = if is_filling(&self.children[1]) {
+            [0, 1]
+        } else {
+            [1, 0]
+        };
+        for place in order {
+            let is_filling = is_filling(&self.children[place]);
+            let limits = layout::Limits::with_compression(
+                Size::ZERO,
+                Size::new(rest, max.height),
+                Size::new(!is_filling, false),
+            );
+            let control = self.children[place].as_widget_mut();
+            nodes[place] = control.layout(&mut tree.children[place], renderer, &limits);
+            rest = (rest - nodes[place].size().width).max(0.0);
+        }
+
+        // Center Both Controls in the Height of the Row============================================
+        let start = nodes[0].size().width + gap;
+        let width = start + nodes[1].size().width;
+        let [first, last] = nodes.map(|node| {
+            let top = (max.height - node.size().height) / 2.0;
+            node.move_to((0.0, top))
+        });
+        let last = last.translate(Vector::new(start, 0.0));
+        layout::Node::with_children(Size::new(width, max.height), vec![first, last])
+    }
 }
 
 //==================================================================================================
@@ -175,11 +258,19 @@ where
 
     //==============================================================================================
     // Function Name: size
-    //   Description: Take the whole page.
+    //   Description: Take the whole page or for two controls only their own width.
     //     Edit Date: Dec 29th, 2026.
     //==============================================================================================
     fn size(&self) -> Size<Length> {
-        Size::new(Length::Fill, Length::Fill)
+        match self.split {
+            Split::Form | Split::SideBar => Size::new(Length::Fill, Length::Fill),
+            Split::Controls(_) => {
+                let [first, last] = &self.children;
+                let width = first.as_widget().size().width;
+                let width = width.enclose(last.as_widget().size().width);
+                Size::new(Length::Shrink.enclose(width), Length::Fill)
+            }
+        }
     }
 
     //==============================================================================================
@@ -197,6 +288,7 @@ where
         let parts = match self.split {
             Split::Form => self.place_form(tree, renderer, max),
             Split::SideBar => self.place_side_bar(tree, renderer, max),
+            Split::Controls(gap) => return self.place_controls(tree, renderer, limits, gap),
         };
         layout::Node::with_children(max, parts)
     }

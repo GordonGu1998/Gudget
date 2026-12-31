@@ -17,7 +17,7 @@ pub mod plots;
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
 use iced::widget::text::Span;
-use iced::widget::{Column, center, container, rich_text, row, scrollable, text};
+use iced::widget::{Column, center, container, responsive, rich_text, row, scrollable, text};
 use iced::{Element, Length, Subscription, Task, Theme, clipboard, theme::Mode};
 
 // Import the Theme and the Icons===================================================================
@@ -52,6 +52,10 @@ const CODE_LINE_HEIGHT: f32 = 1.45;
 
 // Define the Padding around the Program in Its Card================================================
 const PROGRAM_PADDING: f32 = 10.0;
+
+// Define the Narrowest Pages with Three and with Two Columns of Cards==============================
+const THREE_COLUMNS_WIDTH: f32 = 1360.0;
+const TWO_COLUMNS_WIDTH: f32 = 920.0;
 
 // Define the Examples in Each Column of the Overview===============================================
 const OVERVIEW: [&[Kind]; 3] = [
@@ -342,28 +346,45 @@ impl Gallery {
 
     //==============================================================================================
     // Function Name: get_overview_page
-    //   Description: Show the essential widgets on cards in three columns.
+    //   Description: Show the essential widgets on cards in as many columns as have room.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn get_overview_page(&self) -> Element<'_, Message> {
-        let columns = OVERVIEW.iter().map(|kinds| {
-            let cards = kinds.iter().map(|kind| {
-                get_card(kind.get_title(), self.get_example(*kind))
+        responsive(|size| {
+            // Move the Cards of a Column That Has No Room under the Others=========================
+            let count = if size.width >= THREE_COLUMNS_WIDTH {
+                3
+            } else if size.width >= TWO_COLUMNS_WIDTH {
+                2
+            } else {
+                1
+            };
+            let mut columns: [Vec<Kind>; 3] = OVERVIEW.map(<[Kind]>::to_vec);
+            for (place, kind) in columns[count..].concat().into_iter().enumerate() {
+                columns[place % count].push(kind);
+            }
+            columns[count..].iter_mut().for_each(Vec::clear);
+
+            // Place the Cards of Each Column under Each Other======================================
+            let columns = columns.into_iter().take(count).map(|kinds| {
+                let cards = kinds.into_iter().map(|kind| {
+                    get_card(kind.get_title(), self.get_example(kind))
+                        .width(Length::Fill)
+                        .into()
+                });
+                Column::with_children(cards)
+                    .spacing(GAP)
                     .width(Length::Fill)
                     .into()
             });
-            Column::with_children(cards)
+            let columns = iced::widget::Row::with_children(columns)
                 .spacing(GAP)
-                .width(Length::Fill)
+                .padding(GAP);
+            scrollable(columns)
+                .direction(get_thin_scrollbar())
+                .style(get_scrollbar_style)
                 .into()
-        });
-        scrollable(
-            iced::widget::Row::with_children(columns)
-                .spacing(GAP)
-                .padding(GAP),
-        )
-        .direction(get_thin_scrollbar())
-        .style(get_scrollbar_style)
+        })
         .into()
     }
 

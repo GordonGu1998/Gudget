@@ -8,6 +8,9 @@ use iced::{Alignment, Element, Length};
 // Import the Buttons of the Table==================================================================
 use crate::button::{get_delete_button, get_quiet_button};
 
+// Import the Measure of the Width a Table Needs====================================================
+use crate::whole::Whole;
+
 // Import the Sizes of Cards and Forms==============================================================
 use crate::card::{CARD_TITLE_GAP, get_centered};
 use crate::form::{FORM_GAP, FORM_ROW_HEIGHT, FORM_ROW_SPACING, FORM_TEXT_SIZE};
@@ -114,7 +117,7 @@ pub fn get_numbered_table<'a, Message: Clone + 'a>(
 
     // Center the Table and the Button Adding a Row=================================================
     column![
-        get_centered(table.into()),
+        Element::from(Whole::new(get_centered(table.into()))),
         get_centered(get_quiet_button("Add", Some(on_added)).into()),
     ]
     .spacing(CARD_TITLE_GAP)

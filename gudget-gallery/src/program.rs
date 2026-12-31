@@ -9,7 +9,7 @@ use std::time::Duration;
 
 // Import Components from the Iced Library==========================================================
 use iced::widget::image::Handle;
-use iced::widget::{column, container, row, rule, stack, text};
+use iced::widget::{column, container, responsive, row, rule, stack, text};
 use iced::{Alignment, Element, Length, Subscription, keyboard};
 
 // Import the Theme and the Icons===================================================================
@@ -913,17 +913,23 @@ impl Program {
                 left: Some(toggle),
             },
         );
-        let chips = row![
-            get_note_stack(&["Steel", "One Piece"]),
-            get_legend_chip(PICKED_COLOR, "Picked Face"),
-        ]
-        .spacing(FORM_GAP)
-        .align_y(Alignment::Center);
-        let chips = get_overlay(
-            Element::<'_, Message>::from(chips),
-            Alignment::End,
-            Alignment::Start,
-        );
+
+        // Show the Note and the Legend Only Where They Leave the Controls Free=====================
+        let chips = responsive(|size| {
+            let note =
+                (size.width >= NOTE_VIEW_WIDTH).then(|| get_note_stack(&["Steel", "One Piece"]));
+            let legend = (size.width >= LEGEND_VIEW_WIDTH)
+                .then(|| get_legend_chip(PICKED_COLOR, "Picked Face"));
+            let chips = row![note, legend]
+                .spacing(FORM_GAP)
+                .align_y(Alignment::Center);
+            get_overlay(
+                Element::<'_, Message>::from(chips),
+                Alignment::End,
+                Alignment::Start,
+            )
+            .into()
+        });
         get_plot_card(stack![model, chips].into()).into()
     }
 
@@ -1041,6 +1047,10 @@ impl Program {
             .into()
     }
 }
+
+// Define the Narrowest 3D Views with the Note and with the Legend==================================
+const NOTE_VIEW_WIDTH: f32 = 400.0;
+const LEGEND_VIEW_WIDTH: f32 = 250.0;
 
 //==================================================================================================
 // Function Name: get_shortcut_message

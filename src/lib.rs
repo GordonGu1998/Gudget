@@ -64,6 +64,8 @@ pub mod date;
 pub mod dialog;
 mod drag_area;
 mod equal_row;
+mod event;
+mod focus;
 /// Forms whose labels, boxes and units line up.
 pub mod form;
 /// Tooltips, information icons and messages under a form.

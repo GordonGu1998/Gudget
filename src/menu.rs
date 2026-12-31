@@ -123,7 +123,7 @@ fn get_menu_list<'a, Message: Clone + 'a>(
 /// The menu bar for Windows and Linux, where a program has no native one.
 ///
 /// A menu closes with a chosen item, Escape or a click elsewhere.
-pub fn get_menu_bar<'a, Message: Clone + 'a>(
+pub fn get_menu_bar<'a, Message: Clone + 'static>(
     menus: Vec<Menu<'a, Message>>,
 ) -> Element<'a, Message> {
     let titles = menus.into_iter().fold(row![], |titles, menu| {

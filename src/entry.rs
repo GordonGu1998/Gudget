@@ -1,4 +1,29 @@
 //==================================================================================================
+// Import
+//==================================================================================================
+// Import Components from the Iced Library==========================================================
+use iced::Task;
+use iced::advanced::widget::operate;
+
+// Import the Question to the Box with the Cursor===================================================
+use crate::focus::Confirm;
+
+//==================================================================================================
+// Constants
+//==================================================================================================
+// Define the Fewest Decimals of a Text and the Most Before It Turns into a Power of Ten============
+const DECIMALS: usize = 3;
+const MAX_DECIMALS: usize = 20;
+const LONG_TEXT: usize = 12;
+
+// Define the Digits of a Number in the Computer and the Difference between Two Equal Ones==========
+const DIGITS: usize = 17;
+const SAME: f64 = 1.0e-15;
+
+//==================================================================================================
+// Functions
+//==================================================================================================
+//==================================================================================================
 // Function Name: validate_integer_input
 //   Description: Parse and clamp an integer text input and revert to the previous value if invalid.
 //     Edit Date: Dec 30th, 2026.
@@ -21,15 +46,61 @@ where
 }
 
 //==================================================================================================
-// Function Name: get_unit_text
-//   Description: Write an SI value in the unit of its text box with three decimals.
-//     Edit Date: Oct 22nd, 2026.
+// Function Name: get_exact_text
+//   Description: Write a value with every digit it needs to be read back as it is.
+//     Edit Date: Dec 30th, 2026.
 //==================================================================================================
-/// Writes a value in the unit of its box with three decimals.
+fn get_exact_text(
+    value_si: f64,
+    to_si: impl Fn(f64) -> f64,
+    to_unit: impl Fn(f64) -> f64,
+) -> String {
+    let value = to_unit(value_si);
+    let is_exact = |text: &String| {
+        text.parse::<f64>()
+            .is_ok_and(|read| (to_si(read) - value_si).abs() <= SAME * value_si.abs())
+    };
+    let plain = (DECIMALS..=MAX_DECIMALS)
+        .map(|decimals| format!("{value:.decimals$}"))
+        .find(is_exact);
+
+    // Write a Long Text as a Power of Ten If That Is Shorter=======================================
+    match plain {
+        Some(text) if text.len() <= LONG_TEXT => text,
+        plain => (0..DIGITS)
+            .map(|digits| format!("{value:.digits$e}"))
+            .find(is_exact)
+            .into_iter()
+            .chain(plain)
+            .min_by_key(String::len)
+            .unwrap_or_else(|| value.to_string()),
+    }
+}
+
+//==================================================================================================
+// Function Name: get_unit_text
+//   Description: Write an SI value in the unit of its text box with every digit it needs.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+/// Writes a value in the unit of its text box.
 ///
-/// `to_si` is the size of that unit in SI.
+/// The text has at least three decimals and as many more as the value needs, so the box shows
+/// exactly the value the program keeps. `to_si` is the size of the unit in SI, and 1 for a number
+/// without a unit. A calculated value reads better with [`get_rounded_text`].
 pub fn get_unit_text(value_si: f64, to_si: f64) -> String {
-    format!("{:.3}", value_si / to_si)
+    get_exact_text(value_si, |value| value * to_si, |value| value / to_si)
+}
+
+//==================================================================================================
+// Function Name: get_rounded_text
+//   Description: Write a calculated SI value in a unit with three decimals.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+/// Writes a calculated value in a unit with three decimals, for a text the user cannot change.
+///
+/// `to_si` is the size of the unit in SI.
+pub fn get_rounded_text(value_si: f64, to_si: f64) -> String {
+    format!("{:.DECIMALS$}", value_si / to_si)
 }
 
 //==================================================================================================
@@ -78,7 +149,8 @@ pub fn validate_non_negative_float(
 /// Reads a number in the unit of its box and accepts it when `is_valid` does.
 ///
 /// Returns the SI value and the text for the box. An invalid text brings the previous value back.
-/// The box shows three decimals, and a text left as it was keeps every digit of the stored value.
+/// The text has at least three decimals and as many more as the value needs, so the box shows
+/// exactly the value the program keeps.
 pub fn validate_si_float(
     text: &str,
     previous_si_value: f64,
@@ -86,16 +158,13 @@ pub fn validate_si_float(
     to_unit: impl Fn(f64) -> f64,
     is_valid: impl Fn(f64) -> bool,
 ) -> (f64, String) {
-    // Write the Stored Value as Its Box Shows It with Three Decimals===============================
+    // Keep the Stored Value for a Text Which Is Unchanged or Not Valid=============================
     let typed = text.trim();
-    let shown = format!("{:.3}", to_unit(previous_si_value));
-
-    // Keep Every Digit of the Stored Value While the Box Still Shows It Rounded====================
+    let shown = get_exact_text(previous_si_value, &to_si, &to_unit);
     match typed.parse::<f64>() {
         Ok(parsed) if typed != shown && is_valid(to_si(parsed)) => {
-            // Write the New Value Exactly as the Next Entry Will Compare It========================
             let value = to_si(parsed);
-            (value, format!("{:.3}", to_unit(value)))
+            (value, get_exact_text(value, to_si, to_unit))
         }
         _ => (previous_si_value, shown),
     }
@@ -140,4 +209,24 @@ pub fn validate_float_range(
         |v| v,
         |v| v > lower_exclusive && v <= upper_inclusive && v.is_finite(),
     )
+}
+
+//==================================================================================================
+// Function Name: confirm_text
+//   Description: Get the task which confirms the text of the box with the cursor.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+/// Confirms the number the user is still typing, as Enter does.
+///
+/// Return it before saving or running from a menu or a shortcut, where the user may never leave
+/// the box: `confirm_text().chain(Task::done(Message::Save))`. It does nothing without a changed
+/// text. The window has to come from [`get_frame`](crate::page::get_frame) or
+/// [`get_dialog_layers`](crate::dialog::get_dialog_layers), and `Message` is the type of its
+/// messages there.
+pub fn confirm_text<Message: Clone + Send + 'static>() -> Task<Message> {
+    operate(Confirm { messages: None }).then(|messages: Vec<Message>| {
+        messages.into_iter().fold(Task::none(), |task, message| {
+            task.chain(Task::done(message))
+        })
+    })
 }

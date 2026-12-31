@@ -45,7 +45,8 @@ use gudget::form::{
 
 // Import the Texts of Numbers======================================================================
 use gudget::entry::{
-    get_unit_text, validate_fraction, validate_integer_input, validate_positive_float,
+    get_rounded_text, get_unit_text, validate_fraction, validate_integer_input,
+    validate_positive_float,
 };
 
 // Import the Messages the Pills the Tables and the Tiles===========================================
@@ -78,6 +79,9 @@ use crate::plots::{PlotKind, get_plot_handle};
 //==================================================================================================
 // Define the Gap between the Floating Controls and the Edge of the Plot============================
 const PLOT_INSET: f32 = 10.0;
+
+// Define the Depth of the Teeth at the Start as a Part of the Radius===============================
+const DEPTH: f64 = 0.167;
 
 // Define the Fewest and the Most Teeth and the Smallest and the Largest Width in Millimeters=======
 const TEETH_RANGE: (u32, u32) = (6, 60);
@@ -170,8 +174,8 @@ impl Default for GearForm {
             radius_text: String::new(),
             teeth: shape.num_tooth,
             teeth_text: shape.num_tooth.to_string(),
-            depth: shape.depth,
-            depth_text: format!("{:.3}", shape.depth),
+            depth: DEPTH,
+            depth_text: get_unit_text(DEPTH, 1.0),
             width: 16,
             rim: Rim::Teeth,
             unit: LengthUnit::Millimeter,
@@ -191,7 +195,7 @@ impl GearForm {
     //==============================================================================================
     fn count_pitch(&mut self) {
         let pitch = TAU * self.radius / f64::from(self.teeth);
-        self.pitch_text = get_unit_text(pitch, self.unit.to_si());
+        self.pitch_text = get_rounded_text(pitch, self.unit.to_si());
     }
 
     //==============================================================================================

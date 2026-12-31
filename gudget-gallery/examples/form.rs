@@ -8,7 +8,7 @@ use std::fmt::{self, Display};
 use iced::widget::center;
 use iced::{Element, theme::Mode};
 
-// Import the Theme the Card and the Rows of a Form=================================================
+// Import the Theme the Window the Card and the Rows of a Form======================================
 use gudget::card::get_card;
 use gudget::entry::{get_unit_text, validate_positive_float};
 use gudget::fonts;
@@ -16,6 +16,7 @@ use gudget::form::{
     FORM_ROW_SPACING, FieldText, UnitChoice, get_dropdown_group, get_float_group_unit, get_form,
     get_slider_group,
 };
+use gudget::page::{Frame, get_frame};
 use gudget::theme::{ThemeOption, get_window_style};
 
 //==================================================================================================
@@ -142,7 +143,16 @@ impl App {
         );
         let detail = get_slider_group("Detail:", (1, 8), self.detail, Message::DetailChanged);
         let rows = vec![length.into(), material.into(), detail.into()];
-        center(get_card("Part", get_form(rows, FORM_ROW_SPACING))).into()
+        let form = get_form(rows, FORM_ROW_SPACING);
+
+        // Let the Window Confirm a Number Which the User Leaves without the Enter Key==============
+        get_frame(Frame {
+            menu_bar: None,
+            top_bar: None,
+            side_bar: None,
+            page: center(get_card("Part", form)).into(),
+            nav_bar: None,
+        })
     }
 }
 

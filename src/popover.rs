@@ -12,7 +12,11 @@ use iced::advanced::{Clipboard, Overlay, Shell, Widget, overlay};
 use iced::keyboard::{self, Key, key::Named};
 use iced::widget::button;
 use iced::{Element, Event, Length, Point, Rectangle, Renderer, Size, Theme, Vector};
-use iced::{mouse, touch, window};
+use iced::{mouse, window};
+
+// Import the Keys and the Steps of the Tab Key=====================================================
+use crate::event::{is_press, is_tab};
+use crate::focus::{Edit, Part};
 
 //==================================================================================================
 // Constants
@@ -65,6 +69,7 @@ pub struct Popover<'a, Message> {
 struct PopoverState {
     is_open: bool,
     is_hovered: bool,
+    edit: Edit,
 }
 
 // Declare the Open Card Floating above the Page====================================================
@@ -76,6 +81,9 @@ struct OpenCard<'a, 'b, Message> {
     // Define Whether the Card Is Still Open and When It Closes=====================================
     is_open: &'b mut bool,
     closing: Closing<Message>,
+
+    // Define What the User Changes in a Text Box of the Card=======================================
+    edit: &'b mut Edit,
 
     // Define the Place of the Trigger in the Window================================================
     trigger: Rectangle,
@@ -105,7 +113,7 @@ impl<'a, Message> Popover<'a, Message> {
 //==================================================================================================
 // Widget Logic
 //==================================================================================================
-impl<Message> Widget<Message, Theme, Renderer> for Popover<'_, Message> {
+impl<Message: 'static> Widget<Message, Theme, Renderer> for Popover<'_, Message> {
     //==============================================================================================
     // Function Name: tag
     //   Description: Mark the state as the one of a popover.
@@ -308,6 +316,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Popover<'_, Message> {
             is_open: &mut state.is_open,
             trigger: layout.bounds() + translation,
             closing: self.closing,
+            edit: &mut state.edit,
         })))
     }
 }
@@ -315,7 +324,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Popover<'_, Message> {
 //==================================================================================================
 // Overlay Logic
 //==================================================================================================
-impl<Message> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Message> {
+impl<Message: 'static> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Message> {
     //==============================================================================================
     // Function Name: layout
     //   Description: Place the card below the trigger or above it where the window ends.
@@ -348,6 +357,13 @@ impl<Message> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Message> {
         self.content
             .as_widget_mut()
             .operate(self.tree, layout, renderer, operation);
+        let mut part = Part {
+            content: self.content,
+            tree: self.tree,
+            layout,
+            renderer,
+        };
+        self.edit.answer(&mut part, operation);
     }
 
     //==============================================================================================
@@ -368,6 +384,15 @@ impl<Message> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Message> {
         if !*self.is_open {
             return;
         }
+
+        // Note the Text of a Box before It Changes=================================================
+        let mut part = Part {
+            content: self.content,
+            tree: self.tree,
+            layout,
+            renderer,
+        };
+        self.edit.prepare(event, cursor, &mut part, shell);
 
         // Pass the Event to the Card and Note a Choice=============================================
         let mut messages = Vec::new();
@@ -392,6 +417,18 @@ impl<Message> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Message> {
             is_chosen.set(is_chosen.get() || is_last);
             message
         });
+
+        // Keep the Tab Key in the Card Where It Confirms a Changed Text============================
+        let mut part = Part {
+            content: self.content,
+            tree: self.tree,
+            layout,
+            renderer,
+        };
+        self.edit.finish(event, &mut part, shell);
+        if is_tab(event).is_some() {
+            shell.capture_event();
+        }
 
         // Close on Escape or a Press Elsewhere and a Menu on a Shortcut or Another Window Too======
         let is_menu = matches!(closing, Closing::Menu);
@@ -458,17 +495,4 @@ impl<Message> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Message> {
             &layout.bounds(),
         );
     }
-}
-
-//==================================================================================================
-// Function Name: is_press
-//   Description: Check whether an event is a press of the left mouse button or of a finger.
-//     Edit Date: Dec 30th, 2026.
-//==================================================================================================
-pub fn is_press(event: &Event) -> bool {
-    matches!(
-        event,
-        Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
-            | Event::Touch(touch::Event::FingerPressed { .. })
-    )
 }

@@ -81,7 +81,7 @@ pub enum ColorEvent {
     // Define the Changes of the Color Code=========================================================
     /// The text in the box of the color code.
     CodeChanged(String),
-    /// The user pressed Enter in the box of the color code.
+    /// The user confirmed the box of the color code with Enter, the Tab key or a press elsewhere.
     CodeSubmitted,
 }
 
@@ -170,7 +170,7 @@ impl ColorPicker {
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     /// The box with the color. A click opens the card, which stays open while the user mixes.
-    pub fn get_view<'a, Message: 'a>(
+    pub fn get_view<'a, Message: 'static>(
         &self,
         on_event: impl Fn(ColorEvent) -> Message + 'a,
     ) -> Element<'a, Message> {
@@ -193,11 +193,11 @@ impl ColorPicker {
         // Keep the Card Open While a Knob Moves====================================================
         let popover = Popover::new(
             trigger.into(),
-            self.get_mixer(),
+            self.get_mixer().map(on_event),
             get_field_button_style,
             Closing::Picker(|_| false),
         );
-        Element::new(popover).map(on_event)
+        Element::new(popover)
     }
 
     //==============================================================================================

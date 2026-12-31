@@ -9,8 +9,9 @@ use gudget::dialog::{
     get_message_dialog, get_progress_dialog, get_progress_width,
 };
 use gudget::entry::{
-    validate_float_range, validate_fraction, validate_integer_input, validate_non_negative_float,
-    validate_positive_float,
+    get_rounded_text, get_unit_text, validate_float_range, validate_fraction,
+    validate_integer_input, validate_non_negative_float, validate_positive_float,
+    validate_si_float,
 };
 use gudget::form::FORM_GAP;
 use gudget::help::{get_info_icon, get_tip};
@@ -656,7 +657,7 @@ fn boxes_keep_digits_and_refuse_wrong_texts() {
 
     // Keep Every Digit When the Text Is Unchanged and Take a New Text as Typed=====================
     assert_eq!(
-        validate_positive_float("50.000", stored, to_si, to_unit).0,
+        validate_positive_float("50.0004", stored, to_si, to_unit).0,
         stored
     );
     assert_eq!(
@@ -688,6 +689,27 @@ fn boxes_keep_digits_and_refuse_wrong_texts() {
         validate_integer_input("x", 8_u32, 3, 24),
         (8, String::from("8"))
     );
+    // Show Exactly What Is Kept in Every Unit======================================================
+    for (value, unit, text) in [
+        (0.048, 1e-3, "48.000"),
+        (48.0007 * 1e-3, 1e-3, "48.0007"),
+        (0.29 + 1e-16, 1.0, "0.290"),
+        (1e-4, 1.0, "0.0001"),
+        (1.234e-9, 1.0, "1.234e-9"),
+        (0.0, 1.0, "0.000"),
+        (-2.5, 1.0, "-2.500"),
+        (2e6, 1.0, "2000000.000"),
+        (0.048_000_7, 0.0254, "1.889791338582677"),
+    ] {
+        assert_eq!(get_unit_text(value, unit), text);
+        let read = |value| value * unit;
+        let (kept, shown) =
+            validate_si_float(text, 7.0, read, |value| value / unit, f64::is_finite);
+        assert!((kept - value).abs() <= 1e-15 * value.abs(), "{text}");
+        assert_eq!(shown, text);
+    }
+    assert_eq!(get_unit_text(f64::INFINITY, 1.0), "inf");
+    assert_eq!(get_rounded_text(0.048_000_7, 1e-3), "48.001");
     assert_eq!(validate_integer_input("5", 3_u32, 10, 1).0, 1);
 }
 

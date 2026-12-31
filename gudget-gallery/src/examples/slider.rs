@@ -5,7 +5,7 @@
 use iced::Element;
 
 // Import the Rows of a Form and the Reading of Numbers=============================================
-use gudget::entry::{validate_float_range, validate_integer_input};
+use gudget::entry::{get_unit_text, validate_float_range, validate_integer_input};
 use gudget::form::{
     FORM_ROW_SPACING, FieldText, SliderScale, get_decimal_slider_group, get_form,
     get_integer_group, get_slider_group,
@@ -67,7 +67,7 @@ impl Example {
             Message::LevelChanged(level) => self.level = level,
             Message::OpacityMoved(opacity) => {
                 self.opacity = opacity;
-                self.opacity_text = format!("{opacity:.3}");
+                self.opacity_text = get_unit_text(opacity, 1.0);
             }
             Message::OpacityChanged(text) => self.opacity_text = text,
             Message::OpacitySubmitted => {

@@ -9,6 +9,9 @@ use iced::{Alignment, Element};
 // Import the Cards=================================================================================
 use crate::card::{get_card, get_thin_scrollbar};
 
+// Import the Layer That Moves between the Text Boxes===============================================
+use crate::key_layer::KeyLayer;
+
 // Import the Widget Placing Two Parts Side by Side=================================================
 use crate::page_row::{PageRow, Split};
 
@@ -61,7 +64,11 @@ pub struct Frame<'a, Message> {
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 /// Puts the bars around the page.
-pub fn get_frame<'a, Message: 'a>(frame: Frame<'a, Message>) -> Element<'a, Message> {
+///
+/// The user confirms a changed text with Enter, with a press elsewhere or with the Tab key, which
+/// also moves to the next text box, and Shift with Tab to the one before. Escape brings the text
+/// confirmed last back.
+pub fn get_frame<'a, Message: Clone + 'static>(frame: Frame<'a, Message>) -> Element<'a, Message> {
     let Frame {
         menu_bar,
         top_bar,
@@ -78,14 +85,16 @@ pub fn get_frame<'a, Message: 'a>(frame: Frame<'a, Message>) -> Element<'a, Mess
     };
 
     // Place the Bars above and below the Page======================================================
-    column![]
+    let window = column![]
         .push(menu_bar)
         .push(top_bar)
         .push(body)
         .push(nav_bar)
         .width(Fill)
-        .height(Fill)
-        .into()
+        .height(Fill);
+
+    // Let the Tab Key Move between the Text Boxes==================================================
+    KeyLayer::covered(window.into(), false).into()
 }
 
 //==================================================================================================

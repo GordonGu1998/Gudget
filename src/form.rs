@@ -14,6 +14,9 @@ use lucide_icons::Icon;
 // Import the Icon Font=============================================================================
 use crate::fonts;
 
+// Import the Sign of a Hint========================================================================
+use crate::focus::HINT_MARK;
+
 // Import the Styles of the Controls from the Style Module==========================================
 use crate::style::{
     CONTROL_BORDER_WIDTH, get_dropdown_style, get_stepper_frame_style, get_stepper_style,
@@ -50,6 +53,10 @@ pub const FORM_WIDE_ROW_SPACING: f32 = 20.0;
 // Define the Width of a Text Box and of a Plus or Minus Button=====================================
 /// Width of a text box.
 pub const FORM_INPUT_WIDTH: f32 = FORM_TEXT_SIZE * 7.0;
+
+// Define the Length of a Text Which Fits into Every Box and the Space of the Cursor================
+const SHORT_TEXT: usize = 7;
+const CURSOR_WIDTH: f32 = 2.0;
 
 // Define the Width of the Minus or the Plus Half of a Stepper======================================
 const FORM_STEPPER_WIDTH: f32 = FORM_TEXT_SIZE * 1.6;
@@ -255,6 +262,22 @@ pub fn get_control_row<'a, Message: 'a>(cells: [Element<'a, Message>; 2]) -> Ele
 }
 
 //==================================================================================================
+// Function Name: get_box_width
+//   Description: Get the width of a text box which grows with a long text.
+//     Edit Date: Dec 30th, 2026.
+//==================================================================================================
+fn get_box_width(value: &str) -> f32 {
+    if value.len() <= SHORT_TEXT {
+        return FORM_INPUT_WIDTH;
+    }
+    let text = fonts::get_text_width(value, FORM_TEXT_SIZE, fonts::REGULAR);
+    let space = 2.0 * (FORM_TEXT_PADDING + CONTROL_BORDER_WIDTH) + CURSOR_WIDTH;
+    (text + space)
+        .clamp(FORM_INPUT_WIDTH, 2.0 * FORM_INPUT_WIDTH)
+        .ceil()
+}
+
+//==================================================================================================
 // Function Name: get_text_box
 //   Description: Generate a text box of the standard width with centered text.
 //     Edit Date: Dec 3rd, 2026.
@@ -266,11 +289,11 @@ pub fn get_text_box<'a, Message: Clone + 'a>(
     hint: &str,
     value: &str,
 ) -> text_input::TextInput<'a, Message> {
-    text_input(hint, value)
+    text_input(&format!("{hint}{HINT_MARK}"), value)
         .padding(FORM_TEXT_PADDING)
         .size(FORM_TEXT_SIZE)
         .align_x(Alignment::Center)
-        .width(Length::Fixed(FORM_INPUT_WIDTH))
+        .width(Length::Fixed(get_box_width(value)))
         .style(get_text_box_style)
 }
 
@@ -312,7 +335,9 @@ pub fn get_card_note<'a, Message: 'a>(note: &'a str) -> Element<'a, Message> {
 //==================================================================================================
 /// A row for a whole number with a minus and a plus button.
 ///
-/// `on_submit` is sent when the user presses Enter.
+/// `on_submit` is sent for Enter. In a window from [`get_frame`](crate::page::get_frame), leaving a
+/// changed text with the Tab key or a press elsewhere sends it too, and Escape brings the text
+/// confirmed last back.
 pub fn get_integer_group<'a, Message>(
     field: FieldText<'a>,
     on_minus_pressed: Message,
@@ -390,7 +415,9 @@ where
 //==================================================================================================
 /// A row with a slider and a text box for an exact value.
 ///
-/// `on_submit` is sent when the user presses Enter.
+/// `on_submit` is sent for Enter. In a window from [`get_frame`](crate::page::get_frame), leaving a
+/// changed text with the Tab key or a press elsewhere sends it too, and Escape brings the text
+/// confirmed last back.
 pub fn get_decimal_slider_group<'a, Message>(
     field: FieldText<'a>,
     scale: SliderScale,
@@ -520,7 +547,9 @@ where
 //==================================================================================================
 /// A row for a number without a unit.
 ///
-/// `on_submit` is sent when the user presses Enter.
+/// `on_submit` is sent for Enter. In a window from [`get_frame`](crate::page::get_frame), leaving a
+/// changed text with the Tab key or a press elsewhere sends it too, and Escape brings the text
+/// confirmed last back.
 pub fn get_float_group<'a, Message>(
     field: FieldText<'a>,
     on_input: fn(String) -> Message,
@@ -623,7 +652,9 @@ where
 //==================================================================================================
 /// A row for a number with a dropdown for its unit.
 ///
-/// `on_submit` is sent when the user presses Enter.
+/// `on_submit` is sent for Enter. In a window from [`get_frame`](crate::page::get_frame), leaving a
+/// changed text with the Tab key or a press elsewhere sends it too, and Escape brings the text
+/// confirmed last back.
 pub fn get_float_group_unit<'a, Message, U, F>(
     field: FieldText<'a>,
     on_input: impl Fn(String) -> Message + 'a,

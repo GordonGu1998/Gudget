@@ -3,10 +3,14 @@
 //==================================================================================================
 // Import Components from the Iced Library==========================================================
 use iced::advanced::layout::{self, Layout};
-use iced::advanced::widget::{Operation, Tree};
-use iced::advanced::{Clipboard, Shell, Widget, input_method, overlay, renderer};
+use iced::advanced::widget::{Operation, Tree, tree};
+use iced::advanced::{Clipboard, Shell, Widget, overlay, renderer};
 use iced::keyboard::{self, Key, key::Named};
 use iced::{Element, Event, Length, Rectangle, Renderer, Size, Theme, Vector, mouse};
+
+// Import the Steps of the Tab Key==================================================================
+use crate::event::is_typing;
+use crate::focus::{Edit, Part};
 
 //==================================================================================================
 // State
@@ -64,7 +68,25 @@ impl<'a, Message> KeyLayer<'a, Message> {
 //==================================================================================================
 // Widget Logic
 //==================================================================================================
-impl<Message: Clone> Widget<Message, Theme, Renderer> for KeyLayer<'_, Message> {
+impl<Message: Clone + 'static> Widget<Message, Theme, Renderer> for KeyLayer<'_, Message> {
+    //==============================================================================================
+    // Function Name: tag
+    //   Description: Tell that the layer keeps a state.
+    //     Edit Date: Dec 30th, 2026.
+    //==============================================================================================
+    fn tag(&self) -> tree::Tag {
+        tree::Tag::of::<Edit>()
+    }
+
+    //==============================================================================================
+    // Function Name: state
+    //   Description: Start without a changed text.
+    //     Edit Date: Dec 30th, 2026.
+    //==============================================================================================
+    fn state(&self) -> tree::State {
+        tree::State::new(Edit::default())
+    }
+
     //==============================================================================================
     // Function Name: children
     //   Description: Define the state tree of the content.
@@ -120,16 +142,28 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for KeyLayer<'_, Message> 
         renderer: &Renderer,
         operation: &mut dyn Operation,
     ) {
-        for part in layout.children() {
-            self.content
+        for layout in layout.children() {
+            let content = &mut self.content;
+            let child = &mut tree.children[0];
+            content
                 .as_widget_mut()
-                .operate(&mut tree.children[0], part, renderer, operation);
+                .operate(child, layout, renderer, operation);
+
+            // Confirm a Changed Text for a Program Which Asks for It===============================
+            let mut part = Part {
+                content,
+                tree: child,
+                layout,
+                renderer,
+            };
+            let edit = tree.state.downcast_mut::<Edit>();
+            edit.answer(&mut part, operation);
         }
     }
 
     //==============================================================================================
     // Function Name: update
-    //   Description: Keep the keys from a covered layer and answer a dialog by Enter or Escape.
+    //   Description: Keep the keys from a covered layer and act on Tab Enter and Escape.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn update(
@@ -148,18 +182,20 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for KeyLayer<'_, Message> 
             return;
         }
 
-        // Pass the Event to the Content============================================================
-        for part in layout.children() {
-            self.content.as_widget_mut().update(
-                &mut tree.children[0],
-                event,
-                part,
-                cursor,
+        // Pass the Event to the Content and Confirm a Changed Text with the Tab Key================
+        let edit = tree.state.downcast_mut::<Edit>();
+        for layout in layout.children() {
+            let mut part = Part {
+                content: &mut self.content,
+                tree: &mut tree.children[0],
+                layout,
                 renderer,
-                clipboard,
-                shell,
-                viewport,
+            };
+            edit.prepare(event, cursor, &mut part, shell);
+            part.content.as_widget_mut().update(
+                part.tree, event, layout, cursor, renderer, clipboard, shell, viewport,
             );
+            edit.finish(event, &mut part, shell);
         }
 
         // Send the Answer of a New Press of Enter or Escape========================================
@@ -259,19 +295,6 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for KeyLayer<'_, Message> 
 }
 
 //==================================================================================================
-// Function Name: is_typing
-//   Description: Check whether an event writes into a text box or moves its cursor.
-//     Edit Date: Dec 30th, 2026.
-//==================================================================================================
-fn is_typing(event: &Event) -> bool {
-    matches!(
-        event,
-        Event::Keyboard(keyboard::Event::KeyPressed { .. })
-            | Event::InputMethod(input_method::Event::Preedit(..) | input_method::Event::Commit(_))
-    )
-}
-
-//==================================================================================================
 // Function Name: get_plain_key
 //   Description: Get the named key of a new press without a modifier.
 //     Edit Date: Dec 30th, 2026.
@@ -288,7 +311,7 @@ fn get_plain_key(event: &Event) -> Option<Named> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<KeyLayer<'a, Message>> for Element<'a, Message> {
+impl<'a, Message: Clone + 'static> From<KeyLayer<'a, Message>> for Element<'a, Message> {
     //==============================================================================================
     // Function Name: from
     //   Description: Convert the layer into an element of the interface.

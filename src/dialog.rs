@@ -171,9 +171,10 @@ pub struct Progress<'a, Message> {
 //==================================================================================================
 /// Lays dialogs over the window.
 ///
-/// The window keeps its scroll position, and only the last dialog gets the keyboard. Call it also
-/// without a dialog, so the window stays the same element.
-pub fn get_dialog_layers<'a, Message: Clone + 'a>(
+/// The window keeps its scroll position, and only the last dialog gets the keyboard. The text
+/// boxes confirm as in [`get_frame`](crate::page::get_frame). Call it also without a dialog, so the
+/// window stays the same element.
+pub fn get_dialog_layers<'a, Message: Clone + 'static>(
     window: Element<'a, Message>,
     dialogs: Vec<Element<'a, Message>>,
 ) -> Element<'a, Message> {
@@ -196,7 +197,7 @@ pub fn get_dialog_layers<'a, Message: Clone + 'a>(
 /// A question or a report with up to three buttons.
 ///
 /// Enter presses the main button. Escape presses the cancel button, or the only button there is.
-pub fn get_message_dialog<'a, Message: Clone + 'a>(
+pub fn get_message_dialog<'a, Message: Clone + 'static>(
     title: &'a str,
     detail: String,
     answers: Answers<'a, Message>,

@@ -14,7 +14,7 @@ use iced::{Alignment, Element, Length, Subscription, keyboard};
 
 // Import the Theme and the Icons===================================================================
 use gudget::Icon;
-use gudget::theme::ThemeOption;
+use gudget::theme::{Accent, ThemeOption};
 
 // Import the Bars and the Pages====================================================================
 use gudget::bar::{get_nav_bar, get_side_bar, get_top_bar};
@@ -218,8 +218,9 @@ impl GearForm {
 
 // Declare the Selections and the Texts of the Program==============================================
 pub struct Program {
-    // Define the Theme and the Mode of the System==================================================
+    // Define the Theme with Its Accent and the Mode of the System==================================
     pub theme: ThemeOption,
+    pub accent: Accent,
     pub system_mode: iced::theme::Mode,
 
     // Define the Selected Bars=====================================================================
@@ -261,6 +262,7 @@ impl Default for Program {
         let loads = [["0.000", "500.000"], ["1.000", "750.000"]];
         Self {
             theme: ThemeOption::System,
+            accent: Accent::Blue,
             system_mode: iced::theme::Mode::None,
             part: Part::Inputs,
             domain: Domain::Gear,
@@ -291,6 +293,7 @@ impl Default for Program {
 pub enum Message {
     // Define the Messages of the Theme=============================================================
     ThemeSelected(ThemeOption),
+    AccentSelected(Accent),
     SystemModeChanged(iced::theme::Mode),
 
     // Define the Message of the Menu Which Restarts the Program====================================
@@ -355,11 +358,13 @@ impl Program {
         let key = (self.plot, self.color_map, self.theme());
         match message {
             Message::ThemeSelected(theme) => self.theme = theme,
+            Message::AccentSelected(accent) => self.accent = accent,
             Message::SystemModeChanged(mode) => self.system_mode = mode,
             Message::Restarted => {
                 let backend = self.model.backend;
                 *self = Self {
                     theme: self.theme,
+                    accent: self.accent,
                     system_mode: self.system_mode,
                     ..Self::default()
                 };
@@ -523,7 +528,7 @@ impl Program {
     // Theme Logic
     //==============================================================================================
     pub fn theme(&self) -> iced::Theme {
-        self.theme.resolve(self.system_mode)
+        self.theme.resolve_with(self.accent, self.system_mode)
     }
 
     //==============================================================================================
@@ -615,8 +620,8 @@ impl Program {
 
     //==============================================================================================
     // Function Name: get_menu_bar
-    //   Description: Show a menu with shortcuts and a menu choosing the theme.
-    //     Edit Date: Dec 30th, 2026.
+    //   Description: Show a menu with shortcuts and a menu choosing the theme and the accent.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn get_menu_bar(&self) -> Element<'_, Message> {
         let get_item = |label, keys, on_press, has_divider| MenuItem {
@@ -641,12 +646,22 @@ impl Program {
         };
         let get_theme =
             |theme, label| get_item(label, "", Some(Message::ThemeSelected(theme)), false);
+        let get_accent = |accent, label, has_divider| {
+            get_item(
+                label,
+                "",
+                Some(Message::AccentSelected(accent)),
+                has_divider,
+            )
+        };
         let view = Menu {
             title: "View",
             items: vec![
                 get_theme(ThemeOption::Light, "Light Theme"),
                 get_theme(ThemeOption::Dark, "Dark Theme"),
                 get_theme(ThemeOption::System, "System Theme"),
+                get_accent(Accent::Blue, "Blue Accent", true),
+                get_accent(Accent::Purple, "Purple Accent", false),
             ],
         };
         get_menu_bar(vec![file, view])

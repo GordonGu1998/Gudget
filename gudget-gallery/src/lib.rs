@@ -245,7 +245,8 @@ impl Gallery {
     // Theme Logic
     //==============================================================================================
     pub fn theme(&self) -> Theme {
-        self.theme.resolve(self.system_mode)
+        self.theme
+            .resolve_with(self.program.accent, self.system_mode)
     }
 
     //==============================================================================================

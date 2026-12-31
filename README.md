@@ -339,7 +339,7 @@ Small programs to start from:
 | `dialog`, `progress` | Questions and running operations over the window, progress bar |
 | `help` | Tooltips, information icons, warnings |
 | `pill`, `overlay` | Switches, small menus and legends over a plot |
-| `theme`, `style`, `sizes`, `fonts` | Colors, styles, sizes, and the typeface Inter with the icons |
+| `theme`, `style`, `sizes`, `fonts` | Light and dark theme with a blue or purple accent, styles, sizes, and the typeface Inter with the icons |
 
 **`gudget-plot`**
 

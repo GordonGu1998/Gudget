@@ -19,8 +19,10 @@ use gudget::menu::{Menu, MenuItem, get_menu_bar};
 use gudget::page::{Frame, get_frame, get_page_row};
 use gudget::pill::get_segmented_pill;
 use gudget::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP};
-use gudget::theme::{ThemeOption, get_window_color};
+use gudget::style::{get_nav_button_style, get_primary_button_style};
+use gudget::theme::{Accent, ThemeOption, get_accent_text, get_window_color};
 use gudget::{Icon, fonts, style};
+use gudget_gallery::Gallery;
 use gudget_gallery::program::{Domain, Message, Page, Part, Program};
 
 // Import Components from the Iced Library==========================================================
@@ -28,8 +30,8 @@ use iced::advanced::widget::{Id, Operation, operation::Scrollable};
 use iced::keyboard::key::Named;
 use iced::widget::{button, column, container, text};
 use iced::{
-    Color, Element, Event, Length, Point, Rectangle, Settings, Size, Theme, Vector, keyboard,
-    mouse, theme::Mode, window,
+    Background, Color, Element, Event, Length, Point, Rectangle, Settings, Size, Theme, Vector,
+    color, keyboard, mouse, theme::Mode, window,
 };
 
 // Import the Window without a Screen===============================================================
@@ -744,6 +746,81 @@ fn messages_are_readable_in_both_themes() {
             let contrast = text.relative_contrast(surface);
             assert!(contrast >= 4.5, "{name} in {option:?}: {contrast}");
         }
+    }
+}
+
+#[test]
+fn accents_are_readable_in_both_themes() {
+    // Lay a Tint over the Surface behind It========================================================
+    let get_fill = |style: button::Style, surface: Color| {
+        let Some(Background::Color(fill)) = style.background else {
+            panic!("a button without a fill");
+        };
+        let mix = |top: f32, below: f32| top * fill.a + below * (1.0 - fill.a);
+        Color::from_rgb(
+            mix(fill.r, surface.r),
+            mix(fill.g, surface.g),
+            mix(fill.b, surface.b),
+        )
+    };
+    for (option, accent) in [ThemeOption::Light, ThemeOption::Dark]
+        .into_iter()
+        .flat_map(|option| [Accent::Blue, Accent::Purple].map(|accent| (option, accent)))
+    {
+        let theme = option.resolve_with(accent, Mode::None);
+        let card = theme.palette().background;
+        let check = |name: &str, color: Color, surface: Color, least: f32| {
+            let contrast = color.relative_contrast(surface);
+            assert!(
+                contrast >= least,
+                "{name}, {accent:?} in {option:?}: {contrast}"
+            );
+        };
+
+        // Check the Texts on the Cards the Selected Labels and the Main Button=====================
+        check("text", get_accent_text(&theme), card, 4.5);
+        for surface in [card, get_window_color(&theme)] {
+            let style = get_nav_button_style(true)(&theme, button::Status::Active);
+            check("label", style.text_color, get_fill(style, surface), 4.5);
+        }
+        let get_button = |status| get_primary_button_style(&theme, status);
+        for status in [
+            button::Status::Active,
+            button::Status::Hovered,
+            button::Status::Pressed,
+        ] {
+            let style = get_button(status);
+            check("button", style.text_color, get_fill(style, card), 4.5);
+        }
+        assert_ne!(
+            get_button(button::Status::Active).background,
+            get_button(button::Status::Hovered).background
+        );
+
+        // Check the Fill of Sliders Switches and Borders===========================================
+        check("fill", theme.palette().primary, card, 3.0);
+    }
+}
+
+#[test]
+fn accent_is_blue_until_a_program_chooses_one() {
+    let mut gallery = Gallery::default();
+    for option in [ThemeOption::Light, ThemeOption::Dark] {
+        let blue = option.resolve_with(Accent::default(), Mode::None);
+        let purple = option.resolve_with(Accent::Purple, Mode::None);
+        assert_eq!(option.resolve(Mode::None), blue);
+        assert_ne!(blue.palette().primary, purple.palette().primary);
+        assert_ne!(get_accent_text(&blue), get_accent_text(&purple));
+    }
+    let light = ThemeOption::Light.resolve(Mode::None);
+    assert_eq!(light.palette().primary, color!(0x2563EB));
+
+    // Choose the Accent in the Program and Keep It after a Restart=================================
+    let purple = ThemeOption::System.resolve_with(Accent::Purple, Mode::None);
+    for message in [Message::AccentSelected(Accent::Purple), Message::Restarted] {
+        let _ = gallery.update(gudget_gallery::Message::ProgramChanged(message));
+        assert_eq!(gallery.program.theme(), purple);
+        assert_eq!(gallery.theme(), purple);
     }
 }
 

@@ -71,6 +71,9 @@ const DARK_CARD_SHADOW: Shadow = Shadow {
     ..LIGHT_CARD_SHADOW
 };
 
+// Define the Share of the Accent Left in the Main Button under the Mouse===========================
+const HOVER_SHADE: f32 = 0.86;
+
 // Define the Opacities of a Control That Cannot Be Used and of a Value That Cannot Be Edited=======
 const OFF_FILL_OPACITY: f32 = 0.07;
 const OFF_TEXT_OPACITY: f32 = 0.45;
@@ -401,8 +404,8 @@ pub fn get_quiet_button_style(theme: &Theme, status: button::Status) -> button::
 
 //==================================================================================================
 // Function Name: get_primary_button_style
-//   Description: Get the style of the main action solid in the accent and gray when disabled.
-//     Edit Date: Dec 30th, 2026.
+//   Description: Get the style of the main action darker under the mouse and gray when disabled.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
 /// The style of the solid button for the main action.
 pub fn get_primary_button_style(theme: &Theme, status: button::Status) -> button::Style {
@@ -410,14 +413,27 @@ pub fn get_primary_button_style(theme: &Theme, status: button::Status) -> button
         border: border::rounded(CONTROL_RADIUS),
         ..button::primary(theme, status)
     };
-    if status != button::Status::Disabled {
-        return base;
-    }
-    let text = theme.palette().text;
-    button::Style {
-        background: Some(Background::Color(text.scale_alpha(OFF_FILL_OPACITY))),
-        text_color: text.scale_alpha(OFF_TEXT_OPACITY),
-        ..base
+    let palette = theme.palette();
+    match status {
+        button::Status::Active | button::Status::Pressed => base,
+
+        // Darken the Fill So the White Label Stays Readable========================================
+        button::Status::Hovered => button::Style {
+            background: Some(Background::Color(Color {
+                r: palette.primary.r * HOVER_SHADE,
+                g: palette.primary.g * HOVER_SHADE,
+                b: palette.primary.b * HOVER_SHADE,
+                ..palette.primary
+            })),
+            ..base
+        },
+        button::Status::Disabled => button::Style {
+            background: Some(Background::Color(
+                palette.text.scale_alpha(OFF_FILL_OPACITY),
+            )),
+            text_color: palette.text.scale_alpha(OFF_TEXT_OPACITY),
+            ..base
+        },
     }
 }
 

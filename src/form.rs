@@ -14,8 +14,9 @@ use lucide_icons::Icon;
 // Import the Icon Font=============================================================================
 use crate::fonts;
 
-// Import the Sign of a Hint========================================================================
+// Import the Mark of a Hint and the Room of a Sign=================================================
 use crate::focus::HINT_MARK;
+use crate::sign::SIGN_ROOM;
 
 // Import the Styles of the Controls from the Style Module==========================================
 use crate::style::{
@@ -54,9 +55,8 @@ pub const FORM_WIDE_ROW_SPACING: f32 = 20.0;
 /// Width of a text box.
 pub const FORM_INPUT_WIDTH: f32 = FORM_TEXT_SIZE * 7.0;
 
-// Define the Length of a Text Which Fits into Every Box and the Space of the Cursor================
+// Define the Length of a Text Which Fits into Every Box============================================
 const SHORT_TEXT: usize = 7;
-const CURSOR_WIDTH: f32 = 2.0;
 
 // Define the Width of the Minus or the Plus Half of a Stepper======================================
 const FORM_STEPPER_WIDTH: f32 = FORM_TEXT_SIZE * 1.6;
@@ -264,17 +264,26 @@ pub fn get_control_row<'a, Message: 'a>(cells: [Element<'a, Message>; 2]) -> Ele
 //==================================================================================================
 // Function Name: get_box_width
 //   Description: Get the width of a text box which grows with a long text.
-//     Edit Date: Dec 30th, 2026.
+//     Edit Date: Dec 31st, 2026.
 //==================================================================================================
-fn get_box_width(value: &str) -> f32 {
+fn get_box_width(value: &str, room: f32) -> f32 {
     if value.len() <= SHORT_TEXT {
         return FORM_INPUT_WIDTH;
     }
     let text = fonts::get_text_width(value, FORM_TEXT_SIZE, fonts::REGULAR);
-    let space = 2.0 * (FORM_TEXT_PADDING + CONTROL_BORDER_WIDTH) + CURSOR_WIDTH;
-    (text + space)
+    (text + 2.0 * room)
         .clamp(FORM_INPUT_WIDTH, 2.0 * FORM_INPUT_WIDTH)
         .ceil()
+}
+
+//==================================================================================================
+// Function Name: get_read_only_box
+//   Description: Generate a text box whose text the user cannot change.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+fn get_read_only_box<'a, Message: Clone + 'a>(value: &str) -> text_input::TextInput<'a, Message> {
+    let width = get_box_width(value, FORM_TEXT_PADDING + CONTROL_BORDER_WIDTH);
+    get_text_box("", value).width(Length::Fixed(width))
 }
 
 //==================================================================================================
@@ -293,7 +302,7 @@ pub fn get_text_box<'a, Message: Clone + 'a>(
         .padding(FORM_TEXT_PADDING)
         .size(FORM_TEXT_SIZE)
         .align_x(Alignment::Center)
-        .width(Length::Fixed(get_box_width(value)))
+        .width(Length::Fixed(get_box_width(value, SIGN_ROOM)))
         .style(get_text_box_style)
 }
 
@@ -579,7 +588,7 @@ pub fn get_read_only_group<'a, Message: Clone + 'a>(
     label: &'a str,
     value: &'a str,
 ) -> FormRow<'a, Message> {
-    FormRow::new(label, get_text_box("", value).into())
+    FormRow::new(label, get_read_only_box(value).into())
 }
 
 //==================================================================================================
@@ -636,7 +645,7 @@ where
     } = unit;
 
     // Define the Read-Only Text Which Has No Input Handler and So Cannot Be Edited=================
-    let output_text = get_text_box("", value);
+    let output_text = get_read_only_box(value);
 
     // Define the Unit==============================================================================
     let unit = get_unit_dropdown(options, selected, on_selected);

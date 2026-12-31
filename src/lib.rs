@@ -78,6 +78,7 @@ pub mod pill;
 mod popover;
 /// The progress bar.
 pub mod progress;
+mod sign;
 /// The table with numbered rows.
 pub mod table;
 /// Large tiles with a picture to choose from.

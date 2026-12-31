@@ -15,7 +15,9 @@ use crate::drag_area::DragArea;
 use crate::fonts;
 
 // Import the Sizes of a Form and Its Text Box======================================================
-use crate::form::{FORM_GAP, FORM_ROW_HEIGHT, FORM_TEXT_PADDING, FORM_TEXT_SIZE, get_text_box};
+use crate::form::{
+    FORM_GAP, FORM_INPUT_WIDTH, FORM_ROW_HEIGHT, FORM_TEXT_PADDING, FORM_TEXT_SIZE, get_text_box,
+};
 
 // Import the Swatch of a Color=====================================================================
 use crate::pill::get_color_swatch;
@@ -247,7 +249,8 @@ impl ColorPicker {
             });
         let code = get_text_box("#000000", &self.text)
             .on_input(ColorEvent::CodeChanged)
-            .on_submit(ColorEvent::CodeSubmitted);
+            .on_submit(ColorEvent::CodeSubmitted)
+            .width(Length::Fixed(FORM_INPUT_WIDTH));
         container(
             column![field, strip, row![sample, code].spacing(FORM_GAP)]
                 .spacing(FORM_GAP)

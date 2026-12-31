@@ -58,6 +58,18 @@ const DARK_LINES: [Color; 6] = [
     color!(0xDE5796),
 ];
 
+// Define the Colors of the Signs of a Text Box in Each Theme=======================================
+const LIGHT_SIGNS: SignColors = SignColors {
+    waiting: color!(0xB45309),
+    confirmed: color!(0x047857),
+    refused: color!(0xDC2626),
+};
+const DARK_SIGNS: SignColors = SignColors {
+    waiting: color!(0xFBBF24),
+    confirmed: color!(0x34D399),
+    refused: color!(0xF87171),
+};
+
 // Define the Veil That Dims the Window behind a Dialog=============================================
 pub(crate) const VEIL: Color = color!(0x000000, 0.45);
 
@@ -87,6 +99,16 @@ pub enum ThemeOption {
     // Define the Theme That Follows the Operating System===========================================
     /// The theme of the operating system.
     System,
+}
+
+//==================================================================================================
+// State
+//==================================================================================================
+// Declare the Colors of a Text Which Waits Is Confirmed or Is Refused==============================
+pub(crate) struct SignColors {
+    pub waiting: Color,
+    pub confirmed: Color,
+    pub refused: Color,
 }
 
 //==================================================================================================
@@ -173,4 +195,17 @@ pub fn get_window_style(theme: &iced::Theme) -> iced::theme::Style {
 /// Color-blind readers can tell them apart too.
 pub fn get_line_colors(is_dark: bool) -> [Color; 6] {
     if is_dark { DARK_LINES } else { LIGHT_LINES }
+}
+
+//==================================================================================================
+// Function Name: get_sign_colors
+//   Description: Get the colors of the signs of a text box readable on the cards.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+pub(crate) fn get_sign_colors(theme: &iced::Theme) -> SignColors {
+    if theme.extended_palette().is_dark {
+        DARK_SIGNS
+    } else {
+        LIGHT_SIGNS
+    }
 }

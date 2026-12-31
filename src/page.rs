@@ -68,6 +68,11 @@ pub struct Frame<'a, Message> {
 /// The user confirms a changed text with Enter, with a press elsewhere or with the Tab key, which
 /// also moves to the next text box, and Shift with Tab to the one before. Escape brings the text
 /// confirmed last back.
+///
+/// A box with `on_submit` shows what became of its text. It is amber with a return sign until the
+/// text is confirmed, then green with a check mark for a second. A text the program does not keep
+/// turns the box red with a short reason under it. A box with room for its text only shows the
+/// border.
 pub fn get_frame<'a, Message: Clone + 'static>(frame: Frame<'a, Message>) -> Element<'a, Message> {
     let Frame {
         menu_bar,

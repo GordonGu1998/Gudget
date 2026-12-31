@@ -247,6 +247,19 @@ fn get_control_border(theme: &Theme) -> Border {
 }
 
 //==================================================================================================
+// Function Name: get_sign_border
+//   Description: Get the border a sign draws over the one of its text box.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+pub(crate) fn get_sign_border(color: Color) -> Border {
+    Border {
+        color,
+        width: CONTROL_BORDER_WIDTH,
+        radius: CONTROL_RADIUS.into(),
+    }
+}
+
+//==================================================================================================
 // Function Name: get_control_border_color
 //   Description: Get the border color of a control darker on hover and in the accent on focus.
 //     Edit Date: Dec 3rd, 2026.

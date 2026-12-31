@@ -70,6 +70,9 @@ struct PopoverState {
     is_open: bool,
     is_hovered: bool,
     edit: Edit,
+
+    // Define the Size of the Window around an Open Card============================================
+    window: Size,
 }
 
 // Declare the Open Card Floating above the Page====================================================
@@ -87,6 +90,9 @@ struct OpenCard<'a, 'b, Message> {
 
     // Define the Place of the Trigger in the Window================================================
     trigger: Rectangle,
+
+    // Define the Size of the Window around the Card================================================
+    window: &'b mut Size,
 }
 
 //==================================================================================================
@@ -317,6 +323,7 @@ impl<Message: 'static> Widget<Message, Theme, Renderer> for Popover<'_, Message>
             trigger: layout.bounds() + translation,
             closing: self.closing,
             edit: &mut state.edit,
+            window: &mut state.window,
         })))
     }
 }
@@ -331,6 +338,7 @@ impl<Message: 'static> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Me
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
     fn layout(&mut self, renderer: &Renderer, bounds: Size) -> layout::Node {
+        *self.window = bounds;
         let limits = layout::Limits::new(Size::ZERO, bounds);
         let node = self
             .content
@@ -426,6 +434,7 @@ impl<Message: 'static> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Me
             renderer,
         };
         self.edit.finish(event, &mut part, shell);
+        self.edit.watch(event, &mut part, shell);
         if is_tab(event).is_some() {
             shell.capture_event();
         }
@@ -494,5 +503,7 @@ impl<Message: 'static> Overlay<Message, Theme, Renderer> for OpenCard<'_, '_, Me
             cursor,
             &layout.bounds(),
         );
+        self.edit
+            .draw(renderer, theme, Rectangle::with_size(*self.window));
     }
 }

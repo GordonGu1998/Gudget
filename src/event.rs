@@ -93,3 +93,16 @@ pub fn get_enter() -> Event {
 pub fn get_text_event(text: String) -> Event {
     Event::InputMethod(input_method::Event::Commit(text))
 }
+
+//==================================================================================================
+// Function Name: is_release
+//   Description: Check whether an event is the release of the left mouse button or of a finger.
+//     Edit Date: Dec 31st, 2026.
+//==================================================================================================
+pub fn is_release(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
+            | Event::Touch(touch::Event::FingerLifted { .. })
+    )
+}

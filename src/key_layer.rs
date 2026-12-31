@@ -10,7 +10,7 @@ use iced::{Element, Event, Length, Rectangle, Renderer, Size, Theme, Vector, mou
 
 // Import the Steps of the Tab Key==================================================================
 use crate::event::is_typing;
-use crate::focus::{Edit, Part};
+use crate::focus::{Edit, Layer, Part};
 
 //==================================================================================================
 // State
@@ -158,6 +158,7 @@ impl<Message: Clone + 'static> Widget<Message, Theme, Renderer> for KeyLayer<'_,
             };
             let edit = tree.state.downcast_mut::<Edit>();
             edit.answer(&mut part, operation);
+            operation.custom(None, layout.bounds(), &mut Layer);
         }
     }
 
@@ -196,6 +197,7 @@ impl<Message: Clone + 'static> Widget<Message, Theme, Renderer> for KeyLayer<'_,
                 part.tree, event, layout, cursor, renderer, clipboard, shell, viewport,
             );
             edit.finish(event, &mut part, shell);
+            edit.watch(event, &mut part, shell);
         }
 
         // Send the Answer of a New Press of Enter or Escape========================================
@@ -266,6 +268,8 @@ impl<Message: Clone + 'static> Widget<Message, Theme, Renderer> for KeyLayer<'_,
                 viewport,
             );
         }
+        let edit = tree.state.downcast_ref::<Edit>();
+        edit.draw(renderer, theme, layout.bounds());
     }
 
     //==============================================================================================

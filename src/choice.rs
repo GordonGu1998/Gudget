@@ -28,6 +28,7 @@ const LABEL_GAP: f32 = 10.0;
 //   Description: Generate one radio button per option under each other to choose one of them.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Radio buttons under each other, to choose one of a few options.
 pub fn get_radio_group<'a, Message, T>(
     items: &[(T, &'a str)],
     selected: Option<T>,
@@ -53,6 +54,9 @@ where
 //   Description: Generate a switch with a label which turns one thing on or off at once.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A switch with a label, which turns something on or off at once.
+///
+/// It is dimmed without a message.
 pub fn get_switch<'a, Message: 'a>(
     label: &'a str,
     is_on: bool,

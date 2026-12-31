@@ -47,24 +47,32 @@ const MENU_PADDING: f32 = 4.0;
 // State
 //==================================================================================================
 // Declare One Menu of the Bar======================================================================
+/// One menu of the bar.
 pub struct Menu<'a, Message> {
     // Define the Title Shown in the Bar============================================================
+    /// The title in the bar.
     pub title: &'a str,
 
     // Define the Items from Top to Bottom==========================================================
+    /// The items from top to bottom.
     pub items: Vec<MenuItem<'a, Message>>,
 }
 
 // Declare One Item of a Menu=======================================================================
+/// One item of a menu.
 pub struct MenuItem<'a, Message> {
     // Define the Label with the Text of the Shortcut the Program Handles===========================
+    /// The text of the item.
     pub label: &'a str,
+    /// The keyboard shortcut to show. The program handles the keys itself.
     pub keys: String,
 
     // Define the Message of the Item Dimmed without One============================================
+    /// The message of the item, which is dimmed without one.
     pub on_press: Option<Message>,
 
     // Define Whether a Divider Stands above the Item===============================================
+    /// Whether a divider stands above the item.
     pub has_divider: bool,
 }
 
@@ -112,6 +120,9 @@ fn get_menu_list<'a, Message: Clone + 'a>(
 //   Description: Generate the menu bar in the window for a system without a native one.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The menu bar for Windows and Linux, where a program has no native one.
+///
+/// A menu closes with a chosen item, Escape or a click elsewhere.
 pub fn get_menu_bar<'a, Message: Clone + 'a>(
     menus: Vec<Menu<'a, Message>>,
 ) -> Element<'a, Message> {

@@ -8,22 +8,31 @@ use std::sync::Arc;
 // State
 //==================================================================================================
 // Declare Solids Such as Arrows Drawn with the Model in Colors of Their Own========================
+/// Solids drawn beside a model in colors of their own, such as arrows.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Solids {
     // Define the Corner Points and Their Unit Normals in the Global Coordinates X Y Z in Meters====
+    /// The corner points, in meters.
     pub positions: Vec<[f32; 3]>,
+    /// The unit normal of every corner point.
     pub normals: Vec<[f32; 3]>,
 
     // Define the Triangles Wound Counterclockwise Seen from outside and the Color of Each==========
+    /// The corners of every triangle, counterclockwise seen from outside.
     pub triangles: Vec<[u32; 3]>,
+    /// The color of every triangle, as red, green and blue.
     pub colors: Vec<[u8; 3]>,
 }
 
 // Declare the Colors of Faces and Edges by Number and the Solids Drawn with the Model==============
+/// What stands out in a model.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Highlights {
+    /// Face numbers with their colors. The last entry of a face counts.
     pub faces: Vec<(u32, [u8; 3])>,
+    /// Line numbers with their colors. The last entry of a line counts.
     pub edges: Vec<(u32, [u8; 3])>,
+    /// The solids drawn beside the model.
     pub solids: Arc<Solids>,
 }
 
@@ -33,6 +42,7 @@ impl Highlights {
     //   Description: Get the color of a face or none when it is not highlighted.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The color of a face, or `None` when it does not stand out.
     pub fn face(&self, id: u32) -> Option<[u8; 3]> {
         self.faces
             .iter()
@@ -46,6 +56,7 @@ impl Highlights {
     //   Description: Get the color of an edge or none when it is not highlighted.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The color of a line, or `None` when it does not stand out.
     pub fn edge(&self, id: u32) -> Option<[u8; 3]> {
         self.edges
             .iter()
@@ -56,10 +67,14 @@ impl Highlights {
 }
 
 // Declare the Colors a Model Is Drawn With from 0 to 255 per Channel===============================
+/// The colors of a model, as red, green and blue.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ModelColors {
     // Define the Background Body and Lines Colors==================================================
+    /// The color behind the model.
     pub background: [u8; 3],
+    /// The color of the faces.
     pub body: [u8; 3],
+    /// The color of the lines.
     pub line: [u8; 3],
 }

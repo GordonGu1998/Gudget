@@ -45,6 +45,7 @@ const DIMMED_SHARE: f64 = 0.15;
 //   Description: Sample the colormap at equal steps from the first to the last category.
 //     Edit Date: Oct 26th, 2026.
 //==================================================================================================
+/// The colors of a number of categories, taken from the color map at equal steps.
 pub fn get_category_colors(num_category: usize, colormap: ColorMap) -> Vec<RGBColor> {
     (0..num_category)
         .map(|i| {
@@ -244,6 +245,10 @@ fn try_get_category_heatmap_handle(
 //   Description: Draw the plot or return an empty image if the drawing fails.
 //     Edit Date: Oct 22nd, 2026.
 //==================================================================================================
+/// A heatmap whose cells hold the numbers of categories, counted from 0.
+///
+/// The first index of `data` runs along X. A cell that is not finite stays empty. A plot that
+/// cannot be drawn gives an empty image.
 pub fn get_category_heatmap_handle(
     data: &Array2<f64>,
     spec: CategorySpec<'_>,
@@ -319,6 +324,10 @@ fn try_get_graded_heatmap_handle(
 //   Description: Draw the plot or return an empty image if the drawing fails.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// A heatmap that colors one category by its values and shows the others in gray.
+///
+/// A cell takes a color where `spec.values` is finite and gray where only `data` is. A plot that
+/// cannot be drawn gives an empty image.
 pub fn get_graded_heatmap_handle(
     data: &Array2<f64>,
     spec: GradedSpec<'_>,

@@ -114,6 +114,7 @@ fn try_get_noted_handle(handle: &Handle, notes: &[&str]) -> PlotResult<Handle> {
 //   Description: Get the picture with its notes at the bottom left or the picture as it was.
 //     Edit Date: Nov 21st, 2026.
 //==================================================================================================
+/// Writes short notes on a finished plot, in its lower left corner.
 pub fn get_noted_handle(handle: &Handle, notes: &[&str]) -> Handle {
     if notes.is_empty() {
         return handle.clone();

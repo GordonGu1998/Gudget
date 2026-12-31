@@ -30,12 +30,15 @@ const MESSAGE_TEXT_SIZE: f32 = FORM_TEXT_SIZE * 0.85;
 // Options
 //==================================================================================================
 // Declare How Serious a Message under a Form Is====================================================
+/// How serious a message is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Severity {
     // Define a Problem That Makes the Result Invalid===============================================
+    /// The input or the result is wrong. The message is red.
     Danger,
 
     // Define a Problem That Makes the Result Unreliable============================================
+    /// The result may be unreliable. The message is orange.
     Warning,
 }
 
@@ -44,6 +47,7 @@ pub enum Severity {
 //   Description: Show a short sentence in a tooltip below an element wrapped over several lines.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// Shows a short sentence below an element while the mouse is over it.
 pub fn get_tip<'a, Message: 'a>(
     content: Element<'a, Message>,
     tip: &'a str,
@@ -56,6 +60,7 @@ pub fn get_tip<'a, Message: 'a>(
 //   Description: Show a short sentence in a tooltip on a given side of an element.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Shows a short sentence on a chosen side of an element while the mouse is over it.
 pub fn get_tip_at<'a, Message: 'a>(
     content: Element<'a, Message>,
     tip: &'a str,
@@ -74,6 +79,7 @@ pub fn get_tip_at<'a, Message: 'a>(
 //   Description: Generate an information icon that explains a term in a tooltip.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// An information icon that explains a term with a title and paragraphs.
 pub fn get_info_icon<'a, Message: 'a>(
     title: &'a str,
     paragraphs: Vec<String>,
@@ -104,6 +110,7 @@ pub fn get_info_icon<'a, Message: 'a>(
 //   Description: Generate a message under a form with an icon in the severity color.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A message under a form with an icon in the color of its severity.
 pub fn get_inline_message<'a, Message: 'a>(
     severity: Severity,
     message: String,

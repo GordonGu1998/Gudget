@@ -29,15 +29,18 @@ use crate::theme::VEIL;
 // Constants
 //==================================================================================================
 // Define the Padding between the Border of a Titled Card and Its Content===========================
+/// Padding between the border of a card and its content.
 pub const CARD_PADDING: f32 = 24.0;
 
 // Define the Gap between a Column of Cards and Its Scrollbar=======================================
 const SCROLLBAR_GAP: f32 = 10.0;
 
 // Define the Font Size of the Title of a Card======================================================
+/// Text size of the title of a card.
 pub const CARD_TITLE_SIZE: f32 = 22.0;
 
 // Define the Spacing between the Title the Divider and the Content of a Card=======================
+/// Gap between the title, the divider and the content of a card.
 pub const CARD_TITLE_GAP: f32 = 14.0;
 
 // Define the Size and the Gap of the Information Icon after the Title of a Card====================
@@ -49,6 +52,7 @@ const CARD_INFO_GAP: f32 = FORM_GAP * 0.5;
 //   Description: Generate a bordered card with a centered title and a divider above its content.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A card with a centered title and a divider above its content.
 pub fn get_card<'a, Message: 'a>(
     title: impl IntoFragment<'a>,
     content: Element<'a, Message>,
@@ -64,6 +68,9 @@ pub fn get_card<'a, Message: 'a>(
 //   Description: Generate a card with an action in each top corner of its header.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A card with one control in each top corner.
+///
+/// Pass an empty `Space` for a corner without a control.
 pub fn get_card_with_actions<'a, Message: 'a>(
     title: impl IntoFragment<'a>,
     leading: Element<'a, Message>,
@@ -79,6 +86,9 @@ pub fn get_card_with_actions<'a, Message: 'a>(
 //   Description: Generate a card with an information icon after the title and an action per corner.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A card with an information icon after its title and one control in each top corner.
+///
+/// Make the icon with [`get_info_icon`](crate::help::get_info_icon).
 pub fn get_card_with_info_and_actions<'a, Message: 'a>(
     title: impl IntoFragment<'a>,
     info: Element<'a, Message>,
@@ -144,6 +154,9 @@ fn get_card_from_header<'a, Message: 'a>(
 //   Description: Place a card in the middle of the window over a veil that stops the mouse.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// Puts a card in the middle of the window over a dark veil.
+///
+/// The mouse reaches nothing behind the veil.
 pub fn get_modal_card<'a, Message: 'a>(card: Container<'a, Message>) -> Element<'a, Message> {
     opaque(
         container(card)
@@ -157,6 +170,7 @@ pub fn get_modal_card<'a, Message: 'a>(card: Container<'a, Message>) -> Element<
 //   Description: Generate a bordered frame around a plot without a title of its own.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A card without a title for a plot.
 pub fn get_plot_card<'a, Message: 'a>(content: Element<'a, Message>) -> Container<'a, Message> {
     container(content)
         .padding(PLOT_CARD_PADDING)
@@ -168,6 +182,7 @@ pub fn get_plot_card<'a, Message: 'a>(content: Element<'a, Message>) -> Containe
 //   Description: Center a part of the card between two equal empty margins.
 //     Edit Date: Oct 21st, 2026.
 //==================================================================================================
+/// Centers an element across the width of its card.
 pub fn get_centered<'a, Message: 'a>(content: Element<'a, Message>) -> Element<'a, Message> {
     container(content).center_x(Fill).into()
 }
@@ -177,6 +192,7 @@ pub fn get_centered<'a, Message: 'a>(content: Element<'a, Message>) -> Element<'
 //   Description: Stack form cards in a column with a scrollbar for the overflowing inputs.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A column of cards that scrolls when it is taller than the page.
 pub fn get_form_column<'a, Message: 'a>(cards: Vec<Element<'a, Message>>) -> Element<'a, Message> {
     scrollable(Column::with_children(cards).spacing(20).width(Fill))
         .direction(get_thin_scrollbar())
@@ -189,6 +205,9 @@ pub fn get_form_column<'a, Message: 'a>(cards: Vec<Element<'a, Message>>) -> Ele
 //   Description: Get the thin vertical scrollbar of a column of cards set apart from the cards.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// The thin vertical scrollbar of a column of cards.
+///
+/// Use it with [`get_scrollbar_style`].
 pub fn get_thin_scrollbar() -> Direction {
     Direction::Vertical(
         Scrollbar::new()

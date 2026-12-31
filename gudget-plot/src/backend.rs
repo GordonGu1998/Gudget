@@ -22,6 +22,7 @@ use gudget::fonts::{BOLD_BYTES, REGULAR_BYTES};
 // Constants
 //==================================================================================================
 // Define the Ratio of the Plot Sizes to the Em of the Typeface=====================================
+/// The font size given to a plot divided by the size at which its text is drawn.
 pub const EM_RATIO: f64 = 1.24;
 
 // Define the Scale from the Em to Ab Glyph Which Takes the Full Line Height of Inter===============
@@ -49,6 +50,7 @@ static BOLD_FACE: LazyLock<Option<FontRef<'static>>> =
 // State
 //==================================================================================================
 // Declare the Bitmap Backend of the Plots==========================================================
+/// Draws a plot into a buffer of pixels with the font of the interface.
 pub struct PlotBackend<'a> {
     // Define the Bitmap Backend That Draws Everything but the Text=================================
     inner: BitMapBackend<'a>,
@@ -59,6 +61,9 @@ pub struct PlotBackend<'a> {
 //   Description: Hand the embedded faces to plotters once which the first plot does by itself.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Loads the fonts of the plots.
+///
+/// Call it once at the start of the program, so the first plot does not have to wait for them.
 pub fn register_plot_fonts() {
     LazyLock::force(&FONTS);
 }
@@ -125,6 +130,7 @@ impl<'a> PlotBackend<'a> {
     //   Description: Create the backend on a buffer of RGB pixels of the given size in pixels.
     //     Edit Date: Oct 11th, 2026.
     //==============================================================================================
+    /// A backend for a buffer with three bytes per pixel and a size of width and height.
     pub fn with_buffer(buffer: &'a mut [u8], size: (u32, u32)) -> Self {
         register_plot_fonts();
         Self {

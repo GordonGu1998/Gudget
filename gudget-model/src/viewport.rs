@@ -37,58 +37,90 @@ const CLICK_PIXELS: f32 = 4.0;
 // State
 //==================================================================================================
 // Declare What the User Did to the View with the Mouse=============================================
+/// What the user did with the mouse over a view.
+///
+/// The positions `x` and `y` run from -1 to 1 across the view and up.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ViewportEvent {
     // Define a Drag in Pixels over a Viewport of a Given Height Which Pans or Orbits===============
+    /// The mouse moved with a button held.
     Dragged {
+        /// Pixels to the right since the last event.
         dx: f64,
+        /// Pixels down since the last event.
         dy: f64,
+        /// Whether the drag moves the model instead of turning it.
         pan: bool,
+        /// Height of the view in pixels.
         height: f64,
     },
 
     // Define the End of a Drag---------------------------------------------------------------------
+    /// The button was released after a drag.
     DragEnded,
 
     // Define the Click Position in Normalized Viewport Coordinates=================================
+    /// The mouse moved without a button held. It is sent only when picking is on.
     Hovered {
+        /// Position across the view.
         x: f64,
+        /// Position up the view.
         y: f64,
+        /// Width of the view divided by its height.
         aspect: f64,
+        /// Height of the view in pixels.
         height: f64,
     },
+    /// The left button was clicked without a drag. It is sent only when picking is on.
     Clicked {
+        /// Position across the view.
         x: f64,
+        /// Position up the view.
         y: f64,
+        /// Width of the view divided by its height.
         aspect: f64,
+        /// Height of the view in pixels.
         height: f64,
     },
 
     // Define the Wheel Step Count Positive for Zooming In==========================================
+    /// The wheel was turned over the view.
     Zoomed {
+        /// Steps of the wheel, positive to zoom in.
         steps: f64,
+        /// Position across the view.
         x: f64,
+        /// Position up the view.
         y: f64,
+        /// Width of the view divided by its height.
         aspect: f64,
     },
 }
 
 // Declare the Layer over the Model That Takes the Mouse and Draws the Triad of the Axes============
+/// The layer over a model that takes the mouse and draws the axes.
+///
+/// [`ModelView`](crate::model_view::ModelView) already contains it.
 pub struct Viewport3D<'a, Message> {
     // Define the Camera Whose Axes the Triad Shows=================================================
+    /// The camera whose directions the axes show.
     pub camera: &'a Camera,
 
     // Define the Message That Carries an Event of the Mouse========================================
+    /// Makes the message for an event of the mouse.
     pub on_event: fn(ViewportEvent) -> Message,
 
     // Define Whether the Layer Reports Hover and Click Positions===================================
+    /// Whether the layer reports where the mouse points and clicks.
     pub pick: bool,
 
     // Define Whether the Triad of the Axes Is Drawn================================================
+    /// Whether the X, Y and Z axes are drawn.
     pub has_axes: bool,
 }
 
 // Declare the Mouse State Remembered between Events================================================
+/// What the layer remembers between two events of the mouse.
 #[derive(Debug, Default)]
 pub struct ViewportState {
     held: Option<Button>,

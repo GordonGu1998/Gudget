@@ -69,28 +69,41 @@ const NAME_GAP: i32 = 44;
 // State
 //==================================================================================================
 // Declare a Line of a Plot=========================================================================
+/// One line of a plot.
 #[derive(Debug, Clone, Copy)]
 pub struct Line<'a> {
     // Define the Name in the Legend and beside the Values under the Mouse==========================
+    /// The name in the legend and beside the values under the mouse.
     pub name: &'a str,
 
     // Define the Points============================================================================
+    /// The X values of the points.
     pub x: &'a [f64],
+    /// The Y values of the points.
     pub y: &'a [f64],
 
     // Define a Color of Its Own Instead of the Next One in the Fixed Order=========================
+    /// A color of its own, or `None` for the next one of the six standard colors.
     pub color: Option<ThemeColor>,
 }
 
 // Declare the Lines of a Plot with the Look of Their Points and the Scales of the Axes=============
+/// The lines of a plot with their look and their axes.
+///
+/// Use `..LinesSpec::default()` for the parts you do not set.
 #[derive(Debug, Clone, Copy)]
 pub struct LinesSpec<'a> {
+    /// The lines.
     pub lines: &'a [Line<'a>],
+    /// The look of the points and the lines.
     pub marker: MarkerStyle,
+    /// The scale of the horizontal axis.
     pub x_scale: Scale,
+    /// The scale of the vertical axis.
     pub y_scale: Scale,
 
     // Define Whether the Names of Two or More Lines Stand above the Plot===========================
+    /// Whether a legend stands above the plot. A single line never gets one.
     pub has_legend: bool,
 }
 
@@ -114,6 +127,7 @@ impl<'a> Line<'a> {
     //==============================================================================================
     // New Structure
     //==============================================================================================
+    /// A line from its name and its points, in the next standard color.
     pub fn new(name: &'a str, x: &'a [f64], y: &'a [f64]) -> Self {
         Self {
             name,
@@ -128,6 +142,7 @@ impl<'a> Line<'a> {
     //   Description: Give the line a color of its own.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// Gives the line a color of its own.
     pub fn color(mut self, color: ThemeColor) -> Self {
         self.color = Some(color);
         self
@@ -434,6 +449,10 @@ fn try_get_lines_chart(
 //   Description: Draw lines with a legend that also show their values under the mouse.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Draws lines that also show their values under the mouse. Show them with
+/// [`ChartView`](crate::chart_view::ChartView).
+///
+/// Give every line a name, so the legend and the values can tell them apart.
 pub fn get_lines_chart(
     spec: LinesSpec<'_>,
     labels: AxisLabels<'_>,
@@ -447,6 +466,9 @@ pub fn get_lines_chart(
 //   Description: Draw one line in the color of the texts or return an empty image if it fails.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Draws a single line in the color of the texts as a picture.
+///
+/// A plot that cannot be drawn gives an empty image.
 pub fn get_line_plot_handle(
     x_values: &[f64],
     y_values: &[f64],

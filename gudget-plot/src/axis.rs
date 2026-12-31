@@ -35,13 +35,16 @@ const GRID_STEPS: [f64; 9] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0];
 // Options
 //==================================================================================================
 // Declare the Scales of an Axis====================================================================
+/// The scale of an axis.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Scale {
     // Define the Scale with Equal Steps============================================================
+    /// Equal steps have equal lengths.
     #[default]
     Linear,
 
     // Define the Scale with Equal Factors Which Leaves Out Zero and Negative Values================
+    /// Equal factors have equal lengths. Zero and negative values are left out.
     Logarithmic,
 }
 
@@ -60,6 +63,7 @@ pub(crate) struct Axis {
 //==================================================================================================
 impl Scale {
     // Define the List of Options to Populate a Menu================================================
+    /// Every scale, for a dropdown.
     pub const ALL: [Self; 2] = [Self::Linear, Self::Logarithmic];
 
     //==============================================================================================

@@ -29,6 +29,7 @@ use crate::help::get_tip_at;
 //==================================================================================================
 // Define the Size of the Text and the Narrowest Width and Padding of a Segment=====================
 const PILL_TEXT_SIZE: f32 = 16.0;
+/// Width of the narrowest segment of a switch.
 pub const PILL_SEGMENT_WIDTH: f32 = 44.0;
 const PILL_PADDING: f32 = 5.0;
 
@@ -46,6 +47,9 @@ const NOTE_LINE_HEIGHT: f32 = 1.15;
 //   Description: Generate a row of equal segments that fit the longest label of the pill.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A switch with two or more segments of equal width, such as 2D and 3D.
+///
+/// The segments fit the longest label.
 pub fn get_segmented_pill<'a, Message, T>(
     items: &[(T, String)],
     active: T,
@@ -81,6 +85,7 @@ where
 //   Description: Generate a small dropdown for a choice floating in the corner of a plot.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// A small dropdown for the corner of a plot.
 pub fn get_corner_menu<'a, Message, T>(
     options: &'a [T],
     selected: T,
@@ -112,6 +117,7 @@ where
 //   Description: Generate a pill toggle with a tooltip for a choice floating over a plot.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A button over a plot that stays tinted while it is on.
 pub fn get_pill_toggle<'a, Message: Clone + 'a>(
     label: &'a str,
     is_on: bool,
@@ -130,6 +136,7 @@ pub fn get_pill_toggle<'a, Message: Clone + 'a>(
 //   Description: Generate an icon button in the look of the pill floating over a plot.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A button over a plot with an icon and a tooltip.
 pub fn get_pill_icon_button<'a, Message: Clone + 'a>(
     icon: Icon,
     tip: &'a str,
@@ -154,6 +161,7 @@ pub fn get_pill_icon_button<'a, Message: Clone + 'a>(
 //   Description: Generate a small filled square with rounded corners in a color.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A small square in a color, given as red, green and blue.
 pub fn get_color_swatch<'a, Message: 'a>(color: [u8; 3], size: f32) -> Element<'a, Message> {
     container("")
         .width(Length::Fixed(size))
@@ -173,6 +181,7 @@ pub fn get_color_swatch<'a, Message: 'a>(color: [u8; 3], size: f32) -> Element<'
 //   Description: Generate a chip that names a color of a plot with a swatch and a label.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A label over a plot that names one of its colors.
 pub fn get_legend_chip<'a, Message: 'a>(color: [u8; 3], label: &str) -> Element<'a, Message> {
     get_chip(color, label, PILL_TEXT_SIZE, PILL_PADDING * 2.0 + 3.0)
 }
@@ -182,6 +191,7 @@ pub fn get_legend_chip<'a, Message: 'a>(color: [u8; 3], label: &str) -> Element<
 //   Description: Generate a legend chip smaller in text and in side padding for crowded plots.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A smaller legend label for a crowded plot.
 pub fn get_compact_legend_chip<'a, Message: 'a>(
     color: [u8; 3],
     label: &str,
@@ -209,6 +219,7 @@ fn get_chip_style(theme: &iced::Theme) -> container::Style {
 //   Description: Generate a chip with a note and no swatch for a plot whose data is not raw.
 //     Edit Date: Oct 12th, 2026.
 //==================================================================================================
+/// A label over a plot with a short note.
 pub fn get_note_chip<'a, Message: 'a>(label: &str) -> Element<'a, Message> {
     container(text(label.to_string()).size(PILL_TEXT_SIZE))
         .padding([PILL_PADDING, PILL_PADDING * 2.0 + 3.0])
@@ -221,6 +232,7 @@ pub fn get_note_chip<'a, Message: 'a>(label: &str) -> Element<'a, Message> {
 //   Description: Generate one chip with a note on every line that fits below the smallest plot.
 //     Edit Date: Dec 27th, 2026.
 //==================================================================================================
+/// A label over a plot with one note per line.
 pub fn get_note_stack<'a, Message: 'a>(notes: &[&str]) -> Element<'a, Message> {
     if let [note] = notes {
         return get_note_chip(note);

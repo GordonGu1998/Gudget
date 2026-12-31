@@ -11,11 +11,16 @@ use crate::colormap_data::{INFERNO, PLASMA, VIRIDIS};
 // Options
 //==================================================================================================
 // Declare the Color Maps===========================================================================
+/// The color maps. Inferno, Plasma and Viridis use the color tables of Matplotlib.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ColorMap {
+    /// From black over red to light yellow.
     Inferno,
+    /// From dark blue over green to dark red.
     Jet,
+    /// From dark blue over pink to yellow.
     Plasma,
+    /// From purple over green to yellow.
     Viridis,
 }
 
@@ -24,6 +29,7 @@ pub enum ColorMap {
 //==================================================================================================
 impl ColorMap {
     // Define the List of Color Maps for a Dropdown=================================================
+    /// Every color map, for a dropdown.
     pub const ALL: [Self; 4] = [Self::Inferno, Self::Jet, Self::Plasma, Self::Viridis];
 
     //==============================================================================================
@@ -31,6 +37,7 @@ impl ColorMap {
     //   Description: Get the color of a share where a missing value counts as zero.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The color at a share from 0 to 1, as red, green and blue.
     pub fn get_rgb(self, share: f64) -> [u8; 3] {
         let share = if share.is_nan() {
             0.0

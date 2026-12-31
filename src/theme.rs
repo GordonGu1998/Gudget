@@ -73,15 +73,19 @@ static DARK_THEME: LazyLock<iced::Theme> = LazyLock::new(|| {
 // Options
 //==================================================================================================
 // Declare the Themes a User Chooses From===========================================================
+/// The themes a user chooses from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ThemeOption {
     // Define the Light Theme=======================================================================
+    /// Always the light theme.
     Light,
 
     // Define the Dark Theme========================================================================
+    /// Always the dark theme.
     Dark,
 
     // Define the Theme That Follows the Operating System===========================================
+    /// The theme of the operating system.
     System,
 }
 
@@ -94,6 +98,10 @@ impl ThemeOption {
     //   Description: Resolve the option to a concrete theme following the mode of the system.
     //     Edit Date: Dec 29th, 2026.
     //==============================================================================================
+    /// The theme to give to Iced.
+    ///
+    /// `system_mode` matters only for [`System`](Self::System), which is dark when the system names
+    /// no mode.
     pub fn resolve(self, system_mode: iced::theme::Mode) -> iced::Theme {
         // Take the Dark Theme When the System States No Mode=======================================
         match (self, system_mode) {
@@ -119,6 +127,7 @@ fn get_extended_palette(palette: Palette) -> Extended {
 //   Description: Get the tinted window color that sits behind the cards of a theme.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// The color of the window behind the cards.
 pub fn get_window_color(theme: &iced::Theme) -> Color {
     if theme.extended_palette().is_dark {
         DARK_WINDOW
@@ -132,6 +141,7 @@ pub fn get_window_color(theme: &iced::Theme) -> Color {
 //   Description: Get the accent of selected labels readable on the window and on the cards.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// The accent color for texts, readable on the window and on the cards.
 pub fn get_accent_text(theme: &iced::Theme) -> Color {
     if theme.extended_palette().is_dark {
         DARK_ACCENT_TEXT
@@ -145,6 +155,7 @@ pub fn get_accent_text(theme: &iced::Theme) -> Color {
 //   Description: Get the style of the window in the tint behind the cards.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// The background and the text color of the window. Pass it to the `style` of the program.
 pub fn get_window_style(theme: &iced::Theme) -> iced::theme::Style {
     iced::theme::Style {
         background_color: get_window_color(theme),
@@ -157,6 +168,9 @@ pub fn get_window_style(theme: &iced::Theme) -> iced::theme::Style {
 //   Description: Get the colors of the lines of a plot told apart by color-blind readers too.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Six colors for the lines of a plot, in their fixed order.
+///
+/// Color-blind readers can tell them apart too.
 pub fn get_line_colors(is_dark: bool) -> [Color; 6] {
     if is_dark { DARK_LINES } else { LIGHT_LINES }
 }

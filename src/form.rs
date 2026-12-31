@@ -24,30 +24,38 @@ use crate::style::{
 // Constants
 //==================================================================================================
 // Define the Font Size of the Label and the Text of a Form Row=====================================
+/// Text size of a form.
 pub const FORM_TEXT_SIZE: f32 = 18.0;
 
 // Define the Padding inside the Text Box of a Form Row=============================================
+/// Padding inside a text box.
 pub const FORM_TEXT_PADDING: f32 = 5.0;
 
 // Define the Spacing between the Widgets of a Form Row=============================================
+/// Gap between the controls of a row.
 pub const FORM_GAP: f32 = 12.0;
 
 // Define the Height of a Form Row==================================================================
+/// Height of a row.
 pub const FORM_ROW_HEIGHT: f32 = 33.0;
 
 // Define the Spacing between the Rows of a Form====================================================
+/// Gap between two rows.
 pub const FORM_ROW_SPACING: f32 = 10.0;
 
 // Define the Spacing between the Rows of a Form with Tall Controls=================================
+/// Gap between two rows with tall controls.
 pub const FORM_WIDE_ROW_SPACING: f32 = 20.0;
 
 // Define the Width of a Text Box and of a Plus or Minus Button=====================================
+/// Width of a text box.
 pub const FORM_INPUT_WIDTH: f32 = FORM_TEXT_SIZE * 7.0;
 
 // Define the Width of the Minus or the Plus Half of a Stepper======================================
 const FORM_STEPPER_WIDTH: f32 = FORM_TEXT_SIZE * 1.6;
 
 // Define the Width of a Slider Wide Enough for a Text Box and a Dropdown above or below It=========
+/// Width of a slider, which is also the width of a dropdown with search.
 pub const FORM_SLIDER_WIDTH: f32 = FORM_INPUT_WIDTH * 2.0;
 
 // Define the Width of a Slider beside a Text Box===================================================
@@ -66,40 +74,59 @@ const FORM_MARGIN_PORTION: u16 = 1;
 // State
 //==================================================================================================
 // Declare the Label the Hint and the Value Shown in the Text Box of a Form Row=====================
+/// The texts of a row with a text box.
 #[derive(Debug, Clone, Copy)]
 pub struct FieldText<'a> {
+    /// The label on the left.
     pub label: &'a str,
+    /// The gray text in the box while it is empty.
     pub hint: &'a str,
+    /// The text in the box.
     pub value: &'a str,
 }
 
 // Declare the Unit Dropdown of a Form Row Options Selection and the Message for a New Choice=======
+/// The unit dropdown of a row.
 pub struct UnitChoice<'a, U, F> {
+    /// The units to choose from.
     pub options: &'a [U],
+    /// The chosen unit.
     pub selected: Option<U>,
+    /// Makes the message for a new unit.
     pub on_selected: F,
 }
 
 // Declare the Ends the Step and the Value of a Slider with Decimals================================
+/// The range and the value of a slider with decimals.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SliderScale {
+    /// The value at the left end.
     pub lowest: f64,
+    /// The value at the right end.
     pub highest: f64,
+    /// The distance between two stops.
     pub step: f64,
+    /// The value of the slider now.
     pub value: f64,
 }
 
 // Declare a Form Row the Label Cell and the Control Cell with Its Optional Information Icon========
+/// One row of a form, with a label and a control.
 pub struct FormRow<'a, Message> {
     label: Element<'a, Message>,
     control: Element<'a, Message>,
 }
 
 // Declare an Item of a Form a Row or a Control Only Line Such as a Connector=======================
+/// One line of a form.
 pub enum FormItem<'a, Message> {
+    /// A label with its control.
     Row(FormRow<'a, Message>),
+    /// A control without a label.
     Aside {
+        /// The control.
         control: Element<'a, Message>,
+        /// The height of the line.
         height: f32,
     },
 }
@@ -110,6 +137,7 @@ impl<'a, Message: 'a> FormRow<'a, Message> {
     //   Description: Get a form row from its label text and its control.
     //     Edit Date: Dec 3rd, 2026.
     //==============================================================================================
+    /// A row from a label and any control.
     pub fn new(label: &'a str, control: Element<'a, Message>) -> Self {
         Self {
             label: container(text(label).size(FORM_TEXT_SIZE))
@@ -130,6 +158,9 @@ impl<'a, Message: 'a> FormRow<'a, Message> {
     //   Description: Put an information icon right after the control of the row.
     //     Edit Date: Dec 3rd, 2026.
     //==============================================================================================
+    /// Puts an information icon after the control.
+    ///
+    /// Make the icon with [`get_info_icon`](crate::help::get_info_icon).
     pub fn with_info(self, info: Element<'a, Message>) -> Self {
         let control = row![self.control, info]
             .spacing(FORM_INFO_GAP)
@@ -157,6 +188,9 @@ impl<'a, Message> From<FormRow<'a, Message>> for FormItem<'a, Message> {
 //   Description: Keep the rows that apply to the current selection as the items of a form.
 //     Edit Date: Nov 27th, 2026.
 //==================================================================================================
+/// Collects the rows that are not `None`.
+///
+/// Use it for a form whose rows depend on a choice.
 pub fn get_present_rows<'a, Message, const N: usize>(
     rows: [Option<FormRow<'a, Message>>; N],
 ) -> Vec<FormItem<'a, Message>> {
@@ -168,6 +202,9 @@ pub fn get_present_rows<'a, Message, const N: usize>(
 //   Description: Generate a form with label and control columns of equal blank margins.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A form centered in its card, with labels aligned right and controls aligned left.
+///
+/// The standard `spacing` is [`FORM_ROW_SPACING`].
 pub fn get_form<'a, Message: 'a>(
     items: Vec<FormItem<'a, Message>>,
     spacing: f32,
@@ -207,6 +244,7 @@ pub fn get_form<'a, Message: 'a>(
 //   Description: Generate the two control cells of a form row side by side.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// Two controls side by side in one row.
 pub fn get_control_row<'a, Message: 'a>(cells: [Element<'a, Message>; 2]) -> Element<'a, Message> {
     let [first, last] = cells;
     row![first, last]
@@ -221,6 +259,9 @@ pub fn get_control_row<'a, Message: 'a>(cells: [Element<'a, Message>; 2]) -> Ele
 //   Description: Generate a text box of the standard width with centered text.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A text box of the standard width.
+///
+/// It is read-only until it gets a message with `on_input`.
 pub fn get_text_box<'a, Message: Clone + 'a>(
     hint: &str,
     value: &str,
@@ -238,6 +279,7 @@ pub fn get_text_box<'a, Message: Clone + 'a>(
 //   Description: Center an element under the text boxes of the form rows above and below it.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// Centers an element under the text boxes of a form.
 pub fn get_centered_under_input<'a, Message: 'a>(
     element: Element<'a, Message>,
 ) -> Element<'a, Message> {
@@ -253,6 +295,7 @@ pub fn get_centered_under_input<'a, Message: 'a>(
 //   Description: Generate the short centered note a card shows for the rows it drops.
 //     Edit Date: Dec 8th, 2026.
 //==================================================================================================
+/// A small gray note centered in a card.
 pub fn get_card_note<'a, Message: 'a>(note: &'a str) -> Element<'a, Message> {
     text(note)
         .size(FORM_TEXT_SIZE * 0.8)
@@ -267,6 +310,9 @@ pub fn get_card_note<'a, Message: 'a>(note: &'a str) -> Element<'a, Message> {
 //   Description: Generate a group of widgets for integer input.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A row for a whole number with a minus and a plus button.
+///
+/// `on_submit` is sent when the user presses Enter.
 pub fn get_integer_group<'a, Message>(
     field: FieldText<'a>,
     on_minus_pressed: Message,
@@ -321,6 +367,7 @@ where
 //   Description: Generate a slider with a stop at every level from the lowest one on.
 //     Edit Date: Dec 27th, 2026.
 //==================================================================================================
+/// A row with a slider that stops at every whole number.
 pub fn get_slider_group<'a, Message>(
     label: &'a str,
     (lowest, highest): (u8, u8),
@@ -341,6 +388,9 @@ where
 //   Description: Generate a slider with decimals beside a text box for an exact value.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A row with a slider and a text box for an exact value.
+///
+/// `on_submit` is sent when the user presses Enter.
 pub fn get_decimal_slider_group<'a, Message>(
     field: FieldText<'a>,
     scale: SliderScale,
@@ -379,6 +429,7 @@ where
 //   Description: Generate the one dropdown of every form with the width of its longest option.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A dropdown as wide as its longest option.
 pub fn get_unit_dropdown<'a, Message, T>(
     options: &'a [T],
     selected: Option<T>,
@@ -400,6 +451,7 @@ where
 //   Description: Generate a dropdown which shows only the options with the text typed into it.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A dropdown for a long list, which shows only the options with the typed text.
 pub fn get_search_dropdown<'a, Message, T>(
     options: &'a combo_box::State<T>,
     hint: &str,
@@ -422,6 +474,7 @@ where
 //   Description: Generate a box for a text of several lines with a given height.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A text box with several lines and a height of your choice.
 pub fn get_text_area<'a, Message: Clone + 'a>(
     content: &'a text_editor::Content,
     hint: &'a str,
@@ -442,6 +495,7 @@ pub fn get_text_area<'a, Message: Clone + 'a>(
 //   Description: Generate a group of widgets for dropdown selection as wide as its longest option.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A row with a dropdown.
 pub fn get_dropdown_group<'a, Message, T>(
     label: &'a str,
     options: &'a [T],
@@ -464,6 +518,9 @@ where
 //   Description: Generate a group of widgets for float input without unit selection.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A row for a number without a unit.
+///
+/// `on_submit` is sent when the user presses Enter.
 pub fn get_float_group<'a, Message>(
     field: FieldText<'a>,
     on_input: fn(String) -> Message,
@@ -488,6 +545,7 @@ where
 //   Description: Generate a label and a text that cannot be edited.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A row with a value that cannot be edited.
 pub fn get_read_only_group<'a, Message: Clone + 'a>(
     label: &'a str,
     value: &'a str,
@@ -500,6 +558,9 @@ pub fn get_read_only_group<'a, Message: Clone + 'a>(
 //   Description: Generate a row of a label with a read-only value and a unit dropdown.
 //     Edit Date: Nov 24th, 2026.
 //==================================================================================================
+/// A row with a value that cannot be edited and a dropdown for its unit.
+///
+/// It takes a constant list of units. [`get_read_only_group_unit`] takes any list.
 pub fn get_read_only_unit_row<'a, Message, U, F>(
     label: &'a str,
     value: &'a str,
@@ -528,6 +589,7 @@ where
 //   Description: Generate a label a text that cannot be edited and a unit selector.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A row with a value that cannot be edited and a dropdown for its unit.
 pub fn get_read_only_group_unit<'a, Message, U, F>(
     label: &'a str,
     value: &'a str,
@@ -559,6 +621,9 @@ where
 //   Description: Generate a group of widgets for float input with unit selection.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A row for a number with a dropdown for its unit.
+///
+/// `on_submit` is sent when the user presses Enter.
 pub fn get_float_group_unit<'a, Message, U, F>(
     field: FieldText<'a>,
     on_input: impl Fn(String) -> Message + 'a,
@@ -594,6 +659,9 @@ where
 //   Description: Generate a checkbox with a label in the height of a form row.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// A checkbox with its label.
+///
+/// It is dimmed without a message.
 pub fn get_checkbox<'a, Message: 'a>(
     label: &'a str,
     is_on: bool,

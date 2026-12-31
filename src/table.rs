@@ -25,22 +25,30 @@ const NUMBER_WIDTH: f32 = FORM_TEXT_SIZE * 2.2;
 // State
 //==================================================================================================
 // Declare the Title and the Width of a Column======================================================
+/// A column of a table.
 #[derive(Debug, Clone)]
 pub struct TableColumn {
+    /// The title above the column.
     pub title: String,
+    /// The width of the column.
     pub width: f32,
 }
 
 // Declare One Row with a Cell per Column===========================================================
+/// One row of a table.
 pub struct TableRow<'a, Message> {
     // Define the Cells in the Order of the Columns=================================================
+    /// One cell per column, from left to right.
     pub cells: Vec<Element<'a, Message>>,
 
     // Define Whether the Row Is Selected and the Message of a Click on Its Number==================
+    /// Whether the number of the row is tinted.
     pub is_selected: bool,
+    /// The message of a click on the number of the row.
     pub on_pressed: Message,
 
     // Define the Message of the Delete Button======================================================
+    /// The message of the delete button of the row.
     pub on_deleted: Message,
 }
 
@@ -49,6 +57,7 @@ pub struct TableRow<'a, Message> {
 //   Description: Generate a table of numbered rows with a delete button each and Add below.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// A table with numbered rows, a delete button for each and an Add button below.
 pub fn get_numbered_table<'a, Message: Clone + 'a>(
     columns: &[TableColumn],
     rows: Vec<TableRow<'a, Message>>,

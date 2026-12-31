@@ -25,22 +25,28 @@ use crate::style::{get_primary_button_style, get_quiet_button_style, get_toggle_
 // Constants
 //==================================================================================================
 // Define the Text Size and the Padding of a Button in the Corner of a Card=========================
+/// Text size of a button in the corner of a card.
 pub const HEADER_TEXT_SIZE: f32 = FORM_TEXT_SIZE * 0.8;
+/// Padding above and beside the text of a button in the corner of a card.
 pub const HEADER_PADDING: [f32; 2] = [3.0, 8.0];
 
 //==================================================================================================
 // Options
 //==================================================================================================
 // Declare What a Click on the Reset Button Does Now================================================
+/// What a click on the reset button of a card does now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResetKind {
     // Define the Card Holding Values That a Click Clears===========================================
+    /// The click resets the values of the card.
     Reset,
 
     // Define the Card Just Cleared Whose Values a Click Brings Back================================
+    /// The card was just reset, and the click brings its values back.
     Undo,
 
     // Define the Card Already Cleared with Nothing to Bring Back Where a Click Does Nothing========
+    /// The card already holds its first values, and the button is dimmed.
     Nothing,
 }
 
@@ -49,6 +55,9 @@ pub enum ResetKind {
 //   Description: Generate the solid button of the main action dimmed without a message.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The solid button for the main action.
+///
+/// It is dimmed without a message.
 pub fn get_primary_button<'a, Message: Clone + 'a>(
     label: &'a str,
     on_press: Option<Message>,
@@ -63,6 +72,9 @@ pub fn get_primary_button<'a, Message: Clone + 'a>(
 //   Description: Generate the outlined button of a secondary action dimmed without a message.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// The outlined button for any other action.
+///
+/// It is dimmed without a message.
 pub fn get_quiet_button<'a, Message: Clone + 'a>(
     label: &'a str,
     on_press: Option<Message>,
@@ -77,6 +89,7 @@ pub fn get_quiet_button<'a, Message: Clone + 'a>(
 //   Description: Generate an outlined button that stays tinted while it is on.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// An outlined button that stays tinted while it is on.
 pub fn get_toggle_button<'a, Message: Clone + 'a>(
     label: &'a str,
     is_on: bool,
@@ -92,6 +105,9 @@ pub fn get_toggle_button<'a, Message: Clone + 'a>(
 //   Description: Generate a small button with a tooltip for the corner of a card.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// A small button with a tooltip for the corner of a card.
+///
+/// It is dimmed without a message.
 pub fn get_header_button<'a, Message: Clone + 'a>(
     label: &'a str,
     tip: &'a str,
@@ -109,6 +125,7 @@ pub fn get_header_button<'a, Message: Clone + 'a>(
 //   Description: Generate the button with a trash icon that deletes a row of a table.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// The button with a trash icon that deletes a row of a table.
 pub fn get_delete_button<'a, Message: Clone + 'a>(
     on_press: Message,
     width: f32,
@@ -131,6 +148,10 @@ pub fn get_delete_button<'a, Message: Clone + 'a>(
 //   Description: Generate a card corner button that resets the values with a tooltip saying how.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The reset button in the corner of a card.
+///
+/// After a reset it turns into an undo button with a tooltip of its own. In the other states it
+/// shows `tip`.
 pub fn get_reset_button<'a, Message: Clone + 'a>(
     kind: ResetKind,
     on_press: Message,
@@ -152,6 +173,7 @@ pub fn get_reset_button<'a, Message: Clone + 'a>(
 //   Description: Generate the undo button with a tooltip for the corner of a card.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The undo button in the corner of a card, dimmed when there is nothing to undo.
 pub fn get_undo_button<'a, Message: Clone + 'a>(
     can_undo: bool,
     on_press: Message,
@@ -181,6 +203,7 @@ fn get_corner_button<'a, Message: Clone + 'a>(
 //   Description: Generate an eye icon with a switch for the corner of a card.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// An eye icon with a switch, which shows or hides something from the corner of a card.
 pub fn get_eye_switch<'a, Message: Clone + 'a>(
     is_on: bool,
     on_toggle: impl Fn(bool) -> Message + 'a,

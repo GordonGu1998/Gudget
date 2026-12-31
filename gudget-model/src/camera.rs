@@ -8,9 +8,11 @@ use crate::vector::{cross, dot, normalize, rotate, scale, sub};
 // Constants
 //==================================================================================================
 // Define the Matrix Type Stored by Columns in Column Row Order=====================================
+/// A matrix of four columns with four rows each.
 pub type Mat4 = [[f32; 4]; 4];
 
 // Define the Opening Angle of the Camera from Top to Bottom in Radians=============================
+/// Opening angle of the camera from top to bottom, in radians.
 pub const FOV_Y: f64 = std::f64::consts::FRAC_PI_6;
 
 // Define the Depth Bias of the Lines in Pixels of Depth at the Place of the Line===================
@@ -32,22 +34,31 @@ const ZOOM_PER_STEP: f64 = 0.12;
 // State
 //==================================================================================================
 // Declare the Camera Orbiting a Target Point Turned Freely as a Trackball==========================
+/// The camera, which turns freely around a point.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Camera {
     // Define the Screen Frame in the World as Three Orthonormal Rows Right Up and Forward==========
+    /// The directions to the right, up and forward on the screen, as unit vectors.
     pub orientation: [[f64; 3]; 3],
 
     // Define the Distance from the Target to the Eye in Meters=====================================
+    /// Distance from the target to the eye, in meters.
     pub distance: f64,
 
     // Define the Point Looked At in Meters=========================================================
+    /// The point the camera looks at, in meters.
     pub target: [f64; 3],
 
     // Define the Center and the Radius of the Sphere around the Model in Meters====================
+    /// Center of the sphere around the model, in meters.
     pub center: [f64; 3],
+    /// Radius of the sphere around the model, in meters.
     pub radius: f64,
 
     // Define the Shift of the Center of the View along the Screen in Normalized Coordinates========
+    /// How far the center of the view is moved to the side.
+    ///
+    /// It is counted in half widths of the view, and a negative value moves it to the left.
     pub shift: f64,
 }
 
@@ -56,6 +67,9 @@ pub struct Camera {
 //   Description: Place the camera on the default view far enough that the sphere fills the view.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A camera that shows a whole model from the side and above.
+///
+/// `bounds` holds the smallest and the largest corner of the model.
 pub fn get_fitted_camera(bounds: ([f32; 3], [f32; 3])) -> Camera {
     // Look at a Box of One Meter When the Bounds Hold No Usable Number=============================
     let (low, high) = if [bounds.0, bounds.1].iter().flatten().all(|x| x.is_finite()) {
@@ -96,6 +110,7 @@ fn get_default_orientation() -> [[f64; 3]; 3] {
 //   Description: Get the unit vectors of the screen in the world to the right up and forward.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The unit vectors to the right, up and forward on the screen.
 pub fn get_axes(camera: &Camera) -> ([f64; 3], [f64; 3], [f64; 3]) {
     let [right, up, forward] = camera.orientation;
     (right, up, forward)
@@ -106,6 +121,7 @@ pub fn get_axes(camera: &Camera) -> ([f64; 3], [f64; 3], [f64; 3]) {
 //   Description: Get the screen unit vectors in the world as single precision rows.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The unit vectors to the right, up and forward on the screen, in single precision.
 pub fn get_view_axes(camera: &Camera) -> [[f32; 3]; 3] {
     camera
         .orientation
@@ -117,6 +133,7 @@ pub fn get_view_axes(camera: &Camera) -> [[f32; 3]; 3] {
 //   Description: Get the position of the eye of the camera.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The position of the eye, in meters.
 pub fn get_eye(camera: &Camera) -> [f64; 3] {
     let (_, _, forward) = get_axes(camera);
     [0, 1, 2].map(|axis| camera.target[axis] - camera.distance * forward[axis])
@@ -142,6 +159,9 @@ fn get_clip_planes(camera: &Camera) -> (f64, f64) {
 //   Description: Get the constant C of the depth bias that pulls lines toward the eye.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// How far lines are pulled toward the eye, so the faces do not cover them.
+///
+/// `height` is the height of the view in pixels.
 pub fn get_line_depth_bias(camera: &Camera, height: f64) -> f32 {
     let (near, far) = get_clip_planes(camera);
     let slope = near * far / (far - near);
@@ -153,6 +173,9 @@ pub fn get_line_depth_bias(camera: &Camera, height: f64) -> f32 {
 //   Description: Build the matrix taking world points to clip coordinates for a window.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The matrix from the coordinates of the model to clip coordinates.
+///
+/// `aspect` is the width of the view divided by its height.
 pub fn get_view_projection(camera: &Camera, aspect: f64) -> Mat4 {
     // Build the View Matrix from the Axes of the Screen============================================
     let (right, up, forward) = get_axes(camera);
@@ -191,6 +214,7 @@ pub fn get_view_projection(camera: &Camera, aspect: f64) -> Mat4 {
 //   Description: Take a point to clip coordinates by a matrix stored by columns.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Takes a point to clip coordinates.
 pub fn transform(matrix: &Mat4, point: [f32; 3]) -> [f32; 4] {
     let mut result = [0.0; 4];
     for (r, slot) in result.iter_mut().enumerate() {
@@ -207,6 +231,7 @@ pub fn transform(matrix: &Mat4, point: [f32; 3]) -> [f32; 4] {
 //   Description: Turn the camera about the target by a mouse drag like a trackball.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Turns the camera around its target by a drag in pixels.
 pub fn orbit(camera: &mut Camera, dx: f64, dy: f64) {
     let [right, up, forward] = camera.orientation;
 
@@ -226,6 +251,9 @@ pub fn orbit(camera: &mut Camera, dx: f64, dy: f64) {
 //   Description: Slide the camera in the screen plane so the model follows the mouse.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Moves the camera by a drag in pixels, so the model follows the mouse.
+///
+/// `height` is the height of the view in pixels.
 pub fn pan(camera: &mut Camera, dx: f64, dy: f64, height: f64) {
     let (right, up, _) = get_axes(camera);
     let scale = 2.0 * camera.distance * (0.5 * FOV_Y).tan() / height.max(1.0);
@@ -239,6 +267,10 @@ pub fn pan(camera: &mut Camera, dx: f64, dy: f64, height: f64) {
 //   Description: Move the camera toward or away from the cursor point on the target plane.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Zooms toward the mouse. A positive number of `steps` zooms in.
+///
+/// `cursor` runs from -1 to 1 across the view and up. `aspect` is the width of the view divided by
+/// its height.
 pub fn zoom(camera: &mut Camera, steps: f64, cursor: (f64, f64), aspect: f64) {
     let old = camera.distance;
     let new = (old * (-steps * ZOOM_PER_STEP).exp())

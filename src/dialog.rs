@@ -31,6 +31,7 @@ use crate::style::{
 //==================================================================================================
 // Define the Font Size of a Dialog and the Narrowest Content=======================================
 const DIALOG_TEXT_SIZE: f32 = 16.0;
+/// Width of the content of the narrowest dialog.
 pub const DIALOG_MIN_WIDTH: f32 = 26.0 * DIALOG_TEXT_SIZE;
 
 // Define the Gap between the Parts of a Message and of a Progress==================================
@@ -64,21 +65,29 @@ const WIDEST_TIME: &str = "99:59";
 // Options
 //==================================================================================================
 // Declare How Far a Stage Has Come=================================================================
+/// How far a stage has come.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StageState {
+    /// The stage is finished and shows a check mark.
     Done,
+    /// The stage is running and stands out.
     Active,
+    /// The stage is on hold and stands out.
     Paused,
+    /// The stage has not begun and is gray.
     Waiting,
 }
 
 // Declare What Stands below the Progress Bar=======================================================
+/// The text below the progress bar.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Status<'a> {
     // Define the Latest Numbers or Names in Quiet Lines============================================
+    /// The latest numbers or names, one per line, in gray.
     Details(Vec<String>),
 
     // Define the Word for a State the User Asked For===============================================
+    /// A word for a state the user asked for, such as "Paused".
     Word(&'a str),
 }
 
@@ -89,49 +98,69 @@ pub enum Status<'a> {
 type TextStyle = fn(&Theme) -> text::Style;
 
 // Declare a Button of a Dialog Dimmed without a Message============================================
+/// A button of a dialog.
 pub struct Answer<'a, Message> {
+    /// The text of the button.
     pub label: &'a str,
+    /// The message of the button, which is dimmed without one.
     pub on_press: Option<Message>,
 }
 
 // Declare the Buttons of a Dialog==================================================================
+/// The buttons of a dialog.
 pub struct Answers<'a, Message> {
     // Define the Main Answer Solid on the Right====================================================
+    /// The solid button on the right. Enter presses it in a message.
     pub accept: Answer<'a, Message>,
 
     // Define the Answer beside It Which Changes Nothing============================================
+    /// The outlined button beside it. Escape presses it in a message.
     pub cancel: Option<Answer<'a, Message>>,
 
     // Define the Third Answer Alone on the Left====================================================
+    /// A third button alone on the left.
     pub other: Option<Answer<'a, Message>>,
 }
 
 // Declare One Stage of an Operation================================================================
+/// One stage of a long operation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Stage<'a> {
+    /// How far the stage has come.
     pub state: StageState,
+    /// The name of the stage on the left.
     pub label: &'a str,
+    /// The text on the right, such as a count.
     pub detail: String,
 }
 
 // Declare the Progress of an Operation=============================================================
+/// The content of a progress dialog.
 pub struct Progress<'a, Message> {
     // Define the Title and the Width of the Content================================================
+    /// The title of the dialog.
     pub title: &'a str,
+    /// The width of the content. [`get_progress_width`] finds one that fits.
     pub width: f32,
 
     // Define the Stages from Top to Bottom=========================================================
+    /// The stages from top to bottom.
     pub stages: Vec<Stage<'a>>,
 
     // Define the Finished Share from Zero to One and the Time Taken================================
+    /// The finished share from 0 to 1.
     pub fraction: f64,
+    /// The time since the start, shown in minutes and seconds.
     pub elapsed: Duration,
 
     // Define the Status with the Number of Lines Kept Free for It==================================
+    /// The text below the progress bar.
     pub status: Status<'a>,
+    /// The number of lines kept free for the status, so the dialog keeps its height.
     pub num_line: usize,
 
     // Define the Buttons Which Only a Click Presses================================================
+    /// The buttons. Only a click presses them, so no key stops a long run by accident.
     pub answers: Option<Answers<'a, Message>>,
 }
 
@@ -140,6 +169,10 @@ pub struct Progress<'a, Message> {
 //   Description: Lay the dialogs over the window which keeps its place and gets no typing.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Lays dialogs over the window.
+///
+/// The window keeps its scroll position, and only the last dialog gets the keyboard. Call it also
+/// without a dialog, so the window stays the same element.
 pub fn get_dialog_layers<'a, Message: Clone + 'a>(
     window: Element<'a, Message>,
     dialogs: Vec<Element<'a, Message>>,
@@ -160,6 +193,9 @@ pub fn get_dialog_layers<'a, Message: Clone + 'a>(
 //   Description: Generate a question or a report answered by a click or Enter or Escape.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A question or a report with up to three buttons.
+///
+/// Enter presses the main button. Escape presses the cancel button, or the only button there is.
 pub fn get_message_dialog<'a, Message: Clone + 'a>(
     title: &'a str,
     detail: String,
@@ -190,6 +226,7 @@ pub fn get_message_dialog<'a, Message: Clone + 'a>(
 //   Description: Generate the stages of an operation with its progress and its buttons.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The stages of a long operation with a progress bar, a status and the time.
 pub fn get_progress_dialog<'a, Message: Clone + 'a>(
     progress: Progress<'a, Message>,
 ) -> Element<'a, Message> {
@@ -223,6 +260,9 @@ pub fn get_progress_dialog<'a, Message: Clone + 'a>(
 //   Description: Calculate the width which holds the longest stages and lines of the status.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The width that holds the longest stages and lines a progress dialog will show.
+///
+/// Pass the longest texts once, so the dialog keeps its width while its numbers change.
 pub fn get_progress_width(stages: &[Stage<'_>], lines: &[String]) -> f32 {
     // Measure Each Stage in Bold as It Looks While It Is Active====================================
     let stages = stages.iter().map(|stage| {

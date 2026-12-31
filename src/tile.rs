@@ -24,6 +24,7 @@ const TILE_SPACING: f32 = 8.0;
 //   Description: Generate a row of equal width tiles with a visual and a label.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A row of large tiles, each with a picture over its label, to choose one of them.
 pub fn get_tile_selector<'a, Message, T>(
     items: Vec<(T, Element<'a, Message>, &'a str)>,
     active: T,

@@ -24,6 +24,7 @@ const BAR_GAP: f32 = 12.0;
 //   Description: Generate a bar with its percentage for a share from zero to one.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A progress bar with its percentage, for a share from 0 to 1.
 pub fn get_progress_bar<'a, Message: 'a>(fraction: f64) -> Element<'a, Message> {
     // Show an Empty Bar for a Share That Is Not a Number===========================================
     let fraction = if fraction.is_finite() {

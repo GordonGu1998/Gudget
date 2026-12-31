@@ -146,6 +146,7 @@ impl ColorScale {
 //   Description: Calculate the tick values of a colorbar with both range ends always labeled.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The values to label on a colorbar, which are both ends and round values between them.
 pub fn get_colorbar_ticks(min_val: f64, max_val: f64) -> Vec<f64> {
     // Return Only the Two Ends for a Range That Cannot Hold Round Values===========================
     let range = max_val - min_val;
@@ -293,6 +294,7 @@ fn add_exponent(text: String, exponent: i32) -> String {
 //   Description: Write a value with fixed decimals and without the sign of a rounded zero.
 //     Edit Date: Dec 26th, 2026.
 //==================================================================================================
+/// Writes a number with fixed decimals and never as a negative zero.
 pub fn get_label_text(value: f64, decimals: usize) -> String {
     let text = format!("{value:.decimals$}");
     match text.strip_prefix('-') {
@@ -306,6 +308,9 @@ pub fn get_label_text(value: f64, decimals: usize) -> String {
 //   Description: Write a value on an axis with only the decimals it needs.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Writes a number of an axis with only the decimals it needs.
+///
+/// The numbers of a very small range get a power of ten, such as `2e-6`.
 pub fn format_axis_value(value: f64, range: &Range<f64>) -> String {
     // Take the Power of Ten Out of the Labels of a Small Axis======================================
     let exponent = get_exponent(range.start.abs().max(range.end.abs()));

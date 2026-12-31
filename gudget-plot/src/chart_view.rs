@@ -65,6 +65,9 @@ const CROSS_EDGE: Color = Color {
 // State
 //==================================================================================================
 // Declare the Widget That Shows a Plot and Its Values under the Mouse==============================
+/// Shows a plot and the values under the mouse.
+///
+/// A line plot lists the value of every line, and a heatmap shows the value of the cell.
 pub struct ChartView {
     chart: Chart,
     image: AllocatedImage,
@@ -83,6 +86,7 @@ impl ChartView {
     //==============================================================================================
     // New Structure
     //==============================================================================================
+    /// A widget for a drawn plot. Turn it into an `Element` with `into()`.
     pub fn new(chart: &Chart) -> Self {
         Self {
             chart: chart.clone(),

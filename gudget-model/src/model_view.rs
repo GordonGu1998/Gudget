@@ -69,40 +69,57 @@ struct ModelKey {
 }
 
 // Declare the Optional Parts over a Model Which Are All Left Out by Default========================
+/// The parts shown over a model. All are left out by default.
 pub struct ViewParts<'a, Message> {
     // Define the Title Which Is Left Out When It Is Empty==========================================
+    /// The title, left out when it is empty.
     pub title: String,
 
     // Define the Message of the Fit Button=========================================================
+    /// The message of the Fit button, which is left out without one.
     pub on_fit: Option<Message>,
 
     // Define Whether the Icon Explaining the Mouse and the Triad of the Axes Are Shown=============
+    /// Whether an icon explains what the mouse does.
     pub has_help: bool,
+    /// Whether the X, Y and Z axes are shown in the lower left corner.
     pub has_axes: bool,
 
     // Define Whether the Mouse Reports the Places It Points at and Clicks==========================
+    /// Whether the mouse reports where it points and clicks.
     pub pick: bool,
 
     // Define the Controls of the Caller in the Upper Left Corner===================================
+    /// A control of your own in the upper left corner.
     pub left: Option<Element<'a, Message>>,
 }
 
 // Declare How a Program Wants Its Model Drawn======================================================
+/// How a model is drawn.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ModelDisplay {
     // Define Whether the Graphics Card or the Processor Draws the Model============================
+    /// Whether the graphics card or the processor draws the model.
     pub backend: RenderBackend,
 
     // Define the Background Color the Line Thickness and the Side of the Plot in Pixels============
+    /// The color behind the model, as red, green and blue.
     pub background: [u8; 3],
+    /// Thickness of the lines, where 1 is thin.
     pub line_thickness: i32,
+    /// Side of the view in pixels.
     pub resolution: u32,
 
     // Define the Scale Factor of the Window to Draw the Title as the Plots Do======================
+    /// The scale factor of the window.
     pub scale_factor: f32,
 }
 
 // Declare the View of a Model Turned and Zoomed with the Mouse=====================================
+/// The view of a model, which turns, moves and zooms with the mouse.
+///
+/// Keep it in the state of the program, give it a model with [`show`](Self::show), pass every event
+/// to [`update`](Self::update) and place it with [`get_view`](Self::get_view).
 #[derive(Debug, Clone)]
 pub struct ModelView {
     // Define the Model with the Number of the Object It Shows and the Camera Looking at It=========
@@ -204,6 +221,7 @@ impl ModelView {
     //   Description: Put the camera on the default view of the model.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// Shows the whole model again.
     pub fn fit(&mut self) {
         self.camera = self.get_fitted(self.mesh.bounds);
     }
@@ -225,6 +243,9 @@ impl ModelView {
     //   Description: Shift the view center so the model is centered beside a layer over it.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// Moves the center of the view, so the model stays centered beside a colorbar.
+    ///
+    /// The value comes from `get_center_shift` of `gudget-plot`.
     pub fn set_view_shift(&mut self, shift: f64) {
         self.view_shift = shift;
         self.camera.shift = shift;
@@ -235,6 +256,7 @@ impl ModelView {
     //   Description: Set the faces and edges drawn in a color of their own.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// Sets the faces, the lines and the solids that stand out.
     pub fn set_highlights(&mut self, highlights: Highlights) {
         self.highlights = highlights;
     }
@@ -244,6 +266,10 @@ impl ModelView {
     //   Description: Find the face of the model under a point of the view.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The number of the face at a point.
+    ///
+    /// `point` runs from -1 to 1 across the view and up. `viewport` is the width of the view
+    /// divided by its height, and its height in pixels.
     pub fn pick_face(&self, point: (f64, f64), viewport: (f64, f64)) -> Option<u32> {
         pick_face(&self.mesh, &self.camera, point, viewport)
     }
@@ -253,6 +279,9 @@ impl ModelView {
     //   Description: Find the visible line of the model near a point of the view.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The number of the visible line near a point.
+    ///
+    /// It takes the same arguments as [`pick_face`](Self::pick_face).
     pub fn pick_edge(&self, point: (f64, f64), viewport: (f64, f64)) -> Option<u32> {
         pick_edge(&self.mesh, &self.camera, point, viewport)
     }
@@ -262,6 +291,9 @@ impl ModelView {
     //   Description: Find the face and the position on it under a point of the view.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The number of the face at a point and the position on it, in meters.
+    ///
+    /// It takes the same arguments as [`pick_face`](Self::pick_face).
     pub fn pick_point(&self, point: (f64, f64), viewport: (f64, f64)) -> Option<(u32, [f64; 3])> {
         pick_point(&self.mesh, &self.camera, point, viewport)
     }
@@ -274,6 +306,9 @@ impl ModelView {
     //   Description: Orbit pan or zoom the camera by what the mouse did over the model.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// Turns, moves or zooms the camera for an event of the mouse.
+    ///
+    /// Call [`show`](Self::show) afterwards, so the processor draws the new picture too.
     pub fn update(&mut self, event: ViewportEvent) {
         match event {
             ViewportEvent::Dragged {
@@ -307,6 +342,10 @@ impl ModelView {
     //   Description: Bring the view up to date with the model of an object and the display.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// Shows a model and draws it again when something changed.
+    ///
+    /// A new `object` number shows the whole model. The same number keeps the view, so a model can
+    /// change while the user looks at it.
     pub fn show(&mut self, object: u32, mesh: &Arc<Mesh3D>, display: ModelDisplay) {
         self.backend = display.backend;
         self.line_thickness = display.line_thickness;
@@ -376,6 +415,9 @@ impl ModelView {
     //   Description: Build the model with the layer over it and the parts the caller wants.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The model with the parts over it.
+    ///
+    /// `on_event` makes the message for every event of the mouse.
     pub fn get_view<'a, Message: Clone + 'a>(
         &'a self,
         on_event: fn(ViewportEvent) -> Message,

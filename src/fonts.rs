@@ -17,16 +17,21 @@ use lucide_icons::LUCIDE_FONT_BYTES;
 //==================================================================================================
 // Define the Typeface of Every Program Inter Embedded Unmodified===================================
 const FAMILY: &str = "Inter";
+/// The font file of Inter Regular.
 pub const REGULAR_BYTES: &[u8] = include_bytes!("../assets/fonts/Inter/Inter-Regular.ttf");
+/// The font file of Inter Bold.
 pub const BOLD_BYTES: &[u8] = include_bytes!("../assets/fonts/Inter/Inter-Bold.ttf");
 
 // Define Every Font a Program Loads at Its Start===================================================
+/// Every font file a program loads at its start.
 pub const BYTES: [&[u8]; 3] = [REGULAR_BYTES, BOLD_BYTES, LUCIDE_FONT_BYTES];
 
 // Define the Regular Face of the Interface=========================================================
+/// The regular font of the interface. Make it the default font of the program.
 pub const REGULAR: Font = Font::with_name(FAMILY);
 
 // Define the Bold Face of the Interface with Every Field Set Explicitly============================
+/// The bold font of the interface.
 pub const BOLD: Font = Font {
     family: Family::Name(FAMILY),
     weight: Weight::Bold,
@@ -35,6 +40,7 @@ pub const BOLD: Font = Font {
 };
 
 // Define the Font of the Icons=====================================================================
+/// The font of the icons. Write an [`Icon`](crate::Icon) with it.
 pub const ICON: Font = Font::with_name("lucide");
 
 //==================================================================================================

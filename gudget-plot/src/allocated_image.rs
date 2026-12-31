@@ -14,6 +14,7 @@ use iced::{Element, Length, Rectangle, Size, mouse};
 // State
 //==================================================================================================
 // Declare the Structure AllocatedImage=============================================================
+/// Shows an image that is ready before it is drawn, so a new plot appears without a flicker.
 pub struct AllocatedImage {
     // Define the Handle to Allocate before Drawing=================================================
     handle: Handle,
@@ -44,6 +45,7 @@ impl AllocatedImage {
     //   Description: Set the width of the image.
     //     Edit Date: Oct 11th, 2026.
     //==============================================================================================
+    /// Sets the width of the image.
     pub fn width(mut self, width: impl Into<Length>) -> Self {
         self.image = self.image.width(width);
         self
@@ -54,6 +56,7 @@ impl AllocatedImage {
     //   Description: Set the height of the image.
     //     Edit Date: Oct 11th, 2026.
     //==============================================================================================
+    /// Sets the height of the image.
     pub fn height(mut self, height: impl Into<Length>) -> Self {
         self.image = self.image.height(height);
         self
@@ -64,6 +67,7 @@ impl AllocatedImage {
     //   Description: Make the image take the largest square so a shrinking parent hugs it.
     //     Edit Date: Oct 11th, 2026.
     //==============================================================================================
+    /// Makes the image take the largest square that fits.
     pub fn square(mut self) -> Self {
         self.square = true;
         self
@@ -72,6 +76,7 @@ impl AllocatedImage {
     //==============================================================================================
     // New Structure
     //==============================================================================================
+    /// A widget for a picture, such as the handle of a plot.
     pub fn new(handle: Handle) -> Self {
         // Define the Handle and the Image Widget===================================================
         Self {

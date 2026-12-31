@@ -135,6 +135,10 @@ fn draw_heatmap(
 //   Description: Draw the plot or return an empty image if the drawing fails.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Draws a heatmap as a picture.
+///
+/// It takes the same arguments as [`get_heatmap_chart`]. A plot that cannot be drawn gives an empty
+/// image.
 pub fn get_heatmap_handle(
     data: &Array2<f64>,
     spec: HeatmapSpec,
@@ -152,6 +156,11 @@ pub fn get_heatmap_handle(
 //   Description: Draw a heatmap that also shows the values under the mouse.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Draws a heatmap that also shows the values under the mouse. Show it with
+/// [`ChartView`](crate::chart_view::ChartView).
+///
+/// The first index of `data` runs along X and the second along Y. A cell that is not finite stays
+/// empty. `colorbar` is the caption of the colorbar, or `None` for no colorbar.
 pub fn get_heatmap_chart(
     data: &Array2<f64>,
     spec: HeatmapSpec,

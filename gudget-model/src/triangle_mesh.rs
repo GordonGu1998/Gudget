@@ -24,6 +24,10 @@ const FLAT_COSINE: f64 = 1.0 - 1.0e-7;
 //   Description: Make a mesh with smooth normals and sharp lines from loose triangles.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Makes a model from loose triangles, with smooth surfaces and lines at sharp edges.
+///
+/// Give the corners in meters and counterclockwise seen from outside. Triangles that share a corner
+/// must use exactly the same numbers for it.
 pub fn get_triangle_mesh(triangles: &[[[f64; 3]; 3]]) -> Mesh3D {
     let mut mesh = get_empty_mesh();
 

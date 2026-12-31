@@ -43,62 +43,94 @@ use crate::marker::MarkerType;
 // State
 //==================================================================================================
 // Declare the Colors Title and Size Every Chart Is Drawn With======================================
+/// The colors, the title and the size of a plot.
 #[derive(Debug, Clone, Copy)]
 pub struct ChartStyle<'a> {
+    /// The color behind the plot.
     pub background_color: RGBColor,
+    /// The color of the texts and the axes.
     pub font_color: RGBColor,
+    /// The title. An empty one leaves its space to the plot.
     pub title: &'a str,
+    /// Width of the picture in pixels, from 300 to 16384.
     pub width: u32,
+    /// Height of the picture in pixels, from 300 to 16384.
     pub height: u32,
 
     // Define the Largest Difference That Is Only Noise of the Program in the Unit Shown============
+    /// The largest difference that is only numerical noise, in the unit shown.
+    ///
+    /// Values that differ by less are drawn as equal. Use 0 to see every difference.
     pub noise: f64,
 }
 
 // Declare the Labels of the Two Axes of a Chart====================================================
+/// The names of the two axes, with their units.
 #[derive(Debug, Clone, Copy)]
 pub struct AxisLabels<'a> {
+    /// The name of the horizontal axis.
     pub x_label: &'a str,
+    /// The name of the vertical axis.
     pub y_label: &'a str,
 }
 
 // Declare the Shape the Size and the Line Thickness of the Markers of a Chart======================
+/// The look of the points and the lines of a plot.
 #[derive(Debug, Clone, Copy)]
 pub struct MarkerStyle {
+    /// The shape of the markers.
     pub marker_type: MarkerType,
+    /// Half the width of a marker in pixels. Use 0 for a line without markers.
     pub size: i32,
+    /// Thickness of a line, in steps of two pixels.
     pub line_thickness: i32,
 }
 
 // Declare the Plotted Ranges of the Two Axes=======================================================
+/// The ranges of the two axes.
 #[derive(Debug, Clone)]
 pub struct PlotWindow {
+    /// The range of the horizontal axis.
     pub x_range: Range<f64>,
+    /// The range of the vertical axis.
     pub y_range: Range<f64>,
 }
 
 // Declare the Scale the Color Map and the Value Kept in the Range of a Heatmap=====================
+/// The colors of a heatmap.
 #[derive(Debug, Clone, Copy)]
 pub struct HeatmapSpec {
+    /// The size of the unit shown. The values are divided by it.
     pub z_factor: f64,
+    /// The color map.
     pub colormap: ColorMap,
+    /// A value the color range must contain, in the unit of the data.
     pub include: Option<f64>,
 }
 
 // Declare the Names the Colors and the Highlight of Categories with the Caption of Any Legend======
+/// The names and the colors of categories.
 #[derive(Debug, Clone, Copy)]
 pub struct CategorySpec<'a> {
+    /// The names, in the order of the category numbers.
     pub names: &'a [String],
+    /// The color map the colors are taken from.
     pub colormap: ColorMap,
+    /// The category that keeps its full color while the others fade.
     pub highlight: Option<usize>,
+    /// The caption of the legend, or `None` for no legend.
     pub legend: Option<&'a str>,
 }
 
 // Declare the Values That Grade the Color of One Category with the Caption of Any Colorbar=========
+/// The values that color one category of a heatmap.
 #[derive(Debug, Clone, Copy)]
 pub struct GradedSpec<'a> {
+    /// The values from 0 to 1, in a table of the same size as the categories.
     pub values: &'a Array2<f64>,
+    /// The color map.
     pub colormap: ColorMap,
+    /// The caption of the colorbar, or `None` for no colorbar.
     pub legend: Option<&'a str>,
 }
 
@@ -106,21 +138,27 @@ pub struct GradedSpec<'a> {
 // Constants
 //==================================================================================================
 // Define the Margin Shared by Every Chart Title Bottom and Side Layout in This File================
+/// Margin around a plot in pixels.
 pub const CHART_MARGIN: u32 = 45;
 
 // Define the Gap between the Title Text and the Chart below It Shared by Every Chart===============
+/// Gap between the title and the plot in pixels.
 pub const TITLE_GAP: u32 = 45;
 
 // Define the Axis Title Size in Pixels Shared by Every Chart=======================================
+/// Font size of the names of the axes.
 pub const AXIS_TITLE_SIZE: f64 = 35.0;
 
 // Define the Tick Label Size in Pixels Shared by Every Chart=======================================
+/// Font size of the numbers on the axes.
 pub const TICK_LABEL_SIZE: f64 = 25.0;
 
 // Define the Chart Title Size in Pixels Where the Plot Em Is This over the Ratio===================
+/// Font size of the title.
 pub const CHART_TITLE_SIZE: f64 = 40.0;
 
 // Define the Axis Label Band Size Shared by Every Chart in This File===============================
+/// Space for the numbers and the name of an axis in pixels.
 pub const X_LABEL_AREA_SIZE: u32 = 80;
 
 // Define the Characters of a Usual Label and the Width in Pixels of Each One beyond Them===========
@@ -128,10 +166,15 @@ const USUAL_LABEL_LENGTH: usize = 5;
 const LABEL_DIGIT_WIDTH: u32 = 14;
 
 // Define the Pixel Sizes of the Colorbar Margins Bar Width Caption Height and the Caption Gap======
+/// Margin on the left of a colorbar in pixels.
 pub const COLORBAR_MARGIN_LEFT: u32 = 15;
+/// Margin on the right of a colorbar in pixels.
 pub const COLORBAR_MARGIN_RIGHT: u32 = 20;
+/// Width of a colorbar in pixels.
 pub const COLORBAR_BAR_WIDTH: u32 = 40;
+/// Height of the caption of a colorbar in pixels.
 pub const COLORBAR_CAPTION_SIZE: u32 = 35;
+/// Gap between the numbers and the caption of a colorbar in pixels.
 pub const COLORBAR_CAPTION_GAP: u32 = 15;
 
 // Define the Smallest and the Largest Side of a Plot in Pixels=====================================
@@ -150,10 +193,12 @@ pub(crate) const MAX_MARK_SIZE: i32 = 1000;
 // Errors
 //==================================================================================================
 // Declare the Error of a Plot That Could Not Be Drawn==============================================
+/// The error of a plot that could not be drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlotError;
 
 // Declare the Result of Drawing a Part of a Plot===================================================
+/// The result of drawing a part of a plot.
 pub type PlotResult<T> = Result<T, PlotError>;
 
 // Define the Conversion from the Error of the Drawing Backend======================================
@@ -177,6 +222,7 @@ impl<'a> ChartStyle<'a> {
     //   Description: Get the style of a square chart in the colors of the cards of a theme.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// A square plot with the colors of a card. `side` is its size in pixels.
     pub fn new(theme: &Theme, title: &'a str, side: u32) -> Self {
         Self {
             background_color: get_rgb_color(theme.extended_palette().background.weakest.color),
@@ -194,6 +240,7 @@ impl<'a> ChartStyle<'a> {
 //   Description: Build the font of a text of a plot in the typeface of the application.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// The font of a plot in a size, for the drawing functions of plotters.
 pub fn get_plot_font(size: f64, style: FontStyle) -> FontDesc<'static> {
     FontDesc::new(FontFamily::SansSerif, size * SIZE_SCALE, style)
 }
@@ -203,6 +250,7 @@ pub fn get_plot_font(size: f64, style: FontStyle) -> FontDesc<'static> {
 //   Description: Build a trivial fully transparent placeholder image handle with no render cost.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A transparent image of one pixel, to show before the first plot is drawn.
 pub fn empty_handle() -> Handle {
     Handle::from_rgba(1, 1, vec![0, 0, 0, 0])
 }
@@ -212,6 +260,7 @@ pub fn empty_handle() -> Handle {
 //   Description: Turn an RGB buffer into an image handle with every pixel opaque.
 //     Edit Date: Nov 23rd, 2026.
 //==================================================================================================
+/// Turns a buffer with three bytes per pixel into an image.
 pub fn get_rgba_handle(rgb_buffer: &[u8], (width, height): (u32, u32)) -> Handle {
     let rgba_buffer: Vec<u8> = rgb_buffer
         .par_chunks_exact(3)
@@ -225,6 +274,7 @@ pub fn get_rgba_handle(rgb_buffer: &[u8], (width, height): (u32, u32)) -> Handle
 //   Description: Draw one marker of the chosen type at every given point of a chart.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Draws a marker at every point of a chart.
 pub fn draw_marker_series<DB, CT>(
     chart: &mut ChartContext<'_, DB, CT>,
     points: impl IntoIterator<Item = (f64, f64)>,
@@ -265,6 +315,7 @@ where
 //   Description: Crop a drawing area to its largest centered square.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// The largest square in the middle of an area.
 pub fn crop_to_square<DB: DrawingBackend>(area: DrawingArea<DB, Shift>) -> DrawingArea<DB, Shift> {
     let (area_width, area_height) = area.dim_in_pixel();
     let square_side = area_width.min(area_height);
@@ -284,6 +335,7 @@ pub fn crop_to_square<DB: DrawingBackend>(area: DrawingArea<DB, Shift>) -> Drawi
 //   Description: Draw the title of a chart at the top and give the area below it.
 //     Edit Date: Nov 20th, 2026.
 //==================================================================================================
+/// Draws the title and returns the area below it.
 pub fn split_off_title<DB: DrawingBackend>(
     root: &DrawingArea<DB, Shift>,
     title: &str,
@@ -322,6 +374,7 @@ pub fn split_off_title<DB: DrawingBackend>(
 //   Description: Get the width of the vertical label area which grows when an end label is long.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Width for the numbers and the name of the vertical axis, given the texts at its two ends.
 pub fn get_y_label_area(low_label: &str, high_label: &str) -> u32 {
     let label_length = low_label.chars().count().max(high_label.chars().count());
     let extra_length = label_length.saturating_sub(USUAL_LABEL_LENGTH) as u32;
@@ -352,6 +405,7 @@ pub(crate) fn get_heatmap_label_area(range: &Range<f64>) -> u32 {
 //   Description: Get the chart builder with the margins that make the plot area square.
 //     Edit Date: Nov 20th, 2026.
 //==================================================================================================
+/// A chart builder with the margins that keep the plot area of a square picture square.
 pub fn get_chart_builder<'a, DB: DrawingBackend>(
     area: &'a DrawingArea<DB, Shift>,
     y_label_area_size: u32,
@@ -419,6 +473,9 @@ pub(crate) fn get_rgb_color(color: ThemeColor) -> RGBColor {
 //   Description: Get the buffer of a plot or an error for a side that cannot hold one.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// An empty buffer for a picture with three bytes per pixel.
+///
+/// A side below 300 or above 16384 pixels gives an error.
 pub fn get_rgb_buffer((width, height): (u32, u32)) -> PlotResult<Vec<u8>> {
     let is_fit = |side: u32| (SIDE_RANGE.0..=SIDE_RANGE.1).contains(&side);
     if is_fit(width) && is_fit(height) {
@@ -433,6 +490,7 @@ pub fn get_rgb_buffer((width, height): (u32, u32)) -> PlotResult<Vec<u8>> {
 //   Description: Return an error for a range whose ends are not finite or fall together.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Returns an error for a range that is not finite or has no length.
 pub fn check_range(range: &Range<f64>) -> PlotResult<()> {
     let span = (range.end - range.start).abs();
     let largest = range.start.abs().max(range.end.abs());

@@ -33,20 +33,30 @@ const SMALL_TICK: f64 = 0.999e-3;
 // State
 //==================================================================================================
 // Declare a Point of the Chart with Its Name Color and Radius in Pixels============================
+/// One point of a scatter plot.
 #[derive(Debug, Clone, Copy)]
 pub struct ScatterPoint<'a> {
+    /// The X value, which must be above zero.
     pub x: f64,
+    /// The Y value, which must be above zero.
     pub y: f64,
+    /// The name written beside the point.
     pub label: &'a str,
+    /// The color, as red, green and blue.
     pub color: [u8; 3],
+    /// Radius in pixels.
     pub radius: u32,
+    /// Whether the point stands out with an outline and a bold name.
     pub is_chosen: bool,
 }
 
 // Declare the Points and the Name of Their Ratio Whose Lines Are Drawn=============================
+/// The points of a scatter plot.
 #[derive(Debug, Clone, Copy)]
 pub struct ScatterPlotData<'a> {
+    /// The points.
     pub points: &'a [ScatterPoint<'a>],
+    /// The symbol of the ratio Y/X. With one, lines of constant ratio are drawn and labeled.
     pub ratio_symbol: Option<&'a str>,
 }
 
@@ -416,6 +426,10 @@ fn try_get_scatter_plot_handle(
 //   Description: Draw the plot or return an empty image if the drawing fails.
 //     Edit Date: Oct 22nd, 2026.
 //==================================================================================================
+/// Draws points on two logarithmic axes as a picture.
+///
+/// The names find places where they do not cover each other. A plot that cannot be drawn gives an
+/// empty image.
 pub fn get_scatter_plot_handle(
     data: ScatterPlotData<'_>,
     labels: AxisLabels<'_>,

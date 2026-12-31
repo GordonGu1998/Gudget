@@ -17,21 +17,30 @@ use crate::mesh::Mesh3D;
 // Constants
 //==================================================================================================
 // Define the Studio Light Fixed to the Screen with the Base Sky and Key Fill Weights===============
+/// Share of the light that reaches every face.
 pub const LIGHT_AMBIENT: f32 = 0.30;
+/// Share of the light from above.
 pub const LIGHT_SKY: f32 = 0.10;
+/// Share of the main light.
 pub const LIGHT_KEY: f32 = 0.55;
+/// Share of the light that brightens the shadows.
 pub const LIGHT_FILL: f32 = 0.18;
+/// Direction to the main light, to the right, up and toward the user.
 pub const KEY_DIRECTION: [f32; 3] = [-0.4009, 0.5513, 0.7317];
+/// Direction to the light that brightens the shadows, to the right, up and toward the user.
 pub const FILL_DIRECTION: [f32; 3] = [0.6524, -0.1506, 0.7428];
 
 // Define the Number of Rows of Pixels a Parallel Task Draws========================================
 const BAND_ROWS: usize = 16;
 
 // Define the Share of the Studio Light That a Model Colored per Corner Takes=======================
+/// Share of the light a model with a color per corner point takes, so its colors stay true.
 pub const COLOR_SHADE_SHARE: f32 = 0.25;
 
 // Define the Highlight Share of a Face and the Width Factor of a Highlighted Line==================
+/// Share of its own color in a face that stands out.
 pub const TINT_SHARE: f32 = 0.7;
+/// How many times wider a line that stands out is drawn.
 pub const EMPHASIS_WIDTH: f32 = 2.0;
 
 //==================================================================================================
@@ -180,6 +189,10 @@ fn get_triangle_colors(mesh: &Mesh3D, body: [u8; 3], highlights: &Highlights) ->
 //   Description: Draw the model with a depth buffer on the processor in parallel bands.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Draws a model on the processor, with four bytes per pixel.
+///
+/// `line_width` and `size` are in pixels. `supersample` draws at twice the size first for smooth
+/// edges.
 pub fn get_model_image(
     mesh: &Mesh3D,
     camera: &Camera,

@@ -8,10 +8,14 @@ use std::fmt::{Display, Formatter, Result};
 // Options
 //==================================================================================================
 // Declare Options==================================================================================
+/// The shape of a marker.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MarkerType {
+    /// A filled circle.
     Circle,
+    /// A cross.
     Cross,
+    /// A filled triangle.
     Triangle,
 }
 
@@ -20,6 +24,7 @@ pub enum MarkerType {
 //==================================================================================================
 impl MarkerType {
     // Define the List of Options to Populate the Pick List=========================================
+    /// Every shape, for a dropdown.
     pub const ALL: [MarkerType; 3] = [MarkerType::Circle, MarkerType::Cross, MarkerType::Triangle];
 }
 

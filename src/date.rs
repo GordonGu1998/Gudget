@@ -76,6 +76,9 @@ const DATE_BOX_WIDTH: f32 = FORM_TEXT_SIZE * 10.0;
 // State
 //==================================================================================================
 // Declare a Day of the Calendar in Use Today=======================================================
+/// A day of the calendar, from the year 1 to the year 9999.
+///
+/// It is written as `2026-12-30`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Date {
     year: i32,
@@ -84,6 +87,10 @@ pub struct Date {
 }
 
 // Declare a Box with a Date and the Calendar It Opens==============================================
+/// A box with a date, which opens a calendar.
+///
+/// Keep it in the state of the program, show it with [`get_view`](Self::get_view) and pass every
+/// event to [`update`](Self::update).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DatePicker {
     // Define the Chosen Date and the Outlined Day of Today=========================================
@@ -100,12 +107,15 @@ pub struct DatePicker {
 //==================================================================================================
 // Messages
 //==================================================================================================
+/// What the user did in the calendar of a [`DatePicker`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DateEvent {
     // Define the Number of Months to Go On or Back=================================================
+    /// The number of months to go on, or back when it is negative.
     MonthsMoved(i32),
 
     // Define the Day Chosen========================================================================
+    /// The day the user chose.
     DateChosen(Date),
 }
 
@@ -118,6 +128,7 @@ impl Date {
     //   Description: Get a date or nothing for a day that does not exist.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The date, or `None` for a day that does not exist.
     pub fn new(year: i32, month: u8, day: u8) -> Option<Self> {
         let exists = (YEAR_RANGE.0..=YEAR_RANGE.1).contains(&year)
             && (1..=12).contains(&month)
@@ -130,6 +141,9 @@ impl Date {
     //   Description: Get the date a number of days after the first day of 1970.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The date a number of days after January 1, 1970.
+    ///
+    /// It stays within the years 1 to 9999.
     pub fn from_unix_days(days: i64) -> Self {
         // Stay between the First and the Last Day of the Calendar==================================
         let first = Self {
@@ -168,6 +182,7 @@ impl Date {
     //   Description: Count the days from the first day of 1970 to the date.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The number of days from January 1, 1970, negative before it.
     pub fn to_unix_days(self) -> i64 {
         let (month, day) = (i64::from(self.month), i64::from(self.day));
         let year = i64::from(self.year) - i64::from(month <= 2);
@@ -184,6 +199,7 @@ impl Date {
     //   Description: Get the year.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The year.
     pub fn year(self) -> i32 {
         self.year
     }
@@ -193,6 +209,7 @@ impl Date {
     //   Description: Get the month from one to twelve.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The month, from 1 to 12.
     pub fn month(self) -> u8 {
         self.month
     }
@@ -202,6 +219,7 @@ impl Date {
     //   Description: Get the day of the month from one on.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The day of the month, from 1.
     pub fn day(self) -> u8 {
         self.day
     }
@@ -211,6 +229,7 @@ impl Date {
     //   Description: Get the day of the week from zero for Sunday to six for Saturday.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The day of the week, from 0 for Sunday to 6 for Saturday.
     pub fn get_weekday(self) -> usize {
         (self.to_unix_days() + 4).rem_euclid(7) as usize
     }
@@ -264,6 +283,7 @@ impl DatePicker {
     //==============================================================================================
     // New Structure
     //==============================================================================================
+    /// A picker with a chosen date, or none yet. The calendar outlines `today`.
     pub fn new(date: Option<Date>, today: Date) -> Self {
         Self {
             date,
@@ -278,6 +298,7 @@ impl DatePicker {
     //   Description: Let every week start on Monday.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// Starts every week on Monday instead of Sunday.
     pub fn starting_on_monday(self) -> Self {
         Self {
             starts_on_monday: true,
@@ -290,6 +311,7 @@ impl DatePicker {
     //   Description: Get the chosen date.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The chosen date, if there is one.
     pub fn get_date(&self) -> Option<Date> {
         self.date
     }
@@ -299,6 +321,7 @@ impl DatePicker {
     //   Description: Turn to another month or take the chosen day.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// Turns to another month or takes the chosen day.
     pub fn update(&mut self, event: DateEvent) {
         match event {
             DateEvent::MonthsMoved(months) => self.month = self.month.get_month_start(months),
@@ -314,6 +337,7 @@ impl DatePicker {
     //   Description: Generate the box with the date which opens the calendar below it.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The box with the date. A click opens the calendar, and choosing a day closes it.
     pub fn get_view<'a, Message: 'a>(
         &self,
         on_event: impl Fn(DateEvent) -> Message + 'a,

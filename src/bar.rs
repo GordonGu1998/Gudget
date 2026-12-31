@@ -37,6 +37,9 @@ const SIDE_BAR_PADDING: f32 = 6.0;
 //   Description: Generate the bar at the bottom choosing the main part of the program.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// The bar at the bottom of the window, which chooses the main part of the program.
+///
+/// Each item is a value, its icon and its label.
 pub fn get_nav_bar<'a, Message, T>(
     items: &[(T, Icon, &'a str)],
     active: T,
@@ -54,6 +57,9 @@ where
 //   Description: Generate the bar at the top choosing the domain of the page.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// The bar at the top of the window, which chooses the topic of the pages.
+///
+/// Each item is a value, its icon and its label.
 pub fn get_top_bar<'a, Message, T>(
     items: &[(T, Icon, &'a str)],
     active: T,
@@ -112,6 +118,9 @@ where
 //   Description: Generate a sidebar listing the pages of a domain one icon over a label each.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The sidebar, which chooses a page. Every icon stands over its label.
+///
+/// Each item is a value, its icon and its label.
 pub fn get_side_bar<'a, Message, T>(
     items: &[(T, Icon, &'a str)],
     active: T,

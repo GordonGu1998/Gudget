@@ -46,6 +46,10 @@ const NUM_HUE: u8 = 6;
 // State
 //==================================================================================================
 // Declare a Box with a Color and the Card Which Mixes It===========================================
+/// A box with a color, which opens a card to mix another one.
+///
+/// Keep it in the state of the program, show it with [`get_view`](Self::get_view) and pass every
+/// event to [`update`](Self::update).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ColorPicker {
     // Define the Color Whose Hue Stays When It Turns Gray==========================================
@@ -63,16 +67,21 @@ pub struct ColorPicker {
 //==================================================================================================
 // Messages
 //==================================================================================================
+/// What the user did in the card of a [`ColorPicker`].
 #[derive(Debug, Clone, PartialEq)]
 pub enum ColorEvent {
     // Define the Saturation and the Brightness under the Knob of the Field=========================
+    /// The saturation and the brightness chosen in the field, from 0 to 1.
     ShadeMoved(f32, f32),
 
     // Define the Hue under the Knob of the Strip===================================================
+    /// The hue chosen on the strip, from 0 to 1.
     HueMoved(f32),
 
     // Define the Changes of the Color Code=========================================================
+    /// The text in the box of the color code.
     CodeChanged(String),
+    /// The user pressed Enter in the box of the color code.
     CodeSubmitted,
 }
 
@@ -83,6 +92,7 @@ impl ColorPicker {
     //==============================================================================================
     // New Structure
     //==============================================================================================
+    /// A picker that starts with a color, given as red, green and blue.
     pub fn new(color: [u8; 3]) -> Self {
         let [hue, saturation, brightness] = get_shade(color);
         Self {
@@ -99,6 +109,7 @@ impl ColorPicker {
     //   Description: Get the red the green and the blue of the color.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The color as red, green and blue.
     pub fn get_color(&self) -> [u8; 3] {
         self.color
     }
@@ -108,6 +119,9 @@ impl ColorPicker {
     //   Description: Take the color under a knob or the code typed in.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// Takes the color the user mixed or typed.
+    ///
+    /// A text that is no color code brings the last code back.
     pub fn update(&mut self, event: ColorEvent) {
         let get_share = |value: f32| {
             if value.is_finite() {
@@ -155,6 +169,7 @@ impl ColorPicker {
     //   Description: Generate the box with the color which opens the card mixing it.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The box with the color. A click opens the card, which stays open while the user mixes.
     pub fn get_view<'a, Message: 'a>(
         &self,
         on_event: impl Fn(ColorEvent) -> Message + 'a,

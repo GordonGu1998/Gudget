@@ -142,6 +142,10 @@ fn get_nearest_edge(
 //   Description: Find the face of the model under a normalized point of the view.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The number of the face at a point.
+///
+/// `point` runs from -1 to 1 across the view and up. `viewport` is the width of the view divided by
+/// its height, and its height in pixels.
 pub fn pick_face(
     mesh: &Mesh3D,
     camera: &Camera,
@@ -157,6 +161,9 @@ pub fn pick_face(
 //   Description: Find the visible line of the model near a normalized point of the view.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The number of the visible line near a point.
+///
+/// It takes the same arguments as [`pick_face`].
 pub fn pick_edge(
     mesh: &Mesh3D,
     camera: &Camera,
@@ -174,6 +181,9 @@ pub fn pick_edge(
 //   Description: Find the face and the position on it under a normalized point of the view.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// The number of the face at a point and the position on it, in meters.
+///
+/// It takes the same arguments as [`pick_face`].
 pub fn pick_point(
     mesh: &Mesh3D,
     camera: &Camera,

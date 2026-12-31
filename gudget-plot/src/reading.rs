@@ -30,6 +30,7 @@ const NO_VALUE: &str = "–";
 // State
 //==================================================================================================
 // Declare a Drawn Plot That Knows the Values behind Its Pixels=====================================
+/// A drawn plot that knows its values. It is cheap to clone.
 #[derive(Clone)]
 pub struct Chart {
     // Define the Picture===========================================================================
@@ -93,33 +94,45 @@ pub(crate) struct TableValues {
 }
 
 // Declare What a Plot Shows at One Place===========================================================
+/// What a plot shows at one place.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Reading {
     // Define the Place Read as Shares of the Plot Area from the Left and from the Bottom===========
+    /// The place, as shares of the plot area from its left and its bottom.
     pub place: [f64; 2],
 
     // Define the Value of the Horizontal Axis above the Values of Lines============================
+    /// The value of the horizontal axis, for a line plot.
     pub title: Option<String>,
 
     // Define the Values============================================================================
+    /// The values, one per line of a line plot.
     pub rows: Vec<ReadingRow>,
 
     // Define Whether the Place Is a Cell of a Heatmap==============================================
+    /// Whether the values belong to a cell of a heatmap.
     pub is_cell: bool,
 }
 
 // Declare a Value with Its Name and the Mark It Belongs To=========================================
+/// One value with its name.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ReadingRow {
+    /// The name of the value.
     pub name: String,
+    /// The value as a text, with its unit.
     pub value: String,
+    /// The color and the place of the value in the plot.
     pub mark: Option<Mark>,
 }
 
 // Declare the Color and the Place of a Mark in the Plot Area=======================================
+/// The color and the place of a value.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Mark {
+    /// The color of the line or the cell.
     pub color: Color,
+    /// The place, as shares of the plot area from its left and its bottom.
     pub place: [f64; 2],
 }
 
@@ -154,6 +167,7 @@ impl Chart {
     //   Description: Get the picture of the plot.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The picture of the plot.
     pub fn get_handle(&self) -> Handle {
         self.handle.clone()
     }
@@ -163,6 +177,9 @@ impl Chart {
     //   Description: Read the values at a place given as two shares of the plot area.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// The values at a place, given as shares of the plot area from its left and its bottom.
+    ///
+    /// It is `None` outside the plot area.
     pub fn read(&self, place: [f64; 2]) -> Option<Reading> {
         let data = self.data.as_ref()?;
         if !place.iter().all(|share| (0.0..=1.0).contains(share)) {

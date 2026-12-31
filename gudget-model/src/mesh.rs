@@ -14,42 +14,60 @@ static MESH_COUNTER: AtomicU64 = AtomicU64::new(1);
 // State
 //==================================================================================================
 // Declare a Silhouette Candidate Line between Two Columns of Faces=================================
+/// A line that is drawn only while it is part of the outline.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SilhouetteEdge {
     // Define the Two Ends of the Line as Indices into the Positions of the Mesh====================
+    /// The two ends, as indices of corner points.
     pub ends: [u32; 2],
 
     // Define the Normals of the Face on Each Side of the Line======================================
+    /// The normals of the faces on its two sides.
     pub normals: [[f32; 3]; 2],
 }
 
 // Declare a Model as Triangles with Their Normals and the Lines Drawn on Them======================
+/// A model made of triangles and lines.
+///
+/// Start with [`get_empty_mesh`], or make one with
+/// [`get_triangle_mesh`](crate::triangle_mesh::get_triangle_mesh).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Mesh3D {
     // Define the Corner Points and Their Unit Normals in the Global Coordinates X Y Z in Meters====
+    /// The corner points, in meters.
     pub positions: Vec<[f32; 3]>,
+    /// The unit normal of every corner point.
     pub normals: Vec<[f32; 3]>,
 
     // Define the Color of Every Corner Point from 0 to 1 per Channel or None for the Flat Body=====
+    /// The color of every corner point from 0 to 1, or an empty list for one color.
     pub colors: Vec<[f32; 3]>,
 
     // Define the Triangles Wound Counterclockwise Seen from outside================================
+    /// The corners of every triangle, counterclockwise seen from outside.
     pub triangles: Vec<[u32; 3]>,
 
     // Define the Number of the Face Every Triangle Belongs To======================================
+    /// The face number of every triangle.
     pub triangle_faces: Vec<u32>,
 
     // Define the Feature Lines and the Edge Number of Each Line====================================
+    /// The two ends of every line, as indices of corner points.
     pub edges: Vec<[u32; 2]>,
+    /// The number of every line.
     pub edge_ids: Vec<u32>,
 
     // Define the Lines That Are the Outline of the Model for Some Eye Positions====================
+    /// The lines of a curved surface that are drawn only while they are part of the outline.
     pub silhouettes: Vec<SilhouetteEdge>,
 
     // Define the Smallest and Largest Corner of the Box around the Model===========================
+    /// The smallest and the largest corner of the model. [`set_bounds`] finds them.
     pub bounds: ([f32; 3], [f32; 3]),
 
     // Define the Number of the Mesh Which Changes with Every New Mesh==============================
+    /// A number of its own for every model. Take a new one from [`get_next_version`] after a
+    /// change.
     pub version: u64,
 }
 
@@ -58,6 +76,7 @@ pub struct Mesh3D {
 //   Description: Get the number of a new mesh which no other mesh of the program has.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A number no other model has.
 pub fn get_next_version() -> u64 {
     MESH_COUNTER.fetch_add(1, Ordering::Relaxed)
 }
@@ -67,6 +86,7 @@ pub fn get_next_version() -> u64 {
 //   Description: Create a model with no triangles and no lines numbered as a new mesh.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// A model without triangles and lines.
 pub fn get_empty_mesh() -> Mesh3D {
     Mesh3D {
         positions: Vec::new(),
@@ -87,6 +107,10 @@ pub fn get_empty_mesh() -> Mesh3D {
 //   Description: Add a triangle of a face wound to face the normal of its first corner.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Adds a triangle to a face.
+///
+/// It turns the triangle to the side of the normal of its first corner, and leaves it out when a
+/// corner does not exist.
 pub fn push_triangle(mesh: &mut Mesh3D, mut triangle: [u32; 3], face: u32) {
     // Leave Out a Triangle Whose Corners Are Not in the Mesh=======================================
     let corner = |slot: usize| mesh.positions.get(triangle[slot] as usize).copied();
@@ -115,6 +139,7 @@ pub fn push_triangle(mesh: &mut Mesh3D, mut triangle: [u32; 3], face: u32) {
 //   Description: Measure the box around the corner points of a model.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Finds the box around the model. Call it after the last point.
 pub fn set_bounds(mesh: &mut Mesh3D) {
     // Leave Out the Points without a Usable Number=================================================
     let mut points = mesh

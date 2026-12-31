@@ -32,20 +32,26 @@ const CENTERED_MARGIN_PORTION: u16 = 1;
 // State
 //==================================================================================================
 // Declare the Parts of the Window around a Page====================================================
+/// The parts of a window. Every bar is optional.
 pub struct Frame<'a, Message> {
     // Define the Menu Bar for a System without a Native One========================================
+    /// The menu bar at the top.
     pub menu_bar: Option<Element<'a, Message>>,
 
     // Define the Bar Choosing the Domain===========================================================
+    /// The bar below it, which chooses the topic of the pages.
     pub top_bar: Option<Element<'a, Message>>,
 
     // Define the Sidebar Choosing the Page of the Domain===========================================
+    /// The sidebar on the left, which chooses the page.
     pub side_bar: Option<Element<'a, Message>>,
 
     // Define the Page==============================================================================
+    /// The page.
     pub page: Element<'a, Message>,
 
     // Define the Bar Choosing the Main Part of the Program=========================================
+    /// The bar at the bottom, which chooses the main part of the program.
     pub nav_bar: Option<Element<'a, Message>>,
 }
 
@@ -54,6 +60,7 @@ pub struct Frame<'a, Message> {
 //   Description: Join the bars into one frame around the page.
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
+/// Puts the bars around the page.
 pub fn get_frame<'a, Message: 'a>(frame: Frame<'a, Message>) -> Element<'a, Message> {
     let Frame {
         menu_bar,
@@ -86,6 +93,7 @@ pub fn get_frame<'a, Message: 'a>(frame: Frame<'a, Message>) -> Element<'a, Mess
 //   Description: Place a form card and a plot card side by side with equal gaps.
 //     Edit Date: Dec 29th, 2026.
 //==================================================================================================
+/// A page with a form on the left and a plot on the right.
 pub fn get_page_row<'a, Message: 'a>(
     form: Element<'a, Message>,
     plot: Element<'a, Message>,
@@ -98,6 +106,9 @@ pub fn get_page_row<'a, Message: 'a>(
 //   Description: Place a column of cards between equal margins and equal zones above and below.
 //     Edit Date: Dec 3rd, 2026.
 //==================================================================================================
+/// A page with a column of cards in the middle.
+///
+/// The cards take `width_portion` parts of the width, and each margin takes one.
 pub fn get_centered_page<'a, Message: 'a>(
     cards: Column<'a, Message>,
     width_portion: u16,
@@ -132,6 +143,7 @@ pub fn get_centered_page<'a, Message: 'a>(
 //   Description: Place one small card alone in the middle of a page centered vertically.
 //     Edit Date: Oct 11th, 2026.
 //==================================================================================================
+/// A page with a single small card in the middle.
 pub fn get_single_card_page<'a, Message: 'a>(
     title: &'a str,
     content: Element<'a, Message>,

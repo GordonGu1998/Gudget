@@ -48,6 +48,7 @@ const GRADIENT_STEPS: usize = 200;
 // State
 //==================================================================================================
 // Declare the Colorbar Drawn over a 3D View with the Range of the Colors and the Color Map=========
+/// A colorbar drawn over the right edge of a 3D view, in the look of the heatmaps.
 pub struct Colorbar {
     // Define the Range of the Field in the Unit Shown with the Labeled Values======================
     values: ColorScale,
@@ -73,6 +74,7 @@ struct DrawKey {
 }
 
 // Declare the Drawn Colorbar Kept by the Canvas from One Frame to the Next=========================
+/// The drawn colorbar, kept until its values or colors change.
 #[derive(Default)]
 pub struct DrawnColorbar {
     cache: Cache,
@@ -88,6 +90,10 @@ impl Colorbar {
     //   Description: Prepare the colorbar of a field with the labels of the heatmaps.
     //     Edit Date: Dec 30th, 2026.
     //==============================================================================================
+    /// A colorbar for a range of values.
+    ///
+    /// `noise` is the largest difference that is only numerical noise. `scale` is the scale factor
+    /// of the window.
     pub fn new(
         range: (f64, f64),
         noise: f64,
@@ -111,6 +117,7 @@ impl Colorbar {
     //   Description: Build the canvas of the colorbar for the right edge of a 3D view.
     //     Edit Date: Oct 12th, 2026.
     //==============================================================================================
+    /// The colorbar as an element, as tall as the space it gets.
     pub fn view<'a, Message: 'a>(self) -> Element<'a, Message> {
         let width = BLOCK_WIDTH / self.scale;
         iced::widget::canvas(self)
@@ -206,6 +213,10 @@ impl Colorbar {
 //   Description: Get the shift of the view center that centers a model beside the colorbar.
 //     Edit Date: Oct 12th, 2026.
 //==================================================================================================
+/// How far to move a model to the side, so it stays centered beside the colorbar.
+///
+/// Pass the result to `ModelView::set_view_shift`. `resolution` is the side of the view in pixels,
+/// `scale` the scale factor of the window and `gap` the space beside the colorbar.
 pub fn get_center_shift(resolution: u32, scale: f32, gap: f32) -> f64 {
     -f64::from(BLOCK_WIDTH + gap * scale.max(0.5)) / f64::from(resolution.max(1))
 }

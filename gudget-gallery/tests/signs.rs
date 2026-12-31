@@ -122,11 +122,20 @@ impl Program {
     //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn new(page: Page) -> Self {
+        Self::new_with_backend(page, None)
+    }
+
+    //==============================================================================================
+    // Function Name: new_with_backend
+    //   Description: Open a page with a chosen renderer backend and the first box clicked.
+    //     Edit Date: Dec 31st, 2026.
+    //==============================================================================================
+    fn new_with_backend(page: Page, backend: Option<&str>) -> Self {
         for bytes in fonts::BYTES {
             let mut system = font_system().write().expect("the fonts");
             system.load_font(bytes.into());
         }
-        let renderer = <iced::Renderer as Headless>::new(fonts::REGULAR, 16.into(), None);
+        let renderer = <iced::Renderer as Headless>::new(fonts::REGULAR, 16.into(), backend);
         let texts = ["9.000", "7.000", "Gear"].map(String::from);
         let mut program = Self {
             page,
@@ -487,21 +496,34 @@ fn a_sign_stays_on_its_box() {
         assert_eq!(get_color(&picture, Point::new(0.0, BOX.y)), WAITING[0]);
     }
 
-    // Follow the Box While the Page Scrolls========================================================
-    let mut program = Program::new(Page::Scrolled);
-    program.write("8");
-    for (lines, is_shown) in [(0.0, true), (20.0, true), (100.0, false)] {
-        let delta = mouse::ScrollDelta::Pixels { x: 0.0, y: -lines };
-        program.press([Event::Mouse(mouse::Event::WheelScrolled { delta })]);
-        let picture = program.draw(0, None);
-        let bar = Point::new(WINDOW.width, BAR_HEIGHT);
-        assert!(!has_color(&picture, Point::ORIGIN, bar, WAITING[0]));
-        let page = Point::new(0.0, BAR_HEIGHT);
-        assert_eq!(has_color(&picture, page, end, WAITING[0]), is_shown);
+    // Follow the Box While the Page Scrolls in Both Renderers======================================
+    for backend in [None, Some("tiny-skia")] {
+        let mut program = Program::new_with_backend(Page::Scrolled, backend);
+        program.write("8");
+        for (lines, is_shown) in [(0.0, true), (20.0, true), (100.0, false)] {
+            let delta = mouse::ScrollDelta::Pixels { x: 0.0, y: -lines };
+            program.press([Event::Mouse(mouse::Event::WheelScrolled { delta })]);
+            let picture = program.draw(0, None);
+            let bar = Point::new(WINDOW.width, BAR_HEIGHT);
+            assert!(
+                !has_color(&picture, Point::ORIGIN, bar, WAITING[0]),
+                "{backend:?} {lines}"
+            );
+            let page = Point::new(0.0, BAR_HEIGHT);
+            assert_eq!(
+                has_color(&picture, page, end, WAITING[0]),
+                is_shown,
+                "{backend:?} {lines}"
+            );
 
-        // Move the Top of the Border behind the Bar================================================
-        let top = Point::new(30.0, BAR_HEIGHT);
-        assert_eq!(get_color(&picture, top) == WAITING[0], lines < 1.0);
+            // Move the Top of the Border behind the Bar============================================
+            let top = Point::new(30.0, BAR_HEIGHT);
+            assert_eq!(
+                get_color(&picture, top) == WAITING[0],
+                lines < 1.0,
+                "{backend:?} {lines}"
+            );
+        }
     }
 
     // Reach the Box in the Card of the Color Picker================================================

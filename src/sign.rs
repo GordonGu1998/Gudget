@@ -194,7 +194,7 @@ impl Mark {
                     fonts::ICON,
                     bounds.size(),
                 );
-                renderer.fill_text(icon, place, color, self.clip);
+                renderer.fill_text(icon, place, color, bounds);
             }
         });
         if let Sign::Refused(note) = &self.sign {
@@ -244,7 +244,7 @@ impl Mark {
                 fonts::REGULAR,
                 bounds.size(),
             );
-            renderer.fill_text(text, place, color, window);
+            renderer.fill_text(text, place, color, bounds);
         });
     }
 }

@@ -9,7 +9,7 @@ repository = "https://github.com/GordonGu1998/Gudget"
 readme = "README.md"
 keywords = ["iced", "gui", "widgets", "plot", "3d"]
 categories = ["gui", "visualization", "graphics"]
-exclude = ["assets/readme/", ".github/", ".vscode/"]
+exclude = ["assets/icon/", "assets/readme/", ".github/", ".vscode/"]
 publish = false
 
 [package.metadata.docs.rs]

@@ -2,7 +2,7 @@
 //!
 //! A plot is drawn once into an image handle when its data change, then shown by [`AllocatedImage`]
 //! at no cost per frame. [`ChartView`] also shows the values under the mouse. Call
-//! [`backend::register_plot_fonts`] once before the first plot:
+//! [`register_plot_fonts`] once before the first plot:
 //!
 //! ```no_run
 //! use gudget::theme::ThemeOption;
@@ -31,8 +31,9 @@
 //! let _view: iced::Element<'_, ()> = ChartView::new(&chart).into();
 //! ```
 //!
-//! [`AllocatedImage`]: allocated_image::AllocatedImage
-//! [`ChartView`]: chart_view::ChartView
+//! [`AllocatedImage`]: crate::plot::allocated_image::AllocatedImage
+//! [`ChartView`]: crate::plot::chart_view::ChartView
+//! [`register_plot_fonts`]: crate::plot::backend::register_plot_fonts
 
 /// The widget that shows a plot or any other image without a flicker.
 pub mod allocated_image;

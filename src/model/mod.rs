@@ -41,8 +41,8 @@
 //! }
 //! ```
 //!
-//! [`Mesh3D`]: mesh::Mesh3D
-//! [`ModelView`]: model_view::ModelView
+//! [`Mesh3D`]: crate::model::mesh::Mesh3D
+//! [`ModelView`]: crate::model::model_view::ModelView
 
 /// The camera that looks at a model.
 pub mod camera;

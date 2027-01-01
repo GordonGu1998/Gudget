@@ -18,21 +18,21 @@ use plotters::style::Color;
 use plotters::style::text_anchor::{HPos, Pos, VPos};
 
 // Import the Scale of the Colors from the Label Module=============================================
-use crate::label::ColorScale;
+use super::label::ColorScale;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
-use crate::chart::{
+use super::chart::{
     AXIS_TITLE_SIZE, AxisLabels, COLORBAR_CAPTION_GAP, COLORBAR_CAPTION_SIZE, COLORBAR_MARGIN_LEFT,
     COLORBAR_MARGIN_RIGHT, CategorySpec, ChartStyle, GradedSpec, PlotError, PlotResult, PlotWindow,
     TICK_LABEL_SIZE, X_LABEL_AREA_SIZE, empty_handle, get_plot_font,
 };
 
 // Import the Colorbar with Its Value Axis and the Drawing of the Cells beside a Panel==============
-use crate::cell_heatmap::{SidePanel, get_cell_heatmap_handle};
-use crate::colorbar_spec::{ColorbarRange, ColorbarSpec};
+use super::cell_heatmap::{SidePanel, get_cell_heatmap_handle};
+use super::colorbar_spec::{ColorbarRange, ColorbarSpec};
 
 // Import the Colormap Sampled for the Categories===================================================
-use crate::colormap::ColorMap;
+use super::colormap::ColorMap;
 
 //==================================================================================================
 // Constants

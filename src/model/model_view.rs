@@ -10,28 +10,28 @@ use iced::widget::{Shader, canvas, container, row, stack, text};
 use iced::{Alignment, Element, Length, Padding};
 
 // Import the Controls over the Model from the Gudget Library=======================================
-use gudget::Icon;
-use gudget::fonts;
-use gudget::help::get_info_icon;
-use gudget::overlay::{OVERLAY_GAP, get_overlay};
-use gudget::pill::get_pill_icon_button;
+use crate::Icon;
+use crate::fonts;
+use crate::help::get_info_icon;
+use crate::overlay::{OVERLAY_GAP, get_overlay};
+use crate::pill::get_pill_icon_button;
 
 // Import the Plots from the Gudget Plot Library====================================================
-use gudget_plot::allocated_image::AllocatedImage;
-use gudget_plot::backend::EM_RATIO;
-use gudget_plot::chart::{CHART_MARGIN, CHART_TITLE_SIZE, empty_handle};
+use crate::plot::allocated_image::AllocatedImage;
+use crate::plot::backend::EM_RATIO;
+use crate::plot::chart::{CHART_MARGIN, CHART_TITLE_SIZE, empty_handle};
 
 // Import the Model and the Camera==================================================================
-use crate::camera::{Camera, get_fitted_camera, orbit, pan, zoom};
-use crate::highlight::{Highlights, ModelColors};
-use crate::mesh::{Mesh3D, get_empty_mesh};
-use crate::pick::{pick_edge, pick_face, pick_point};
+use super::camera::{Camera, get_fitted_camera, orbit, pan, zoom};
+use super::highlight::{Highlights, ModelColors};
+use super::mesh::{Mesh3D, get_empty_mesh};
+use super::pick::{pick_edge, pick_face, pick_point};
 
 // Import the Two Renderers and the Layer over the Model============================================
-use crate::model_gpu::ModelScene;
-use crate::rasterizer::get_model_image;
-use crate::render_backend::RenderBackend;
-use crate::viewport::{Viewport3D, ViewportEvent};
+use super::model_gpu::ModelScene;
+use super::rasterizer::get_model_image;
+use super::render_backend::RenderBackend;
+use super::viewport::{Viewport3D, ViewportEvent};
 
 //==================================================================================================
 // Constants

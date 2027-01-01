@@ -27,17 +27,17 @@ use plotters::style::text_anchor::{HPos, Pos, VPos};
 use plotters::style::{Color, FontDesc, FontFamily, IntoTextStyle};
 
 // Import the Scale between the Sizes of Plotters and Iced Fonts====================================
-use crate::backend::SIZE_SCALE;
+use super::backend::SIZE_SCALE;
 
 // Import the Text of a Label from the Label Module=================================================
-use crate::axis::MAX_LABEL_COUNT;
-use crate::label::format_axis_value;
+use super::axis::MAX_LABEL_COUNT;
+use super::label::format_axis_value;
 
 // Import the Options from the Colormap Module======================================================
-use crate::colormap::ColorMap;
+use super::colormap::ColorMap;
 
 // Import the Options from the Marker Type Module===================================================
-use crate::marker::MarkerType;
+use super::marker::MarkerType;
 
 //==================================================================================================
 // State

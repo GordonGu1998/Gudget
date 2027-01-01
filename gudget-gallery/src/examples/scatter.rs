@@ -6,9 +6,9 @@ use iced::widget::image::Handle;
 use iced::{Element, Theme};
 
 // Import the Scatter Plot==========================================================================
-use gudget_plot::allocated_image::AllocatedImage;
-use gudget_plot::chart::{AxisLabels, ChartStyle, empty_handle};
-use gudget_plot::scatter_plot::{ScatterPlotData, ScatterPoint, get_scatter_plot_handle};
+use gudget::plot::allocated_image::AllocatedImage;
+use gudget::plot::chart::{AxisLabels, ChartStyle, empty_handle};
+use gudget::plot::scatter_plot::{ScatterPlotData, ScatterPoint, get_scatter_plot_handle};
 
 //==================================================================================================
 // Constants

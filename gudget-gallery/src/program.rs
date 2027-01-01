@@ -53,21 +53,21 @@ use gudget::entry::{
 use gudget::help::{Severity, get_info_icon, get_inline_message};
 use gudget::overlay::get_overlay;
 use gudget::pill::{
-    get_compact_legend_chip, get_corner_menu, get_legend_chip, get_note_stack, get_pill_toggle,
+    get_compact_legend_chip, get_corner_menu, get_legend_chip, get_note_chip, get_pill_toggle,
 };
 use gudget::table::{TableColumn, TableRow, get_numbered_table};
 use gudget::tile::get_tile_selector;
 
 // Import the Color Maps and the Image of a Plot====================================================
-use gudget_plot::allocated_image::AllocatedImage;
-use gudget_plot::chart::empty_handle;
-use gudget_plot::colormap::ColorMap;
+use gudget::plot::allocated_image::AllocatedImage;
+use gudget::plot::chart::empty_handle;
+use gudget::plot::colormap::ColorMap;
 
 // Import the 3D View===============================================================================
-use gudget_model::highlight::Highlights;
-use gudget_model::mesh::Mesh3D;
-use gudget_model::model_view::{ModelView, ViewParts};
-use gudget_model::viewport::ViewportEvent;
+use gudget::model::highlight::Highlights;
+use gudget::model::mesh::Mesh3D;
+use gudget::model::model_view::{ModelView, ViewParts};
+use gudget::model::viewport::ViewportEvent;
 
 // Import the Plots the 3D Models and the Unit of the Examples======================================
 use crate::examples::text_input::LengthUnit;
@@ -1006,7 +1006,7 @@ impl Program {
     //==============================================================================================
     // Function Name: get_model
     //   Description: Show the gear with controls and a legend in its corners.
-    //     Edit Date: Dec 30th, 2026.
+    //     Edit Date: Dec 31st, 2026.
     //==============================================================================================
     fn get_model(&self) -> Element<'_, Message> {
         let toggle = get_pill_toggle(
@@ -1029,8 +1029,7 @@ impl Program {
 
         // Show the Note and the Legend Only Where They Leave the Controls Free=====================
         let chips = responsive(|size| {
-            let note =
-                (size.width >= NOTE_VIEW_WIDTH).then(|| get_note_stack(&["Steel", "One Piece"]));
+            let note = (size.width >= NOTE_VIEW_WIDTH).then(|| get_note_chip("Solid Steel"));
             let legend = (size.width >= LEGEND_VIEW_WIDTH)
                 .then(|| get_legend_chip(PICKED_COLOR, "Picked Face"));
             let chips = row![note, legend]

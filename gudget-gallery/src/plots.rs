@@ -12,17 +12,17 @@ use iced::widget::image::Handle;
 use ndarray::Array2;
 
 // Import the Plots=================================================================================
-use gudget_plot::category_heatmap::{get_category_heatmap_handle, get_graded_heatmap_handle};
-use gudget_plot::chart::{
+use gudget::plot::category_heatmap::{get_category_heatmap_handle, get_graded_heatmap_handle};
+use gudget::plot::chart::{
     AxisLabels, CategorySpec, ChartStyle, GradedSpec, HeatmapSpec, MarkerStyle, PlotWindow,
     empty_handle,
 };
-use gudget_plot::colormap::ColorMap;
-use gudget_plot::heatmap::get_heatmap_handle;
-use gudget_plot::line_plot::get_line_plot_handle;
-use gudget_plot::marker::MarkerType;
-use gudget_plot::note::get_noted_handle;
-use gudget_plot::scatter_plot::{ScatterPlotData, ScatterPoint, get_scatter_plot_handle};
+use gudget::plot::colormap::ColorMap;
+use gudget::plot::heatmap::get_heatmap_handle;
+use gudget::plot::line_plot::get_line_plot_handle;
+use gudget::plot::marker::MarkerType;
+use gudget::plot::note::get_noted_handle;
+use gudget::plot::scatter_plot::{ScatterPlotData, ScatterPoint, get_scatter_plot_handle};
 
 //==================================================================================================
 // Constants

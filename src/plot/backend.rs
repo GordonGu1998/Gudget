@@ -16,7 +16,7 @@ use plotters_backend::{
 };
 
 // Import the Typeface from the Gudget Library======================================================
-use gudget::fonts::{BOLD_BYTES, REGULAR_BYTES};
+use crate::fonts::{BOLD_BYTES, REGULAR_BYTES};
 
 //==================================================================================================
 // Constants

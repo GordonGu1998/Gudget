@@ -8,15 +8,15 @@ use std::sync::Arc;
 use iced::{Element, Theme};
 
 // Import the 3D View===============================================================================
-use gudget_model::highlight::Highlights;
-use gudget_model::mesh::Mesh3D;
-use gudget_model::model_view::{ModelDisplay, ModelView, ViewParts};
-use gudget_model::render_backend::RenderBackend;
-use gudget_model::viewport::ViewportEvent;
+use gudget::model::highlight::Highlights;
+use gudget::model::mesh::Mesh3D;
+use gudget::model::model_view::{ModelDisplay, ModelView, ViewParts};
+use gudget::model::render_backend::RenderBackend;
+use gudget::model::viewport::ViewportEvent;
 
 // Import the Colors of the Theme and the Gear======================================================
 use crate::model::{GearShape, get_gear};
-use gudget_plot::chart::ChartStyle;
+use gudget::plot::chart::ChartStyle;
 
 //==================================================================================================
 // Constants

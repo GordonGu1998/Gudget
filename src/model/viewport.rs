@@ -7,11 +7,11 @@ use iced::widget::canvas::{self, Action, Frame, Geometry, Path, Stroke, Text};
 use iced::{Color, Event, Pixels, Point, Rectangle, Renderer, Theme, alignment, keyboard};
 
 // Import the Fonts from the Gudget Library=========================================================
-use gudget::fonts;
+use crate::fonts;
 
 // Import the Camera and the Operations on Vectors==================================================
-use crate::camera::{Camera, get_axes};
-use crate::vector::dot;
+use super::camera::{Camera, get_axes};
+use super::vector::dot;
 
 //==================================================================================================
 // Constants
@@ -118,7 +118,7 @@ pub enum ViewportEvent {
 // Declare the Layer over the Model That Takes the Mouse and Draws the Triad of the Axes============
 /// The layer over a model that takes the mouse and draws the axes.
 ///
-/// [`ModelView`](crate::model_view::ModelView) already contains it.
+/// [`ModelView`](super::model_view::ModelView) already contains it.
 pub struct Viewport3D<'a, Message> {
     // Define the Camera Whose Axes the Triad Shows=================================================
     /// The camera whose directions the axes show.

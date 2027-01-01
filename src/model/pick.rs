@@ -2,9 +2,9 @@
 // Import
 //==================================================================================================
 // Import the Model the Camera and the Operations on Vectors========================================
-use crate::camera::{Camera, FOV_Y, get_axes, get_eye, get_view_projection, transform};
-use crate::mesh::Mesh3D;
-use crate::vector::{cross, dot, normalize, sub};
+use super::camera::{Camera, FOV_Y, get_axes, get_eye, get_view_projection, transform};
+use super::mesh::Mesh3D;
+use super::vector::{cross, dot, normalize, sub};
 
 //==================================================================================================
 // Constants

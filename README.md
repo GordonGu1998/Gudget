@@ -1,17 +1,31 @@
 <h1 align="center">Gudget</h1>
 
-<p align="center"><b>Widgets, plots and 3D views for desktop programs in Rust.</b><br>Built on <a href="https://github.com/iced-rs/iced">Iced</a> 0.14, in a light and a dark theme.</p>
+<p align="center"><b>Widgets, plots, and 3D views for desktop programs in Rust.</b><br>Built on <a href="https://github.com/iced-rs/iced">Iced</a> 0.14 with cohesive light and dark themes.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Iced-0.14-2563EB?style=flat-square" alt="Iced 0.14">
+  <img src="https://img.shields.io/badge/Rust-2024-1C1D21?style=flat-square" alt="Rust 2024">
+  <img src="https://img.shields.io/badge/unsafe-forbid-16A34A?style=flat-square" alt="unsafe forbid">
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-6B7280?style=flat-square" alt="MIT or Apache-2.0 license"></a>
+</p>
 
 <p align="center"><a href="#highlights">Highlights</a> · <a href="#widgets">Widgets</a> · <a href="#install">Install</a> · <a href="#first-window">First Window</a> · <a href="#examples">Examples</a></p>
 
 <p align="center"><img src="assets/readme/program.png" width="820" alt="A gear designer in the light and the dark theme"></p>
+
+**Gudget** is a unified desktop UI toolkit for Rust built on [Iced](https://github.com/iced-rs/iced), designed for applications, especially technical, scientific, and engineering tools, that demand a cohesive, precision interface without assembling a design system from scratch. While crates like `iced_aw` provide useful standalone widgets, they leave visual consistency, form alignment, input confirmation, adaptive layouts, and visualization to each app, often forcing developers to stitch together mismatched widget, plotting, and 3D libraries. Gudget closes those gaps with one intentional, opinionated design language featuring light and dark themes, blue or purple accents, embedded Inter typography, and Lucide icons. It covers window layouts, menu bars, unit-aware forms with live numeric feedback, pickers, tables, and dialogs, alongside optional Cargo features for interactive 2D heatmaps and 1D plots (`plot`) and GPU/CPU 3D mesh views (`model`). Every widget is a plain function returning a standard Iced `Element`, so you enable only the features you need and compose them freely with stock Iced widgets.
+
+- **Opinionated, verified look:** Fixed design tokens with contrast-checked light and dark themes (≥ 4.5:1), blue or purple accents, embedded Inter typography, and Lucide icons. Built for visual consistency rather than per-widget color overrides.
+- **Precision desktop ergonomics:** Auto-aligned unit forms, live numeric input confirmation (pending, confirmed, and rejected states), Enter/Tab/Escape keyboard handling, viewport-aware popovers, and adaptive layouts that stay intact down to compact windows (`960 × 640`).
+- **Integrated 2D plots & 3D views:** Optional `plot` (`gudget::plot`) and `model` (`gudget::model`) features share the same theme and typeface, adding live cursor readouts, colorbars, face/edge picking, and GPU rendering with CPU software fallback.
+- **Safe & modular:** `#![forbid(unsafe_code)]`, panic-free library code (`unwrap`, `expect`, and `panic!` denied), and plain function widgets that mix seamlessly with stock Iced.
 
 ## Highlights
 
 <table>
 <tr>
 <td width="419">
-<b>2D Heatmap</b><br>Any <code>ndarray</code> table with axes, units and a labeled colorbar.<br><br>
+<b>2D Heatmap</b><br>Any <code>ndarray</code> table with labeled axes, units, and a matching colorbar.<br><br>
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/heatmap-dark.png">
 <img src="assets/readme/heatmap-light.png" width="392" alt="2D Heatmap">
@@ -45,7 +59,7 @@ ChartView::new(&chart).into()
 </tr>
 <tr>
 <td width="419">
-<b>1D Plot</b><br>Lines with a legend, linear or logarithmic axes, and the values under the mouse.<br><br>
+<b>1D Plot</b><br>Multi-series line plots with legends, linear or log axes, and live cursor readouts.<br><br>
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/line-plot-dark.png">
 <img src="assets/readme/line-plot-light.png" width="392" alt="1D Plot">
@@ -79,7 +93,7 @@ ChartView::new(&chart).into()
 </tr>
 <tr>
 <td width="419">
-<b>3D View</b><br>Turn, move and zoom a mesh, click its faces, color it by values.<br><br>
+<b>3D View</b><br>Orbit, pan, and zoom a 3D mesh, pick faces or edges, and color by scalar values on GPU or CPU.<br><br>
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/gear-dark.gif">
 <img src="assets/readme/gear-light.gif" width="392" alt="3D View">
@@ -114,7 +128,7 @@ self.model.get_view(
 </tr>
 <tr>
 <td width="419">
-<b>Forms with Units</b><br>Labels, boxes and units line up by themselves.<br><br>
+<b>Forms with Units</b><br>Aligned labels, inputs, and unit selectors with live validation and amber pending, green confirmed, and red rejected feedback.<br><br>
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/form-dark.png">
 <img src="assets/readme/form-light.png" width="392" alt="Forms with Units">
@@ -236,26 +250,36 @@ Click a name to see its full code.
 </tr>
 </table>
 
-More in the gallery: dropdown with search, navigation bars, cards, scatter plot and heatmap of categories.
+Also included in the interactive gallery: searchable dropdowns, navigation bars, cards, scatter plots, and categorical heatmaps. Clone the repo and run `cargo run` to explore every widget beside its copyable source code.
 
 ## Install
+
+Add `gudget` once and enable optional features only for what your application uses:
+
+| Feature | Enables |
+|---|---|
+| *(default)* | Themes, embedded Inter font, Lucide icons, window layouts, forms, pickers, tables, menus, and dialogs |
+| `plot` | `gudget::plot`, with 2D heatmaps, 1D line and scatter plots, colorbars, and live cursor readouts |
+| `model` | `gudget::model`, with an interactive GPU/CPU 3D mesh viewer, face/edge picking, and highlighting (enables `plot`) |
+| `full` | All optional features (`plot` and `model`) |
 
 ```toml
 [dependencies]
 iced = "0.14"
+
+# Core widgets only
 gudget = { git = "https://github.com/GordonGu1998/Gudget" }
 
-# Only for plots
-gudget-plot = { git = "https://github.com/GordonGu1998/Gudget" }
-
-# Only for 3D views
-gudget-model = { git = "https://github.com/GordonGu1998/Gudget" }
+# With 2D plots and 3D views
+# gudget = { git = "https://github.com/GordonGu1998/Gudget", features = ["plot", "model"] }
 ```
+
+> **Note:** When using the `plot` feature, call `gudget::plot::backend::register_plot_fonts()` once at startup so plot titles and axes render in Inter.
 
 ## First Window
 
-A widget is a function. It takes the values to show and the message to send, and returns an Iced
-element, so it mixes freely with the widgets of Iced.
+Every widget is a plain function: pass the state to display and the messages to emit, and it returns
+a standard Iced `Element` that composes freely with stock Iced widgets.
 
 ```rust,no_run
 use gudget::button::get_primary_button;
@@ -302,21 +326,23 @@ fn main() -> iced::Result {
 
 ## Examples
 
-The gallery shows every widget beside the code that draws it, ready to copy:
+Run the interactive gallery to explore every widget beside the code that draws it, ready to copy:
 
 ```bash
+git clone https://github.com/GordonGu1998/Gudget
+cd Gudget
 cargo run
 ```
 
-Small programs to start from:
+Focused starter examples:
 
-| Command | Shows |
-|---|---|
-| `cargo run --example first_window` | A card with a button |
-| `cargo run --example form` | Text boxes, a unit, a dropdown and a slider |
-| `cargo run --example heatmap` | A 2D heatmap with its colorbar and the values under the mouse |
-| `cargo run --example line_plot` | A 1D plot with two lines |
-| `cargo run --example gear` | A 3D view of a gear |
+| Command | Source | Shows |
+|---|---|---|
+| `cargo run --example first_window` | <a href="gudget-gallery/examples/first_window.rs">first_window.rs</a> | A card with a button |
+| `cargo run --example form` | <a href="gudget-gallery/examples/form.rs">form.rs</a> | Validated inputs, a unit selector, a dropdown, and a slider |
+| `cargo run --example heatmap` | <a href="gudget-gallery/examples/heatmap.rs">heatmap.rs</a> | A 2D heatmap with a colorbar and live cursor readouts |
+| `cargo run --example line_plot` | <a href="gudget-gallery/examples/line_plot.rs">line_plot.rs</a> | A multi-series 1D line plot |
+| `cargo run --example gear` | <a href="gudget-gallery/examples/gear.rs">gear.rs</a> | An interactive 3D gear view |
 
 <details>
 <summary><b>All modules</b></summary>
@@ -327,42 +353,42 @@ Small programs to start from:
 
 | Module | Content |
 |---|---|
-| `button` | Main, quiet and on/off buttons, reset, undo and show/hide |
-| `choice` | Radio buttons and switches |
-| `form` | Rows with a label: text box with a unit, stepper, dropdown, search, sliders, checkbox, text of several lines |
-| `entry` | Reading and checking the number of a text box |
-| `date`, `color` | Date picker and color picker |
-| `table` | Numbered rows to edit, add and delete |
-| `card`, `tile` | Cards with a title and actions, large tiles to choose from |
-| `bar`, `menu` | Navigation bars at the bottom, the top and the side, menu bar |
-| `page` | Joins the bars and the page into a window |
-| `dialog`, `progress` | Questions and running operations over the window, progress bar |
-| `help` | Tooltips, information icons, warnings |
-| `pill`, `overlay` | Switches, small menus and legends over a plot |
-| `theme`, `style`, `sizes`, `fonts` | Light and dark theme with a blue or purple accent, styles, sizes, and the typeface Inter with the icons |
+| `button` | Primary, quiet, and toggle buttons, plus reset, undo, and visibility controls |
+| `choice` | Radio groups and switches |
+| `form` | Aligned rows with labels, unit inputs, steppers, dropdowns, search, sliders, checkboxes, and multi-line text areas |
+| `entry` | Parsing, formatting, and validating numeric inputs |
+| `date`, `color` | Popover calendar date picker and HSV/hex color picker |
+| `table` | Editable numbered tables with add and delete controls |
+| `card`, `tile` | Titled cards with header actions and selectable option tiles |
+| `bar`, `menu` | Top, side, and bottom navigation bars and in-window menu bars |
+| `page` | Window frames, adaptive split rows, and focus confirmation |
+| `dialog`, `progress` | Modal confirmation and progress dialogs over a dimmed backdrop, plus progress bars |
+| `help` | Tooltips, info icons, and inline status messages |
+| `pill`, `overlay` | Floating controls, corner menus, notes, and legends over plots |
+| `theme`, `style`, `sizes`, `fonts` | Light and dark themes with blue or purple accents, shared styles, layout sizes, embedded Inter fonts, and Lucide icons |
 
-**`gudget-plot`**
+**`gudget::plot`** *(feature `plot`)*
 
 | Module | Content |
 |---|---|
-| `heatmap`, `category_heatmap` | Heatmap of an `ndarray` table, of values or of named categories |
-| `line_plot`, `scatter_plot` | Lines with a legend and markers, named dots on logarithmic axes |
-| `colormap`, `colorbar` | Viridis, Plasma, Inferno and Jet, and a colorbar for any view |
-| `chart` | Titles, axes and labels for charts of your own |
+| `heatmap`, `category_heatmap` | Numerical and categorical heatmaps from `ndarray` tables |
+| `line_plot`, `scatter_plot` | Multi-series line plots with legends and markers, plus log-scale scatter plots |
+| `colormap`, `colorbar` | Viridis, Plasma, Inferno, and Jet colormaps, plus standalone colorbars |
+| `chart`, `backend` | Shared titles, axes, labels, and font registration for custom plots |
 | `axis` | Linear and logarithmic scales |
-| `chart_view`, `reading` | Shows a plot with the values under the mouse, or reads them for your own view |
-| `allocated_image` | Shows a picture without flicker |
+| `chart_view`, `reading` | Interactive plot view with live cursor readouts and hit queries |
+| `allocated_image` | Flicker-free cached image widget |
 
-A plot is an image. Draw it when its data change, keep the chart or the handle, and show it in `view`.
+Plots render to cached image handles when data change, so `view` displays them with zero per-frame redraw cost.
 
-**`gudget-model`**
+**`gudget::model`** *(feature `model`)*
 
 | Module | Content |
 |---|---|
-| `model_view` | The 3D view. Title, axes, Fit button, help and picking are optional |
-| `mesh`, `triangle_mesh` | Triangles with faces and colors, also from loose triangles as in an STL file |
-| `highlight`, `pick` | Colors of single faces and edges, and what is under the mouse |
-| `render_backend` | Draws on the graphics card, or on the processor where there is none |
+| `model_view` | Interactive 3D viewport with optional title, axes, Fit button, help tooltip, and picking |
+| `mesh`, `triangle_mesh` | Indexed face/edge meshes and conversion from loose triangles such as STL files |
+| `highlight`, `pick` | Per-face and per-edge highlighting and cursor hit testing |
+| `render_backend` | Hardware GPU rendering with automatic CPU software fallback |
 
 </details>
 

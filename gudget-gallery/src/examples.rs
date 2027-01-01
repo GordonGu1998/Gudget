@@ -8,7 +8,7 @@ use iced::{Element, Theme};
 use gudget::Icon;
 
 // Import the Choice between the Graphics Card and the Processor====================================
-use gudget_model::render_backend::RenderBackend;
+use gudget::model::render_backend::RenderBackend;
 
 //==================================================================================================
 // Options

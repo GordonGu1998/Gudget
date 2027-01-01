@@ -13,11 +13,11 @@ use gudget::overlay::get_overlay;
 use gudget::pill::get_corner_menu;
 
 // Import the Heatmap===============================================================================
-use gudget_plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow};
-use gudget_plot::chart_view::ChartView;
-use gudget_plot::colormap::ColorMap;
-use gudget_plot::heatmap::get_heatmap_chart;
-use gudget_plot::reading::Chart;
+use gudget::plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow};
+use gudget::plot::chart_view::ChartView;
+use gudget::plot::colormap::ColorMap;
+use gudget::plot::heatmap::get_heatmap_chart;
+use gudget::plot::reading::Chart;
 
 //==================================================================================================
 // Constants

@@ -8,10 +8,10 @@ use plotters::prelude::{Cartesian2d, DrawingArea, DrawingBackend, FontStyle, RGB
 use plotters::style::Color;
 
 // Import the Axis with Its Labels==================================================================
-use crate::axis::{Axis, MAX_LABEL_COUNT, Scale};
+use super::axis::{Axis, MAX_LABEL_COUNT, Scale};
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
-use crate::chart::{
+use super::chart::{
     AXIS_TITLE_SIZE, AxisLabels, PlotResult, TICK_LABEL_SIZE, get_plot_font, get_x_label_count,
     get_y_label_area,
 };

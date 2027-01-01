@@ -2,24 +2,24 @@
 // Import
 //==================================================================================================
 // Import the Plots under Test======================================================================
-use gudget_gallery::plots::{PlotKind, get_plot_handle};
-use gudget_gallery::program::{Message, Part, Program};
-use gudget_plot::axis::Scale;
-use gudget_plot::category_heatmap::{get_category_heatmap_handle, get_graded_heatmap_handle};
-use gudget_plot::chart::{
+use gudget::plot::axis::Scale;
+use gudget::plot::category_heatmap::{get_category_heatmap_handle, get_graded_heatmap_handle};
+use gudget::plot::chart::{
     AxisLabels, CategorySpec, ChartStyle, GradedSpec, HeatmapSpec, MarkerStyle, PlotWindow,
     get_rgba_handle,
 };
-use gudget_plot::chart_view::ChartView;
-use gudget_plot::colorbar::{Colorbar, get_center_shift};
-use gudget_plot::colormap::ColorMap;
-use gudget_plot::heatmap::{get_heatmap_chart, get_heatmap_handle};
-use gudget_plot::label::{format_axis_value, get_colorbar_ticks, get_label_text};
-use gudget_plot::line_plot::{Line, LinesSpec, get_line_plot_handle, get_lines_chart};
-use gudget_plot::marker::MarkerType;
-use gudget_plot::note::get_noted_handle;
-use gudget_plot::reading::{Chart, Reading};
-use gudget_plot::scatter_plot::{ScatterPlotData, ScatterPoint, get_scatter_plot_handle};
+use gudget::plot::chart_view::ChartView;
+use gudget::plot::colorbar::{Colorbar, get_center_shift};
+use gudget::plot::colormap::ColorMap;
+use gudget::plot::heatmap::{get_heatmap_chart, get_heatmap_handle};
+use gudget::plot::label::{format_axis_value, get_colorbar_ticks, get_label_text};
+use gudget::plot::line_plot::{Line, LinesSpec, get_line_plot_handle, get_lines_chart};
+use gudget::plot::marker::MarkerType;
+use gudget::plot::note::get_noted_handle;
+use gudget::plot::reading::{Chart, Reading};
+use gudget::plot::scatter_plot::{ScatterPlotData, ScatterPoint, get_scatter_plot_handle};
+use gudget_gallery::plots::{PlotKind, get_plot_handle};
+use gudget_gallery::program::{Message, Part, Program};
 
 // Import Components from the Iced and the Ndarray Library==========================================
 use iced::widget::{container, image::Handle};

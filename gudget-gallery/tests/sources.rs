@@ -51,7 +51,7 @@ fn read_sources(folder: &str) -> Vec<(PathBuf, String)> {
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 fn read_library() -> Vec<(PathBuf, String)> {
-    ["src", "gudget-model/src", "gudget-plot/src"]
+    ["src", "src/model", "src/plot"]
         .into_iter()
         .flat_map(read_sources)
         .collect()
@@ -111,8 +111,8 @@ fn sources_follow_the_format() {
     let mut faults = Vec::new();
     for folder in [
         "src",
-        "gudget-model/src",
-        "gudget-plot/src",
+        "src/model",
+        "src/plot",
         "gudget-gallery/examples",
         "gudget-gallery/src",
         "gudget-gallery/src/examples",
@@ -226,18 +226,47 @@ fn every_field_and_choice_has_a_comment() {
 
 #[test]
 fn no_module_needs_itself() {
-    for folder in ["src", "gudget-model/src", "gudget-plot/src"] {
+    for (folder, prefix) in [
+        ("src", "crate::"),
+        ("src/model", "super::"),
+        ("src/plot", "super::"),
+    ] {
         // Collect the Modules Each Module Imports==================================================
         let modules = read_sources(folder).into_iter().map(|(path, source)| {
             let name = path.file_stem().expect("a name").to_string_lossy();
             let is_code = |line: &&str| !line.trim_start().starts_with("//");
             let uses = source.lines().filter(is_code).filter_map(|line| {
-                let start = line.find("crate::")? + "crate::".len();
+                let start = line.find(prefix)? + prefix.len();
                 get_words(&line[start..]).next().map(str::to_owned)
             });
             (name.into_owned(), uses.collect::<Vec<String>>())
         });
-        let mut modules: Vec<_> = modules.filter(|(name, _)| name != "lib").collect();
+        let mut modules: Vec<_> = modules
+            .filter(|(name, _)| name != "lib" && name != "mod")
+            .collect();
+
+        // Keep Core Widgets Free of Plots and 3D Views and Plots Free of 3D Views==================
+        for (name, uses) in &modules {
+            if folder == "src" {
+                assert!(
+                    !uses.iter().any(|u| u == "plot" || u == "model"),
+                    "src/{name}.rs imports optional module"
+                );
+            }
+        }
+        if folder == "src/plot" {
+            for (path, source) in read_sources(folder) {
+                let is_code = |line: &&str| !line.trim_start().starts_with("//");
+                assert!(
+                    !source
+                        .lines()
+                        .filter(is_code)
+                        .any(|l| l.contains("crate::model")),
+                    "{} imports model",
+                    path.display()
+                );
+            }
+        }
 
         // Take Away Every Module Which Needs None of the Others until Nothing Changes==============
         let mut num_module = usize::MAX;
@@ -256,7 +285,7 @@ fn library_names_no_program() {
     for (path, source) in read_library() {
         // Let the Graphics Card Call a Corner by the Name Its Library Gives It=====================
         let is_shader = path.extension().is_some_and(|end| end == "wgsl")
-            || path.ends_with("gudget-model/src/model_gpu.rs");
+            || path.ends_with("src/model/model_gpu.rs");
         for word in get_words(&source).flat_map(|word| word.split('_')) {
             let word = word.to_lowercase();
             let is_foreign = PROGRAM_WORDS.split_whitespace().any(|other| other == word)

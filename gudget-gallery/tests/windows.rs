@@ -300,12 +300,9 @@ fn the_smallest_window_keeps_every_control_whole() {
         let axes = find(&mut small, "Axes");
         let legend = find(&mut small, "Picked Face");
         assert!(axes.x + axes.width < legend.x, "{axes:?} {legend:?}");
-        assert!(
-            small.find("Steel\nOne Piece").is_err(),
-            "the note is hidden"
-        );
+        assert!(small.find("Solid Steel").is_err(), "the note is hidden");
         let mut large = open(LARGE, gallery.view());
-        assert!(large.find("Steel\nOne Piece").is_ok(), "the note is shown");
+        assert!(large.find("Solid Steel").is_ok(), "the note is shown");
         let mut tiny = open(Size::new(840.0, 600.0), gallery.view());
         assert!(tiny.find("Picked Face").is_err(), "the legend is hidden");
     }

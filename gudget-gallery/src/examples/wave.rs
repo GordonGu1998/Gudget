@@ -13,15 +13,15 @@ use gudget::overlay::{OVERLAY_GAP, get_overlay};
 use gudget::pill::get_corner_menu;
 
 // Import the 3D View===============================================================================
-use gudget_model::mesh::Mesh3D;
-use gudget_model::model_view::{ModelDisplay, ModelView, ViewParts};
-use gudget_model::render_backend::RenderBackend;
-use gudget_model::viewport::ViewportEvent;
+use gudget::model::mesh::Mesh3D;
+use gudget::model::model_view::{ModelDisplay, ModelView, ViewParts};
+use gudget::model::render_backend::RenderBackend;
+use gudget::model::viewport::ViewportEvent;
 
 // Import the Colors of the Theme and the Colorbar==================================================
-use gudget_plot::chart::ChartStyle;
-use gudget_plot::colorbar::{Colorbar, get_center_shift};
-use gudget_plot::colormap::ColorMap;
+use gudget::plot::chart::ChartStyle;
+use gudget::plot::colorbar::{Colorbar, get_center_shift};
+use gudget::plot::colormap::ColorMap;
 
 // Import the Wave==================================================================================
 use crate::model::get_wave;

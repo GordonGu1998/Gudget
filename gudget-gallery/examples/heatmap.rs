@@ -14,12 +14,12 @@ use gudget::fonts;
 use gudget::theme::{ThemeOption, get_window_style};
 
 // Import the Heatmap===============================================================================
-use gudget_plot::backend::register_plot_fonts;
-use gudget_plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow};
-use gudget_plot::chart_view::ChartView;
-use gudget_plot::colormap::ColorMap;
-use gudget_plot::heatmap::get_heatmap_chart;
-use gudget_plot::reading::Chart;
+use gudget::plot::backend::register_plot_fonts;
+use gudget::plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow};
+use gudget::plot::chart_view::ChartView;
+use gudget::plot::colormap::ColorMap;
+use gudget::plot::heatmap::get_heatmap_chart;
+use gudget::plot::reading::Chart;
 
 //==================================================================================================
 // State

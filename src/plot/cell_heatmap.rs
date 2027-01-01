@@ -12,13 +12,13 @@ use plotters::style::Color;
 use plotters::style::text_anchor::VPos;
 
 // Import the Bitmap Backend That Draws the Text with the Corrected Glyph Placement=================
-use crate::backend::PlotBackend;
+use super::backend::PlotBackend;
 
 // Import the Text of a Label from the Label Module=================================================
-use crate::label::format_axis_value;
+use super::label::format_axis_value;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
-use crate::chart::{
+use super::chart::{
     AXIS_TITLE_SIZE, AxisLabels, CHART_MARGIN, COLORBAR_BAR_WIDTH, COLORBAR_MARGIN_LEFT,
     COLORBAR_MARGIN_RIGHT, ChartStyle, PlotError, PlotResult, PlotWindow, TICK_LABEL_SIZE,
     TITLE_GAP, X_LABEL_AREA_SIZE, check_range, crop_to_square, get_area_shares, get_chart_builder,
@@ -27,7 +27,7 @@ use crate::chart::{
 };
 
 // Import the Pixel Edges of the Cells from the Cell Edges Module===================================
-use crate::cell_edges::CellEdges;
+use super::cell_edges::CellEdges;
 
 //==================================================================================================
 // Interface

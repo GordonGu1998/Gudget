@@ -17,7 +17,7 @@ use gudget::form::FORM_GAP;
 use gudget::help::{get_info_icon, get_tip};
 use gudget::menu::{Menu, MenuItem, get_menu_bar};
 use gudget::page::{Frame, get_frame, get_page_row};
-use gudget::pill::get_segmented_pill;
+use gudget::pill::{get_note_stack, get_segmented_pill};
 use gudget::sizes::{FORM_MIN_WIDTH, PAGE_MIN_GAP};
 use gudget::style::{get_menu_style, get_nav_button_style, get_primary_button_style};
 use gudget::theme::{Accent, ThemeOption, get_accent_text, get_window_color};
@@ -876,4 +876,14 @@ fn system_theme_follows_the_system() {
             option.resolve(Mode::None)
         );
     }
+}
+
+#[test]
+fn a_note_stack_joins_its_lines() {
+    let size = Size::new(300.0, 200.0);
+    let mut single = open(size, get_note_stack(&["One"]));
+    let one = single.find("One").expect("one").bounds();
+    let mut stacked = open(size, get_note_stack(&["One", "Two"]));
+    let two = stacked.find("One\nTwo").expect("two").bounds();
+    assert!(two.height > one.height, "{one:?} {two:?}");
 }

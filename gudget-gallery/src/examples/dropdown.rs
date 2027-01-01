@@ -9,7 +9,7 @@ use iced::widget::combo_box;
 use gudget::form::{
     FORM_ROW_SPACING, FormRow, get_dropdown_group, get_form, get_search_dropdown,
 };
-use gudget_plot::colormap::ColorMap;
+use gudget::plot::colormap::ColorMap;
 
 //==================================================================================================
 // Constants

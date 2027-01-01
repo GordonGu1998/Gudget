@@ -11,21 +11,21 @@ use rayon::prelude::*;
 use ndarray::Array2;
 
 // Import the Test of a Flat Field from the Label Module============================================
-use crate::label::ColorScale;
+use super::label::ColorScale;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
-use crate::chart::{
+use super::chart::{
     AxisLabels, ChartStyle, HeatmapSpec, PlotError, PlotResult, PlotWindow, check_range,
     empty_handle,
 };
 
 // Import the Colorbar and the Drawing of the Cells beside It=======================================
-use crate::axis::{Axis, Scale};
-use crate::cell_heatmap::get_cell_heatmap_handle;
-use crate::colorbar_spec::ColorbarSpec;
+use super::axis::{Axis, Scale};
+use super::cell_heatmap::get_cell_heatmap_handle;
+use super::colorbar_spec::ColorbarSpec;
 
 // Import the Values behind a Drawn Plot============================================================
-use crate::reading::{Chart, ChartData, Content, Name, TableValues};
+use super::reading::{Chart, ChartData, Content, Name, TableValues};
 
 //==================================================================================================
 // Constants
@@ -157,7 +157,7 @@ pub fn get_heatmap_handle(
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 /// Draws a heatmap that also shows the values under the mouse. Show it with
-/// [`ChartView`](crate::chart_view::ChartView).
+/// [`ChartView`](super::chart_view::ChartView).
 ///
 /// The first index of `data` runs along X and the second along Y. A cell that is not finite stays
 /// empty. `colorbar` is the caption of the colorbar, or `None` for no colorbar.

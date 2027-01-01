@@ -13,19 +13,19 @@ use plotters::prelude::{ChartBuilder, DrawingBackend, FontStyle, RGBColor, Recta
 use plotters::style::Color;
 
 // Import the Options from the Colormap Module======================================================
-use crate::colormap::ColorMap;
+use super::colormap::ColorMap;
 
 // Import the Scale of the Colors from the Label Module=============================================
-use crate::label::ColorScale;
+use super::label::ColorScale;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
-use crate::chart::{
+use super::chart::{
     AXIS_TITLE_SIZE, COLORBAR_CAPTION_GAP, COLORBAR_CAPTION_SIZE, COLORBAR_MARGIN_LEFT,
     COLORBAR_MARGIN_RIGHT, PlotResult, TICK_LABEL_SIZE, X_LABEL_AREA_SIZE, get_plot_font,
 };
 
 // Import the Panel beside a Heatmap Which the Colorbar Implements==================================
-use crate::cell_heatmap::SidePanel;
+use super::cell_heatmap::SidePanel;
 
 //==================================================================================================
 // State

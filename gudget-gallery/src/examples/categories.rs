@@ -9,10 +9,10 @@ use iced::{Element, Theme};
 use ndarray::Array2;
 
 // Import the Heatmap of Categories=================================================================
-use gudget_plot::allocated_image::AllocatedImage;
-use gudget_plot::category_heatmap::get_category_heatmap_handle;
-use gudget_plot::chart::{AxisLabels, CategorySpec, ChartStyle, PlotWindow, empty_handle};
-use gudget_plot::colormap::ColorMap;
+use gudget::plot::allocated_image::AllocatedImage;
+use gudget::plot::category_heatmap::get_category_heatmap_handle;
+use gudget::plot::chart::{AxisLabels, CategorySpec, ChartStyle, PlotWindow, empty_handle};
+use gudget::plot::colormap::ColorMap;
 
 //==================================================================================================
 // Constants

@@ -33,7 +33,7 @@ use gudget::page::{Frame, get_frame};
 use gudget::style::{get_card_style, get_scrollbar_style};
 
 // Import the Choice between the Graphics Card and the Processor====================================
-use gudget_model::render_backend::get_render_backend;
+use gudget::model::render_backend::get_render_backend;
 
 // Import the Examples and the Program==============================================================
 use crate::code::{CODE_FONT, get_clean_source, get_spans};

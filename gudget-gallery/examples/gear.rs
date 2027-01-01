@@ -14,10 +14,10 @@ use gudget::fonts;
 use gudget::theme::{ThemeOption, get_window_style};
 
 // Import the 3D View===============================================================================
-use gudget_model::mesh::Mesh3D;
-use gudget_model::model_view::{ModelDisplay, ModelView, ViewParts};
-use gudget_model::render_backend::{RenderBackend, get_render_backend};
-use gudget_model::viewport::ViewportEvent;
+use gudget::model::mesh::Mesh3D;
+use gudget::model::model_view::{ModelDisplay, ModelView, ViewParts};
+use gudget::model::render_backend::{RenderBackend, get_render_backend};
+use gudget::model::viewport::ViewportEvent;
 
 // Import the Mesh of a Gear Which Any Mesh of Your Own Can Replace=================================
 use gudget_gallery::model::{GearShape, get_gear};

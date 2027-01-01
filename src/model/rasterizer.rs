@@ -5,13 +5,13 @@
 use rayon::prelude::*;
 
 // Import the Matrix and the Camera Functions=======================================================
-use crate::camera::{
+use super::camera::{
     Camera, Mat4, get_eye, get_line_depth_bias, get_view_axes, get_view_projection, transform,
 };
 
 // Import the Model and Its Colors==================================================================
-use crate::highlight::{Highlights, ModelColors};
-use crate::mesh::Mesh3D;
+use super::highlight::{Highlights, ModelColors};
+use super::mesh::Mesh3D;
 
 //==================================================================================================
 // Constants

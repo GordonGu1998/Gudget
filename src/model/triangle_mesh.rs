@@ -5,10 +5,10 @@
 use std::collections::HashMap;
 
 // Import the Vector Functions from the Vector Module===============================================
-use crate::vector::{cross, dot, normalize, sub};
+use super::vector::{cross, dot, normalize, sub};
 
 // Import the Mesh from the Mesh Module=============================================================
-use crate::mesh::{Mesh3D, SilhouetteEdge, get_empty_mesh, set_bounds};
+use super::mesh::{Mesh3D, SilhouetteEdge, get_empty_mesh, set_bounds};
 
 //==================================================================================================
 // Constants

@@ -2,21 +2,45 @@
 name = "gudget"
 version = "0.1.0"
 edition = "2024"
-description = "Theme, page layout and widgets shared by engineering programs built on Iced"
+rust-version = "1.90"
+description = "Unified desktop UI toolkit for Rust built on Iced, with cohesive light and dark themes, forms, pickers, tables, menus, dialogs, 2D plots, and 3D views"
 license = "(MIT OR Apache-2.0) AND OFL-1.1"
 repository = "https://github.com/GordonGu1998/Gudget"
 readme = "README.md"
-keywords = ["iced", "gui", "widgets", "theme"]
-categories = ["gui"]
+keywords = ["iced", "gui", "widgets", "plot", "3d"]
+categories = ["gui", "visualization", "graphics"]
+exclude = ["assets/readme/", ".github/", ".vscode/"]
 publish = false
 
+[package.metadata.docs.rs]
+all-features = true
+
 [workspace]
-members = ["gudget-gallery", "gudget-model", "gudget-plot"]
-default-members = [".", "gudget-gallery", "gudget-model", "gudget-plot"]
+members = ["gudget-gallery"]
+default-members = [".", "gudget-gallery"]
+
+[features]
+default = []
+plot = [
+    "iced/canvas",
+    "iced/image",
+    "dep:ab_glyph",
+    "dep:ndarray",
+    "dep:plotters",
+    "dep:plotters-backend",
+    "dep:rayon",
+]
+model = ["plot"]
+full = ["plot", "model"]
 
 [dependencies]
+ab_glyph = { version = "0.2.32", optional = true }
 iced = { version = "0.14.0", features = ["advanced"] }
 lucide-icons = "1.43.0"
+ndarray = { version = "0.17.2", optional = true }
+plotters = { version = "0.3.7", default-features = false, features = ["ab_glyph", "bitmap_backend"], optional = true }
+plotters-backend = { version = "0.3.7", optional = true }
+rayon = { version = "1.12.0", optional = true }
 
 [lints.rust]
 missing_docs = "warn"

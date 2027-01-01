@@ -11,11 +11,11 @@ use gudget::fonts;
 use gudget::theme::{ThemeOption, get_window_style};
 
 // Import the Line Plot=============================================================================
-use gudget_plot::backend::register_plot_fonts;
-use gudget_plot::chart::{AxisLabels, ChartStyle};
-use gudget_plot::chart_view::ChartView;
-use gudget_plot::line_plot::{Line, LinesSpec, get_lines_chart};
-use gudget_plot::reading::Chart;
+use gudget::plot::backend::register_plot_fonts;
+use gudget::plot::chart::{AxisLabels, ChartStyle};
+use gudget::plot::chart_view::ChartView;
+use gudget::plot::line_plot::{Line, LinesSpec, get_lines_chart};
+use gudget::plot::reading::Chart;
 
 //==================================================================================================
 // State

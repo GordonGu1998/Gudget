@@ -1362,8 +1362,13 @@ dependencies = [
 name = "gudget"
 version = "0.1.0"
 dependencies = [
+ "ab_glyph",
  "iced",
  "lucide-icons",
+ "ndarray",
+ "plotters",
+ "plotters-backend",
+ "rayon",
 ]
 
 [[package]]
@@ -1371,34 +1376,9 @@ name = "gudget-gallery"
 version = "0.0.0"
 dependencies = [
  "gudget",
- "gudget-model",
- "gudget-plot",
  "iced",
  "iced_test",
  "ndarray",
-]
-
-[[package]]
-name = "gudget-model"
-version = "0.1.0"
-dependencies = [
- "gudget",
- "gudget-plot",
- "iced",
- "rayon",
-]
-
-[[package]]
-name = "gudget-plot"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "gudget",
- "iced",
- "ndarray",
- "plotters",
- "plotters-backend",
- "rayon",
 ]
 
 [[package]]

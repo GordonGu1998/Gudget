@@ -12,7 +12,7 @@ use std::fmt::{self, Display, Formatter};
 use std::ops::Range;
 
 // Import the Labels of the Axes from the Label Module==============================================
-use crate::label::{LabelFormat, format_axis_value, get_reading_text};
+use super::label::{LabelFormat, format_axis_value, get_reading_text};
 
 //==================================================================================================
 // Constants

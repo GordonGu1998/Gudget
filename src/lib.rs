@@ -1,4 +1,4 @@
-//! Theme, page layout and widgets shared by engineering programs built on Iced.
+//! Unified desktop UI toolkit for Rust built on Iced, with cohesive light and dark themes.
 //!
 //! A widget takes only texts, numbers, choices and colors, and returns the message of the caller.
 //! No module here knows what a program computes.
@@ -89,6 +89,14 @@ mod whole;
 // Declare the Reading and Writing of Numbers in Text Boxes=========================================
 /// Checks for the numbers typed into a form.
 pub mod entry;
+
+// Declare the Optional Plots and 3D Views==========================================================
+/// Interactive GPU and CPU 3D mesh viewer with picking and highlighting (feature `model`).
+#[cfg(feature = "model")]
+pub mod model;
+/// Interactive 2D heatmaps, 1D line and scatter plots, and colorbars (feature `plot`).
+#[cfg(feature = "plot")]
+pub mod plot;
 
 //==================================================================================================
 // Import

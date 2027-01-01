@@ -11,14 +11,14 @@ use plotters::style::Color;
 use plotters::style::text_anchor::{HPos, Pos, VPos};
 
 // Import the Logarithmic Axis with Its Labels======================================================
-use crate::axes::{draw_axes, get_axis_label_area};
-use crate::axis::{Axis, Scale, get_power_text};
+use super::axes::{draw_axes, get_axis_label_area};
+use super::axis::{Axis, Scale, get_power_text};
 
 // Import the Bitmap Backend That Draws the Text with the Corrected Glyph Placement=================
-use crate::backend::PlotBackend;
+use super::backend::PlotBackend;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
-use crate::chart::{
+use super::chart::{
     AxisLabels, ChartStyle, PlotError, PlotResult, check_range, empty_handle, get_chart_builder,
     get_plot_font, get_rgb_buffer, get_rgba_handle, split_off_title,
 };

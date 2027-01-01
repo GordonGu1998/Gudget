@@ -14,17 +14,17 @@ use gudget::overlay::{OVERLAY_GAP, get_overlay};
 use gudget::pill::{get_corner_menu, get_segmented_pill};
 
 // Import the Colorbar and the Color Maps===========================================================
-use gudget_plot::chart::ChartStyle;
-use gudget_plot::colorbar::{Colorbar, get_center_shift};
-use gudget_plot::colormap::ColorMap;
+use gudget::plot::chart::ChartStyle;
+use gudget::plot::colorbar::{Colorbar, get_center_shift};
+use gudget::plot::colormap::ColorMap;
 
 // Import the 3D Model==============================================================================
-use gudget_model::highlight::{Highlights, Solids};
-use gudget_model::mesh::{Mesh3D, SilhouetteEdge, get_empty_mesh, push_triangle, set_bounds};
-use gudget_model::model_view::{ModelDisplay, ModelView, ViewParts};
-use gudget_model::render_backend::RenderBackend;
-use gudget_model::triangle_mesh::get_triangle_mesh;
-use gudget_model::viewport::ViewportEvent;
+use gudget::model::highlight::{Highlights, Solids};
+use gudget::model::mesh::{Mesh3D, SilhouetteEdge, get_empty_mesh, push_triangle, set_bounds};
+use gudget::model::model_view::{ModelDisplay, ModelView, ViewParts};
+use gudget::model::render_backend::RenderBackend;
+use gudget::model::triangle_mesh::get_triangle_mesh;
+use gudget::model::viewport::ViewportEvent;
 
 //==================================================================================================
 // Constants

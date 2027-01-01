@@ -7,9 +7,7 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [dependencies]
-gudget = { path = ".." }
-gudget-model = { path = "../gudget-model" }
-gudget-plot = { path = "../gudget-plot" }
+gudget = { path = "..", features = ["full"] }
 iced = { version = "0.14.0", features = ["advanced", "sysinfo"] }
 ndarray = "0.17.2"
 

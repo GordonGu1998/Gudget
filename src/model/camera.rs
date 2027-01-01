@@ -2,7 +2,7 @@
 // Import
 //==================================================================================================
 // Import the Operations on Vectors=================================================================
-use crate::vector::{cross, dot, normalize, rotate, scale, sub};
+use super::vector::{cross, dot, normalize, rotate, scale, sub};
 
 //==================================================================================================
 // Constants

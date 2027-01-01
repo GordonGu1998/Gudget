@@ -16,26 +16,26 @@ use plotters::style::text_anchor::VPos;
 use std::ops::Range;
 
 // Import the Colors of the Lines===================================================================
-use gudget::theme::get_line_colors;
+use crate::theme::get_line_colors;
 
 // Import the Bitmap Backend That Draws the Text with the Corrected Glyph Placement=================
-use crate::backend::PlotBackend;
+use super::backend::PlotBackend;
 
 // Import the Axes and Their Labels=================================================================
-use crate::axes::{draw_axes, get_axis_label_area};
-use crate::axis::{Axis, Scale};
-use crate::label::{get_flat_margin, is_flat_range};
-use crate::marker::MarkerType;
+use super::axes::{draw_axes, get_axis_label_area};
+use super::axis::{Axis, Scale};
+use super::label::{get_flat_margin, is_flat_range};
+use super::marker::MarkerType;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
-use crate::chart::{
+use super::chart::{
     AxisLabels, CHART_MARGIN, ChartStyle, MAX_MARK_SIZE, MarkerStyle, PlotResult, TICK_LABEL_SIZE,
     TITLE_GAP, check_range, draw_marker_series, get_area_shares, get_chart_builder, get_plot_font,
     get_rgb_buffer, get_rgb_color, get_rgba_handle, split_off_title,
 };
 
 // Import the Values behind a Drawn Plot============================================================
-use crate::reading::{Chart, ChartData, Content, LineValues, Name};
+use super::reading::{Chart, ChartData, Content, LineValues, Name};
 
 //==================================================================================================
 // Constants
@@ -536,7 +536,7 @@ fn try_get_lines_chart(
 //     Edit Date: Dec 30th, 2026.
 //==================================================================================================
 /// Draws lines that also show their values under the mouse. Show them with
-/// [`ChartView`](crate::chart_view::ChartView).
+/// [`ChartView`](super::chart_view::ChartView).
 ///
 /// Give every line a name, so the legend and the values can tell them apart.
 pub fn get_lines_chart(

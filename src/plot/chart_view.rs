@@ -13,12 +13,12 @@ use iced::{
 };
 
 // Import the Typeface and the Look of What Opens over a Page=======================================
-use gudget::fonts::{BOLD, REGULAR};
-use gudget::style::get_menu_style;
+use crate::fonts::{BOLD, REGULAR};
+use crate::style::get_menu_style;
 
 // Import the Image and the Values of a Drawn Plot==================================================
-use crate::allocated_image::AllocatedImage;
-use crate::reading::{Chart, Reading, ReadingRow};
+use super::allocated_image::AllocatedImage;
+use super::reading::{Chart, Reading, ReadingRow};
 
 //==================================================================================================
 // Constants

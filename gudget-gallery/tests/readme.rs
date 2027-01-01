@@ -21,18 +21,18 @@ use gudget::form::{
 use gudget::theme::{ThemeOption, get_window_color};
 
 // Import the Plots=================================================================================
-use gudget_plot::backend::register_plot_fonts;
-use gudget_plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow};
-use gudget_plot::chart_view::ChartView;
-use gudget_plot::colormap::ColorMap;
-use gudget_plot::heatmap::get_heatmap_chart;
-use gudget_plot::line_plot::{Line, LinesSpec, get_lines_chart};
+use gudget::plot::backend::register_plot_fonts;
+use gudget::plot::chart::{AxisLabels, ChartStyle, HeatmapSpec, PlotWindow};
+use gudget::plot::chart_view::ChartView;
+use gudget::plot::colormap::ColorMap;
+use gudget::plot::heatmap::get_heatmap_chart;
+use gudget::plot::line_plot::{Line, LinesSpec, get_lines_chart};
 
 // Import the 3D View===============================================================================
-use gudget_model::mesh::{Mesh3D, get_next_version};
-use gudget_model::model_view::{ModelDisplay, ModelView, ViewParts};
-use gudget_model::render_backend::RenderBackend;
-use gudget_model::viewport::ViewportEvent;
+use gudget::model::mesh::{Mesh3D, get_next_version};
+use gudget::model::model_view::{ModelDisplay, ModelView, ViewParts};
+use gudget::model::render_backend::RenderBackend;
+use gudget::model::viewport::ViewportEvent;
 
 // Import the Examples and the Program of the Gallery===============================================
 use gudget_gallery::examples::{Examples, Kind};

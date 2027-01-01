@@ -14,16 +14,16 @@ use iced::{
 };
 
 // Import the Fonts from the Gudget Library=========================================================
-use gudget::fonts;
+use crate::fonts;
 
 // Import the Ratio of the Plot Sizes to the Em of the Typeface=====================================
-use crate::backend::EM_RATIO;
+use super::backend::EM_RATIO;
 
 // Import the Scale of the Colors of the Heatmaps===================================================
-use crate::label::ColorScale;
+use super::label::ColorScale;
 
 // Import the Color Map from the Types==============================================================
-use crate::colormap::ColorMap;
+use super::colormap::ColorMap;
 
 //==================================================================================================
 // Constants

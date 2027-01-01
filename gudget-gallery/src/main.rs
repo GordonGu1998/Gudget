@@ -2,10 +2,10 @@
 // Import
 //==================================================================================================
 // Import the Example and the Look of the Library===================================================
+use gudget::plot::backend::register_plot_fonts;
 use gudget::sizes::MIN_WINDOW_SIZE;
 use gudget::{fonts, theme};
 use gudget_gallery::{Gallery, Message};
-use gudget_plot::backend::register_plot_fonts;
 use iced::{Size, window};
 
 //==================================================================================================

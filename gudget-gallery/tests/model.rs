@@ -3,18 +3,18 @@
 //==================================================================================================
 // Import the 3D Model under Test===================================================================
 use gudget::fonts;
-use gudget_gallery::model::{GearShape, ModelKind, ModelMessage, ModelPage, TOP_FACE, get_gear};
-use gudget_model::camera::{
+use gudget::model::camera::{
     Camera, get_axes, get_fitted_camera, get_view_projection, orbit, pan, transform, zoom,
 };
-use gudget_model::highlight::{Highlights, ModelColors, Solids};
-use gudget_model::mesh::{Mesh3D, SilhouetteEdge, get_empty_mesh, push_triangle, set_bounds};
-use gudget_model::model_view::{ModelDisplay, ModelView, ViewParts};
-use gudget_model::pick::{pick_edge, pick_face, pick_point};
-use gudget_model::rasterizer::get_model_image;
-use gudget_model::render_backend::{RenderBackend, get_render_backend};
-use gudget_model::triangle_mesh::get_triangle_mesh;
-use gudget_model::viewport::ViewportEvent;
+use gudget::model::highlight::{Highlights, ModelColors, Solids};
+use gudget::model::mesh::{Mesh3D, SilhouetteEdge, get_empty_mesh, push_triangle, set_bounds};
+use gudget::model::model_view::{ModelDisplay, ModelView, ViewParts};
+use gudget::model::pick::{pick_edge, pick_face, pick_point};
+use gudget::model::rasterizer::get_model_image;
+use gudget::model::render_backend::{RenderBackend, get_render_backend};
+use gudget::model::triangle_mesh::get_triangle_mesh;
+use gudget::model::viewport::ViewportEvent;
+use gudget_gallery::model::{GearShape, ModelKind, ModelMessage, ModelPage, TOP_FACE, get_gear};
 
 // Import Components from the Iced Library==========================================================
 use iced::keyboard::{self, Modifiers};

@@ -10,17 +10,17 @@ use iced::widget::shader::{self, Pipeline, Primitive, Viewport};
 use iced::{Rectangle, mouse};
 
 // Import the Camera the Light and the Lines Shared with the Renderer on the Processor==============
-use crate::camera::{
+use super::camera::{
     Camera, Mat4, get_eye, get_line_depth_bias, get_view_axes, get_view_projection,
 };
-use crate::rasterizer::{
+use super::rasterizer::{
     COLOR_SHADE_SHARE, EMPHASIS_WIDTH, FILL_DIRECTION, KEY_DIRECTION, LIGHT_AMBIENT, LIGHT_FILL,
     LIGHT_KEY, LIGHT_SKY, TINT_SHARE, get_clip_lines,
 };
 
 // Import the Model and Its Colors==================================================================
-use crate::highlight::{Highlights, ModelColors};
-use crate::mesh::Mesh3D;
+use super::highlight::{Highlights, ModelColors};
+use super::mesh::Mesh3D;
 
 //==================================================================================================
 // Constants

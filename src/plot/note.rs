@@ -14,13 +14,13 @@ use plotters::style::Color;
 use plotters::style::text_anchor::{HPos, Pos, VPos};
 
 // Import the Bitmap Backend That Draws the Text with the Corrected Glyph Placement=================
-use crate::backend::PlotBackend;
+use super::backend::PlotBackend;
 
 // Import the Shared Types Constants and Helpers from the Chart Module==============================
-use crate::chart::{CHART_MARGIN, PlotError, PlotResult, get_plot_font, get_rgba_handle};
+use super::chart::{CHART_MARGIN, PlotError, PlotResult, get_plot_font, get_rgba_handle};
 
 // Import the Themes from the Gudget Library========================================================
-use gudget::theme::ThemeOption;
+use crate::theme::ThemeOption;
 
 //==================================================================================================
 // Constants

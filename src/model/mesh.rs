@@ -30,7 +30,7 @@ pub struct SilhouetteEdge {
 /// A model made of triangles and lines.
 ///
 /// Start with [`get_empty_mesh`], or make one with
-/// [`get_triangle_mesh`](crate::triangle_mesh::get_triangle_mesh).
+/// [`get_triangle_mesh`](super::triangle_mesh::get_triangle_mesh).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Mesh3D {
     // Define the Corner Points and Their Unit Normals in the Global Coordinates X Y Z in Meters====

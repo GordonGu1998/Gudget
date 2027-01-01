@@ -10,11 +10,11 @@ use gudget::overlay::get_overlay;
 use gudget::pill::get_corner_menu;
 
 // Import the Line Plot=============================================================================
-use gudget_plot::axis::Scale;
-use gudget_plot::chart::{AxisLabels, ChartStyle};
-use gudget_plot::chart_view::ChartView;
-use gudget_plot::line_plot::{Line, LinesSpec, get_lines_chart};
-use gudget_plot::reading::Chart;
+use gudget::plot::axis::Scale;
+use gudget::plot::chart::{AxisLabels, ChartStyle};
+use gudget::plot::chart_view::ChartView;
+use gudget::plot::line_plot::{Line, LinesSpec, get_lines_chart};
+use gudget::plot::reading::Chart;
 
 //==================================================================================================
 // Constants

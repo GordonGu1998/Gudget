@@ -12,10 +12,10 @@ use ndarray::Array2;
 use std::sync::Arc;
 
 // Import the Axes the Labels and the Colors========================================================
-use crate::axis::Axis;
-use crate::chart::empty_handle;
-use crate::colormap::ColorMap;
-use crate::label::{ColorScale, get_reading_text};
+use super::axis::Axis;
+use super::chart::empty_handle;
+use super::colormap::ColorMap;
+use super::label::{ColorScale, get_reading_text};
 
 //==================================================================================================
 // Constants

@@ -5,7 +5,7 @@
 use std::fmt::{self, Display};
 
 // Import the Colors of the Tables==================================================================
-use crate::colormap_data::{INFERNO, PLASMA, VIRIDIS};
+use super::colormap_data::{INFERNO, PLASMA, VIRIDIS};
 
 //==================================================================================================
 // Options

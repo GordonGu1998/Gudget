@@ -5,6 +5,7 @@
 <p align="center"><b>Widgets, plots, and 3D views for desktop programs in Rust.</b><br>Built on <a href="https://github.com/iced-rs/iced">Iced</a> 0.14 with cohesive light and dark themes.</p>
 
 <p align="center">
+  <a href="https://github.com/GordonGu1998/Gudget/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/GordonGu1998/Gudget/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
   <img src="https://img.shields.io/badge/Iced-0.14-2563EB?style=flat-square" alt="Iced 0.14">
   <img src="https://img.shields.io/badge/Rust-2024-1C1D21?style=flat-square" alt="Rust 2024">
   <img src="https://img.shields.io/badge/unsafe-forbid-16A34A?style=flat-square" alt="unsafe forbid">

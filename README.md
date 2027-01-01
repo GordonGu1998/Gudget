@@ -5,6 +5,8 @@
 <p align="center"><b>Widgets, plots, and 3D views for desktop programs in Rust.</b><br>Built on <a href="https://github.com/iced-rs/iced">Iced</a> 0.14 with cohesive light and dark themes.</p>
 
 <p align="center">
+  <a href="https://crates.io/crates/gudget"><img src="https://img.shields.io/crates/v/gudget?style=flat-square&color=2563EB" alt="crates.io"></a>
+  <a href="https://docs.rs/gudget"><img src="https://img.shields.io/docsrs/gudget?style=flat-square" alt="docs.rs"></a>
   <a href="https://github.com/GordonGu1998/Gudget/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/GordonGu1998/Gudget/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
   <img src="https://img.shields.io/badge/Iced-0.14-2563EB?style=flat-square" alt="Iced 0.14">
   <img src="https://img.shields.io/badge/Rust-2024-1C1D21?style=flat-square" alt="Rust 2024">
@@ -271,10 +273,10 @@ Add `gudget` once and enable optional features only for what your application us
 iced = "0.14"
 
 # Core widgets only
-gudget = { git = "https://github.com/GordonGu1998/Gudget" }
+gudget = "0.1"
 
 # With 2D plots and 3D views
-# gudget = { git = "https://github.com/GordonGu1998/Gudget", features = ["plot", "model"] }
+# gudget = { version = "0.1", features = ["plot", "model"] }
 ```
 
 > **Note:** When using the `plot` feature, call `gudget::plot::backend::register_plot_fonts()` once at startup so plot titles and axes render in Inter.

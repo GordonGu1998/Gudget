@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420">
+<defs>
+<filter id="ksh" x="340" y="40" width="340" height="360" filterUnits="userSpaceOnUse">
+<feGaussianBlur stdDeviation="11"/>
+</filter>
+<linearGradient id="track" x1="38" y1="38" x2="682" y2="382" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#2c579c"/>
+<stop offset="0.52" stop-color="#173264"/>
+<stop offset="1" stop-color="#0b1a3b"/>
+</linearGradient>
+<radialGradient id="tglow" cx="198" cy="210" r="220" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#4f9bff" stop-opacity="0.34"/>
+<stop offset="1" stop-color="#4f9bff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="knob" x1="378" y1="78" x2="626" y2="342" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#f4f8ff"/>
+<stop offset="0.52" stop-color="#c3d0e3"/>
+<stop offset="1" stop-color="#768bad"/>
+</linearGradient>
+<linearGradient id="knob-in" x1="422" y1="122" x2="598" y2="298" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#7b90b3"/>
+<stop offset="0.5" stop-color="#cfdbed"/>
+<stop offset="1" stop-color="#f4f8ff"/>
+</linearGradient>
+<linearGradient id="bore" x1="510" y1="174" x2="510" y2="246" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#050b1c"/>
+<stop offset="1" stop-color="#16294f"/>
+</linearGradient>
+</defs>
+<rect x="38" y="38" width="644" height="344" rx="172" fill="url(#track)"/>
+<rect x="38" y="38" width="644" height="344" rx="172" fill="url(#tglow)"/>
+<rect x="40.5" y="40.5" width="639" height="339" rx="169.5" fill="none" stroke="#b9c7dd" stroke-opacity="0.52" stroke-width="5"/>
+<rect x="38" y="38" width="644" height="344" rx="172" fill="none" stroke="#08122a" stroke-opacity="0.45" stroke-width="3"/>
+<line x1="192" y1="152" x2="192" y2="268" stroke="#e4eefc" stroke-opacity="0.88" stroke-width="20" stroke-linecap="round"/>
+<line x1="140" y1="182" x2="140" y2="238" stroke="#8fb3e8" stroke-opacity="0.34" stroke-width="9" stroke-linecap="round"/>
+<line x1="244" y1="182" x2="244" y2="238" stroke="#8fb3e8" stroke-opacity="0.34" stroke-width="9" stroke-linecap="round"/>
+<g filter="url(#ksh)"><circle cx="504" cy="220" r="132" fill="#030816" fill-opacity="0.55"/></g>
+<circle cx="510" cy="210" r="132" fill="url(#knob)"/>
+<circle cx="510" cy="210" r="132" fill="none" stroke="#fff" stroke-opacity="0.72" stroke-width="3.5"/>
+<circle cx="510" cy="210" r="88" fill="url(#knob-in)" fill-opacity="0.55"/>
+<circle cx="510" cy="210" r="88" fill="none" stroke="#0c1b3b" stroke-opacity="0.22" stroke-width="3"/>
+<circle cx="510" cy="210" r="36" fill="url(#bore)" fill-opacity="0.88"/>
+<circle cx="510" cy="210" r="36" fill="none" stroke="#fff" stroke-opacity="0.38" stroke-width="2.5"/>
+</svg>

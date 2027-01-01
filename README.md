@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon/Gudget_256.png" width="96" alt="Gudget icon"></p>
+
 <h1 align="center">Gudget</h1>
 
 <p align="center"><b>Widgets, plots, and 3D views for desktop programs in Rust.</b><br>Built on <a href="https://github.com/iced-rs/iced">Iced</a> 0.14 with cohesive light and dark themes.</p>

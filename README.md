@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/icon/Gudget_256.png" width="96" alt="Gudget icon"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/icon/Gudget_256.png" width="96" alt="Gudget icon"></p>
 
 <h1 align="center">Gudget</h1>
 
@@ -14,7 +14,7 @@
 
 <p align="center"><a href="#highlights">Highlights</a> · <a href="#widgets">Widgets</a> · <a href="#install">Install</a> · <a href="#first-window">First Window</a> · <a href="#examples">Examples</a></p>
 
-<p align="center"><img src="assets/readme/program.png" width="820" alt="A gear designer in the light and the dark theme"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/program.png" width="820" alt="A gear designer in the light and the dark theme"></p>
 
 <p align="justify"><b>Gudget</b> is a unified desktop UI toolkit for Rust built on <a href="https://github.com/iced-rs/iced">Iced</a>, designed for applications, especially technical, scientific, and engineering tools, that demand a cohesive, precision interface without assembling a design system from scratch. While crates like <code>iced_aw</code> provide useful standalone widgets, they leave visual consistency, form alignment, input confirmation, adaptive layouts, and visualization to each app, often forcing developers to stitch together mismatched widget, plotting, and 3D libraries. Gudget closes those gaps with one intentional, opinionated design language featuring light and dark themes, blue or purple accents, embedded Inter typography, and Lucide icons. It covers window layouts, menu bars, unit-aware forms with live numeric feedback, pickers, tables, and dialogs, alongside optional Cargo features for interactive 2D heatmaps and 1D plots (<code>plot</code>) and GPU/CPU 3D mesh views (<code>model</code>). Every widget is a plain function returning a standard Iced <code>Element</code>, so you enable only the features you need and compose them freely with stock Iced widgets.</p>
 
@@ -30,8 +30,8 @@
 <td width="419">
 <b>2D Heatmap</b><br>Any <code>ndarray</code> table with labeled axes, units, and a matching colorbar.<br><br>
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/heatmap-dark.png">
-<img src="assets/readme/heatmap-light.png" width="392" alt="2D Heatmap">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/heatmap-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/heatmap-light.png" width="392" alt="2D Heatmap">
 </picture>
 </td>
 <td width="419">
@@ -64,8 +64,8 @@ ChartView::new(&chart).into()
 <td width="419">
 <b>1D Plot</b><br>Multi-series line plots with legends, linear or log axes, and live cursor readouts.<br><br>
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/line-plot-dark.png">
-<img src="assets/readme/line-plot-light.png" width="392" alt="1D Plot">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/line-plot-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/line-plot-light.png" width="392" alt="1D Plot">
 </picture>
 </td>
 <td width="419">
@@ -98,8 +98,8 @@ ChartView::new(&chart).into()
 <td width="419">
 <b>3D View</b><br>Orbit, pan, and zoom a 3D mesh, pick faces or edges, and color by scalar values on GPU or CPU.<br><br>
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/gear-dark.gif">
-<img src="assets/readme/gear-light.gif" width="392" alt="3D View">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/gear-dark.gif">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/gear-light.gif" width="392" alt="3D View">
 </picture>
 </td>
 <td width="419">
@@ -133,8 +133,8 @@ self.model.get_view(
 <td width="419">
 <b>Forms with Units</b><br>Aligned labels, inputs, and unit selectors with live validation and amber pending, green confirmed, and red rejected feedback.<br><br>
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/form-dark.png">
-<img src="assets/readme/form-light.png" width="392" alt="Forms with Units">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/form-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/form-light.png" width="392" alt="Forms with Units">
 </picture>
 </td>
 <td width="419">
@@ -174,80 +174,80 @@ Click a name to see its full code.
 <tr>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/buttons-dark.png">
-<img src="assets/readme/buttons-light.png" width="246" alt="Buttons">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/buttons-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/buttons-light.png" width="246" alt="Buttons">
 </picture>
 <br><a href="gudget-gallery/src/examples/button.rs">Buttons</a></td>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/choices-dark.png">
-<img src="assets/readme/choices-light.png" width="246" alt="Choices">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/choices-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/choices-light.png" width="246" alt="Choices">
 </picture>
 <br><a href="gudget-gallery/src/examples/selection.rs">Choices</a></td>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/slider-dark.png">
-<img src="assets/readme/slider-light.png" width="246" alt="Slider and Stepper">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/slider-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/slider-light.png" width="246" alt="Slider and Stepper">
 </picture>
 <br><a href="gudget-gallery/src/examples/slider.rs">Slider and Stepper</a></td>
 </tr>
 <tr>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/text-input-dark.png">
-<img src="assets/readme/text-input-light.png" width="246" alt="Text Input">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/text-input-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/text-input-light.png" width="246" alt="Text Input">
 </picture>
 <br><a href="gudget-gallery/src/examples/text_input.rs">Text Input</a></td>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/date-dark.png">
-<img src="assets/readme/date-light.png" width="246" alt="Date Picker">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/date-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/date-light.png" width="246" alt="Date Picker">
 </picture>
 <br><a href="gudget-gallery/src/examples/date.rs">Date Picker</a></td>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/color-dark.png">
-<img src="assets/readme/color-light.png" width="246" alt="Color Picker">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/color-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/color-light.png" width="246" alt="Color Picker">
 </picture>
 <br><a href="gudget-gallery/src/examples/color.rs">Color Picker</a></td>
 </tr>
 <tr>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/menu-dark.png">
-<img src="assets/readme/menu-light.png" width="246" alt="Menu Bar">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/menu-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/menu-light.png" width="246" alt="Menu Bar">
 </picture>
 <br><a href="gudget-gallery/src/examples/menu.rs">Menu Bar</a></td>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/table-dark.png">
-<img src="assets/readme/table-light.png" width="246" alt="Table">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/table-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/table-light.png" width="246" alt="Table">
 </picture>
 <br><a href="gudget-gallery/src/examples/table.rs">Table</a></td>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/dialog-dark.png">
-<img src="assets/readme/dialog-light.png" width="246" alt="Dialogs">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/dialog-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/dialog-light.png" width="246" alt="Dialogs">
 </picture>
 <br><a href="gudget-gallery/src/examples/dialog.rs">Dialogs</a></td>
 </tr>
 <tr>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/tiles-dark.png">
-<img src="assets/readme/tiles-light.png" width="246" alt="Tiles">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/tiles-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/tiles-light.png" width="246" alt="Tiles">
 </picture>
 <br><a href="gudget-gallery/src/examples/tiles.rs">Tiles</a></td>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/progress-dark.png">
-<img src="assets/readme/progress-light.png" width="246" alt="Progress Bar">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/progress-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/progress-light.png" width="246" alt="Progress Bar">
 </picture>
 <br><a href="gudget-gallery/src/examples/progress.rs">Progress Bar</a></td>
 <td align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/readme/messages-dark.png">
-<img src="assets/readme/messages-light.png" width="246" alt="Messages and Help">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/messages-dark.png">
+<img src="https://raw.githubusercontent.com/GordonGu1998/Gudget/main/assets/readme/messages-light.png" width="246" alt="Messages and Help">
 </picture>
 <br><a href="gudget-gallery/src/examples/message.rs">Messages and Help</a></td>
 </tr>
@@ -397,7 +397,7 @@ Plots render to cached image handles when data change, so `view` displays them w
 
 ## License
 
-[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option. The typeface Inter, which every
-program with Gudget embeds, stays under the [SIL Open Font License](assets/fonts/Inter/OFL.txt).
+[MIT](https://github.com/GordonGu1998/Gudget/blob/main/LICENSE-MIT) or [Apache 2.0](https://github.com/GordonGu1998/Gudget/blob/main/LICENSE-APACHE), at your option. The typeface Inter, which every
+program with Gudget embeds, stays under the [SIL Open Font License](https://github.com/GordonGu1998/Gudget/blob/main/assets/fonts/Inter/OFL.txt).
 
 A contribution submitted for inclusion is licensed under both licenses, without additional terms.

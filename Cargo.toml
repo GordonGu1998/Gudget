@@ -6,11 +6,11 @@ rust-version = "1.90"
 description = "Unified desktop UI toolkit for Rust built on Iced, with cohesive light and dark themes, forms, pickers, tables, menus, dialogs, 2D plots, and 3D views"
 license = "(MIT OR Apache-2.0) AND OFL-1.1"
 repository = "https://github.com/GordonGu1998/Gudget"
+documentation = "https://docs.rs/gudget"
 readme = "README.md"
 keywords = ["iced", "gui", "widgets", "plot", "3d"]
 categories = ["gui", "visualization", "graphics"]
 exclude = ["assets/icon/", "assets/readme/", ".github/", ".vscode/"]
-publish = false
 
 [package.metadata.docs.rs]
 all-features = true
